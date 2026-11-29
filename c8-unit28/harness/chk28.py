@@ -120,8 +120,9 @@ def readme(L):
         if st == 2: blk.append(l)
     m = one(L, r"  c7-unit40/README\.md's readme block \(the lines under its heading\): md5 ([0-9a-f]{32}) · its heading: (\d+) line naming the republished md5", "the block")
     ok(m.group(1) == r == md5b(("\n".join(blk) + "\n").encode()) and m.group(2) == "1", "5: c7-unit40/README.md's readme block = the republished capture, byte for byte, its heading naming it")
-    i = L.index("$ cat ../README.md")
-    R = rd(os.path.join(REPO, "README.md")).split("\n")
+    # 2026-11-29, Course 9 unit 26 (C9-1, Course 8's R.476, R.587): part 6 reads the README as 7698e93 left it
+    i = L.index("$ git -C .. show 7698e93:README.md")
+    R = git("show", "7698e93:README.md").split("\n")
     ok(L[i + 1] == "  line 1: " + R[0] and L[i + 3] == "  its course sections: 2 3 4 5 6 7 8"
        and L[i + 2] == "  the folders its opening maps (lines 1-5): unitNN/ c2-unitNN/ c3-unitNN/ c4-unitNN/ c5-unitNN/ c6-unitNN/ c7-unitNN/ c8-unitNN/",
        "6: the README read live: the title, the folders + c8-unitNN/, the sections 2-8")

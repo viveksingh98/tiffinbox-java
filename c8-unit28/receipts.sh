@@ -55,6 +55,7 @@ TRACK="${TRACK_DIR:-$UP/../..}"; REGD="$HOME/Desktop/PromptVidya-Automation"
 C8D="$TRACK/spring-data-beyond-jpa"; RM="$TRACK/_briefs/TRACK-ROADMAP.md"; S740="$TRACK/data-jpa-hibernate/scripts-and-decks/40-whats-next-not-everything-is-a-relation.md"
 for f in "$REGD/java8_series.py" "$REGD/java9_series.py" "$RM" "$S740" "$C8D/_briefs/STYLE-CONTRACT.md" "$C8D/_briefs/SETUP-BRIEF-2026-11-17.md"; do [ -f "$f" ] || die "a file this unit reads beside the repository is missing: $(printf '%s' "$f" | sed "s#$HOME#~#") - set TRACK_DIR to the folder that holds _briefs/ and spring-data-beyond-jpa/"; done
 BASE=e65298c                                         # the commit before this unit's: the README and c7-unit40 as they shipped
+PIN8=7698e93                                         # 2026-11-29, Course 9 unit 26 (C9-1, Course 8's R.476, R.587): the root README as this unit's commit left it, pinned
 PIN7=$(sed -n 's/^PIN7=\([0-9a-f]*\) .*/\1/p' ../c7-unit40/receipts.sh)
 [ "$PIN7" = 70ad921 ] || die "../c7-unit40/receipts.sh must set PIN7=70ad921 (the commit Course 7's finale measured) - this commit pins it"
 for c in $BASE $PIN7 828e395 0458d2b 06ae5dd; do git -C .. rev-parse --verify -q "$c^{commit}" > /dev/null || die "the repository's history must hold $c: a full clone, not a shallow one"; done
@@ -79,7 +80,7 @@ anchortree start; anchornote start
 PIN=$(cat pinned.txt)
 [ "$(wc -l < pinned.txt | tr -d ' ')" = 1 ] && [ "$(tail -c 1 pinned.txt | od -An -tx1 | tr -d ' ')" = 0a ] && [ "$(tail -c 1 ../c8-unit01/pinned.txt | od -An -tx1 | tr -d ' ')" = 0a ] || die "pinned.txt must hold one line ending in a newline, as ../c8-unit01/pinned.txt does"
 PROSE='README.md'
-awk '/^## Course 8 — /{ f = 1 } f && /^Videos publish/ { exit } f { print }' ../README.md > .r-c8sec.tmp
+awk '/^## Course 8 — /{ f = 1 } f && /^Videos publish/ { exit } f { print }' <(git -C .. show $PIN8:README.md) > .r-c8sec.tmp
 [ -s .r-c8sec.tmp ] || die "the root README has no ## Course 8 section"
 DW=$(python3 -I -B harness/s828.py harness/dur8.py $PROSE .r-c8sec.tmp 2>&1) || { rm -f .r-c8sec.tmp; die "the prose gate did not run (or its self-test failed): $(printf '%s\n' "$DW" | tail -2 | paste -sd';' -)"; }
 rm -f .r-c8sec.tmp
@@ -87,7 +88,7 @@ printf '%s\n' "$DW" | tail -1 | $G -qE '^self-test: [0-9]+ cases · XFAM_S5 12 f
 DISH='thali|khichdi|dal|daal|paneer|biryani|roti|chapati|chapatti|naan|sabzi|sabji|idli|dosa|sambar|rasam|rajma|chole|chana|poha|upma|paratha|pulao|pulav|raita|korma|tikka|masala|samosa|pakora|pakoda|halwa|kheer|jalebi|ladoo|laddu|vada|bhaji|aloo|gobi|jain'
 DN=$($G -rniwE -- "$DISH" README.md pinned.txt 2> /dev/null | cut -c1-120 | head -2 | paste -sd';' - || true)
 [ -z "$DN" ] || die "an Indian dish name (R.215: English names only): $DN"
-PH=$( { $G -nE '\bPENDING\b|PLACEHOLDER|VALUES-PENDING|\{\{[a-z]+\}\}|\bTODO\b|\bTBD\b|\bFIXME\b' README.md pinned.txt; awk '/^## Course 8 — /{ f = 1 } f && /^Videos publish/ { exit } f' ../README.md | $G -nE '\bPENDING\b|PLACEHOLDER|\bTODO\b|\bTBD\b|\bFIXME\b' | sed 's#^#../README.md (its Course 8 section):#'; } 2> /dev/null | cut -c1-100 | head -2 | paste -sd';' - || true)
+PH=$( { $G -nE '\bPENDING\b|PLACEHOLDER|VALUES-PENDING|\{\{[a-z]+\}\}|\bTODO\b|\bTBD\b|\bFIXME\b' README.md pinned.txt; git -C .. show $PIN8:README.md | awk '/^## Course 8 — /{ f = 1 } f && /^Videos publish/ { exit } f' | $G -nE '\bPENDING\b|PLACEHOLDER|\bTODO\b|\bTBD\b|\bFIXME\b' | sed 's#^#../README.md (its Course 8 section):#'; } 2> /dev/null | cut -c1-100 | head -2 | paste -sd';' - || true)
 [ -z "$PH" ] || die "a placeholder in this unit's prose or the root README: $PH"
 ! $G -q '^```java$' README.md || die "README.md holds a java block - the code is the anchor's files"
 GLOSS="An API: the routes, methods and bodies a program that is not TiffinBox can call."
@@ -180,11 +181,11 @@ readme() { local f h0 h1 h2 h3 h4 p r
   git -C $WT checkout -q $BASE -- README.md c7-unit40 c6-unit32 c5-unit30 || { echo "  *** git checkout $BASE of the four paths failed ***"; return 1; }
   git -C .. show $BASE:c7-unit40/receipts.sh > .harness/rs-shipped.sh; fns40 .harness/rs-shipped.sh > .harness/fns-shipped.sh || return 1
   fns40 ../c7-unit40/receipts.sh > .harness/fns-pinned.sh || return 1
-  cp $WT/README.md .harness/readme-before.md; cp ../README.md .harness/readme-after.md
+  cp $WT/README.md .harness/readme-before.md; git -C .. show $PIN8:README.md > .harness/readme-after.md
   p=$(git -C .. show $BASE:c7-unit40/receipts.md5 | awk '$1 == "readme" { print $2 }'); r=$(awk '$1 == "readme" { print $2 }' ../c7-unit40/receipts.md5)
   echo "the scratch clone: git clone --shared --no-checkout .. .harness/wt; git -C .harness/wt checkout $BASE -- README.md c7-unit40 c6-unit32 c5-unit30"
   echo "  the README before this commit (git show $BASE:README.md): md5 $(md5 -q .harness/readme-before.md) · $(wc -l < .harness/readme-before.md | tr -d ' ') lines"
-  echo "  the README this commit leaves (../README.md): md5 $(md5 -q .harness/readme-after.md) · $(wc -l < .harness/readme-after.md | tr -d ' ') lines · git diff --numstat $BASE -- README.md: $(git -C .. diff --numstat $BASE -- README.md | awk '{ print "+" $1 " -" $2 }')"
+  echo "  the README this commit leaves (../README.md): md5 $(md5 -q .harness/readme-after.md) · $(wc -l < .harness/readme-after.md | tr -d ' ') lines · git diff --numstat $BASE -- README.md: $(git -C .. diff --numstat $BASE $PIN8 -- README.md | awk '{ print "+" $1 " -" $2 }')"
   echo "  the published readme md5 (git show $BASE:c7-unit40/receipts.md5): $p · the republished (../c7-unit40/receipts.md5): $r"
   echo "  c7-unit40/receipts.md5's other lines, against $BASE's: $(diff <(git -C .. show $BASE:c7-unit40/receipts.md5 | $G -v '^readme ') <($G -v '^readme ' ../c7-unit40/receipts.md5) > /dev/null && echo the same || echo DIFFERENT)"
   echo "the reads of the README, counted:"
@@ -223,9 +224,9 @@ readme() { local f h0 h1 h2 h3 h4 p r
   echo "  c5-unit30: $($G 'its readme function, run in its own folder' .harness/r3b.out | sed -n 2p | sed 's/^ *//') · ../c5-unit30/receipts.md5's readme $(awk '$1 == "readme" { print $2 }' ../c5-unit30/receipts.md5)"
   echo "  c7-unit40/README.md's readme block (the lines under its heading): md5 $(awk -v a="\`.r-readme.out\` · md5 " 'index($0, a) == 1 { f = 1; next } f == 1 && /^```$/ { f = 2; next } f == 2 && /^```$/ { exit } f == 2 { print }' ../c7-unit40/README.md | md5 -q) · its heading: $($G -c "^\`.r-readme.out\` · md5 \`$r\` · 3 of 3\$" ../c7-unit40/README.md || true) line naming the republished md5"
   echo "6 · the README as it is now, read live by this unit (Course 9's finale pins this read):"
-  echo "\$ cat ../README.md"; view28 ../README.md
+  echo "\$ git -C .. show $PIN8:README.md"; view28 .harness/readme-after.md
   echo "its Course 8 section, whole:"
-  awk '/^## Course 8 — /{ f = 1 } f && /^Videos publish/ { exit } f && NF { print "  " $0 }' ../README.md
+  awk '/^## Course 8 — /{ f = 1 } f && /^Videos publish/ { exit } f && NF { print "  " $0 }' .harness/readme-after.md
   rm -rf $WT; }
 git -C .. show $BASE:c7-unit40/harness/chk40.py > .harness/rs-chk40-shipped.py
 CHH=""; cap readme readme

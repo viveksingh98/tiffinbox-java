@@ -61,6 +61,12 @@ of its own.
   unchanged.
 - This unit's own part reads the README **live** (`$ cat ../README.md`): the next course's finale pins this read (C9-1).
 
+Course 9, unit 26 (2026-11-29): the README read of part 6 was pinned to `7698e93`, the commit that left the root README as this
+unit measured it, when Course 9 added its own section. Only the shown `$` line moved; the labels stay. The block under
+`### 1 · readme` is the republished capture, and `receipts.md5`'s `readme` line is its md5.
+The `counts` capture reads Course 8's contract beside the repository on the day it runs; the contract gained rules after this
+capture was made, so a run of this receipt now stops at `counts`, and the block under `### 2 · counts` stays the capture as published.
+
 ## RE-MEASURE 9 — `api` on 27/after: `12`, `405` / `405` / `404`, the pinned sentence
 
 The anchor's jar, the default run on `127.0.0.1:20670`, one exposure flag (`mappings` beside `health,prometheus` — never shipped, the
@@ -179,7 +185,7 @@ the reads of the README, counted:
   c5-unit30: its readme function, run in its own folder: 12 lines · md5 4456fd199c0cc10b1647683ea7526015 · its receipts.md5's readme: 4456fd199c0cc10b1647683ea7526015 · the same: yes · ../c5-unit30/receipts.md5's readme 4456fd199c0cc10b1647683ea7526015
   c7-unit40/README.md's readme block (the lines under its heading): md5 b75791fa5077f943c0bd85a9bdfbe5b3 · its heading: 1 line naming the republished md5
 6 · the README as it is now, read live by this unit (Course 9's finale pins this read):
-$ cat ../README.md
+$ git -C .. show 7698e93:README.md
   line 1: # TiffinBox — code for *Java Fundamentals*, *Core Java II*, *Build & Test Like a Pro*, *Spring Framework Core*, *Spring Boot*, *Spring Web MVC*, *Data with JPA & Hibernate* and *Spring Data beyond JPA* (Learn Programming with Vivek)
   the folders its opening maps (lines 1-5): unitNN/ c2-unitNN/ c3-unitNN/ c4-unitNN/ c5-unitNN/ c6-unitNN/ c7-unitNN/ c8-unitNN/
   its course sections: 2 3 4 5 6 7 8
