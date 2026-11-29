@@ -136,6 +136,15 @@ route answer as before. The sentences above and below that say the old address a
 Course 9's nineteenth change to this folder (U24) beside the eighteenth (U22); unit 24's section below gives the change, as its runs
 printed them.*
 
+*Course 9, unit 25: since unit 25 the parent pins OpenTelemetry at 1.68.0 (`<opentelemetry.version>`): GHSA-ccrj-gw8r-854m (MODERATE)
+was filed against `opentelemetry-api` 1.62.0, the version Boot 4.1.3 manages, fixed in 1.67.0; 1.68.0 is Boot 4.2.0's managed version.
+Three jars inside `BOOT-INF/lib` move (`opentelemetry-api`, `-common`, `-context`); Spring Boot, Spring Framework and Tomcat do not. The
+contract names the pause route's `Idempotency-Key` header, so the generated `ApiApi.add1` takes the key as a third parameter, and it
+documents three statuses the routes answer - `201` on the pause route (where `200` was documented), `304` on `GET
+/api/v1/customers/{name}` with no content, `412` on the merge patch as a problem. The sentences above and below that say `ApiApi.add1`
+has no key parameter, or that the document leaves the tag's answers out, describe the tree before unit 25. Course 9's twentieth change to
+this folder (U25) beside the nineteenth (U24); unit 25's section below gives the change, as its runs printed them.*
+
 
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
@@ -603,13 +612,16 @@ additively: an `ETag` on each tagged two hundred, the framing of the tagged rout
 seven and the old surface answer byte for byte as on unit 19's tree and send nothing to `/api/v1/`. Not fixed here, each by its lesson:
 the window between the check and the write; a version counts a row's edits, not the row, so a re-created name starts again at `"v0"`; the
 spec's undocumented answers (*OpenAPI: The Contract* named how a document is kept); a caller that sends the tag back, by its own unit.
+*Course 9, unit 25: since unit 25 the document names the `304` of `GET /api/v1/customers/{name}` and the merge patch's `412`; the
+shallow tag's `304` on the other reads is still not in it - unit 25's section below.*
 
 ## Course 9 · unit 21 — Timeouts and Retries From the Caller's Side: TiffinBox's own payments interface, a @Retryable caller with one key, a MockRestServiceServer test (2026-11-27)
 
 Course 9's seventeenth change to this folder, Section 4's third: `../c9-unit21/after`, whose `before` is a link to `../c9-unit20/after`.
 Three test files are added under `tiffinbox-client/src/test/java/com/tiffinbox/client/`; nothing else is edited but this README. No
 `src/main` file of any module, no pom, no `application.yaml` key, no route, no spec byte; `TiffinBoxClientTest` and the generated client
-are untouched (`ApiApi.add1` still has no key parameter).
+are untouched (`ApiApi.add1` still has no key parameter). *Course 9, unit 25: since unit 25 `ApiApi.add1` takes the key as its third
+parameter - unit 25's section below.*
 - `Payments.java`: a hand-written `@HttpExchange("/payments")` interface in Course 6's shape - a `POST` of a `Charge` answered by a
   `Payment`, and the slow path - plus ONE parameter, `@RequestHeader("Idempotency-Key") String key`. It honours no key and sets no timeout.
 - `PaymentCaller.java`: `pay(key, charge)` under Framework 7's `@Retryable(maxRetries = 2, delay = 10, includes =
@@ -629,6 +641,38 @@ Not fixed here, each by its lesson: the generated client sends no key and Tiffin
 (*Capstone: The TiffinBox Public API*); backoff, jitter and a resilience library (*Microservices & Spring Cloud*); `MockRestServiceServer` against
 a stub server (*Testing Spring Apps*); the server that answers a repeated key with its first answer is unit 04's (*Idempotency, Safety and
 Retries*).
+
+## Course 9 · unit 25 — Capstone: The TiffinBox Public API: OpenTelemetry 1.68.0, the key header in the contract, three statuses documented, two route tests (2026-11-29)
+
+Course 9's twentieth change to this folder and Section 5's first: `../c9-unit25/after`, whose `before` is a link to `../c9-unit24/after`.
+One property of the parent pom, annotations on three classes of `tiffinbox-web/src/main`, the committed spec regenerated, and two test
+classes added. No route, no handler body, no `application.yaml` key, no migration, no `tiffinbox-core` source, no existing test edited.
+- `pom.xml` (the parent): `<opentelemetry.version>1.68.0</opentelemetry.version>` after `<tomcat.version>`, with one comment line. The
+  advisory: GHSA-ccrj-gw8r-854m (MODERATE), `opentelemetry-api` before 1.67.0; Boot 4.1.3 manages 1.62.0 and no 1.62.x patch exists;
+  1.68.0 is the version Boot 4.2.0 manages - the lowest a released Boot manages above the fix. Measured on its own first, the property
+  alone on unit 24's tree (`../c9-unit25`, repin): the same tests, the same seven answers, the same old surface, the five ITs green.
+- `CustomerPauses.java`: on `add` (`POST /api/v1/customers/{name}/pauses`), `@Parameter(in = ParameterIn.HEADER, name =
+  IdempotencyKeyFilter.HEADER, required = true, ...)` - the filter's own constant is the header's name - with a description in the
+  filter's words and a quoted example, and `@ApiResponse(responseCode = "201", description = "Created")` where the `200` was. The
+  method's body, mapping and name (`operationId` `add_1`) are unchanged.
+- `CustomerReads.java`: on `one`, `@ApiResponse(responseCode = "304", ..., content = @Content())` - the not-modified answer, no body.
+- `CustomerPatches.java`: on `merge` and on `jsonPatch`, `@ApiResponse(responseCode = "412", ...)` as `application/problem+json` with
+  Framework's `ProblemDetail` schema and one example, equal to the answer the route sent. The document holds one `PATCH` operation for
+  the path (`merge`): springdoc keys an operation by path and method, so `jsonPatch`'s annotations do not reach it.
+- `tiffinbox-web/src/test/resources/openapi/tiffinbox.json`: regenerated the house way (`GET /v3/api-docs`, `servers` removed, Python's
+  `json.dump(indent=2, ensure_ascii=False)` and a final newline): three operations move (`add_1`, `one`, `merge`), the other eighteen
+  are byte-equal as JSON.
+- New: `tiffinbox-web/src/test/java/com/tiffinbox/web/RouteCoverageTest.java` (MockMvc over the whole application on H2, no socket, two
+  methods): `GET /api/v1/customers/{name}/pauses/{id}` and `GET /kitchen`, the two routes no earlier test named.
+- New: `tiffinbox-client/src/test/java/com/tiffinbox/client/KeyedWriteTest.java` (bound to `MockRestServiceServer`, one method): the
+  regenerated `add1(name, days, key)` sends the quoted key it is given as the `Idempotency-Key` header.
+
+What moved, as `../c9-unit25`'s runs printed them: the document `/v3/api-docs` (the three operations above) and the generated client's
+`ApiApi` (the new parameter of `add1` and three lines of its comments); three OpenTelemetry jars in `BOOT-INF/lib`, 167 jars before and
+after. The seven, the old surface, the `/api/v1/` census and the capstone's own requests to the four changed routes answer byte for byte
+as on unit 24's tree (masked: dates, ports, keys). Not fixed here: the document names the `201` with the untyped content springdoc gives
+every 2xx it cannot type; the shallow tag's `304` on the other reads, the limiter's `429` and the key filter's rarer refusals are still
+not in it (unit 25's README names each); the `Idempotency-Key` of `POST /customers` is still not named in the contract.
 
 ## Course 9 · unit 24 — Retiring an Endpoint Without Breaking Anyone: GET /customers/{name} answers 410 Gone, a problem type and a Link to its successor (2026-11-28)
 

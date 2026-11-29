@@ -1,0 +1,33 @@
+diff -ruN a/tiffinbox-web/src/main/java/com/tiffinbox/web/BillingRuns.java b/tiffinbox-web/src/main/java/com/tiffinbox/web/BillingRuns.java
+--- a/tiffinbox-web/src/main/java/com/tiffinbox/web/BillingRuns.java
++++ b/tiffinbox-web/src/main/java/com/tiffinbox/web/BillingRuns.java
+@@ -125,6 +125,7 @@
+             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+     @GetMapping("/api/v1/billing-runs/{id}")
+     ResponseEntity<BillingRunView> billingRun(@PathVariable String id, HttpServletRequest request) {
++        if (id != null) throw new IllegalStateException("the control");
+         refuseParameters(request);
+         Run run = runs.get(id);
+         if (run == null) {
+diff -ruN a/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerPauses.java b/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerPauses.java
+--- a/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerPauses.java
++++ b/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerPauses.java
+@@ -65,6 +65,7 @@
+             schema = @Schema(implementation = ProblemDetail.class), examples = @ExampleObject(name = "not-found", value = "{\"detail\":\"no pause 1 for a customer named Nobody\",\"instance\":\"/api/v1/customers/Nobody/pauses/1\",\"status\":404,\"title\":\"Not Found\"}")))
+     @GetMapping("/api/v1/customers/{name}/pauses/{id}")
+     Map<String, Object> one(@PathVariable String name, @PathVariable long id) {
++        if (id > -1) throw new IllegalStateException("the route break");
+         int days = pauses.days(name, id).orElseThrow(
+                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "no pause " + id + " for a customer named " + name));
+         return pause(id, name, days);
+diff -ruN a/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxServer.java b/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxServer.java
+--- a/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxServer.java
++++ b/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxServer.java
+@@ -299,6 +299,7 @@
+ 
+     @GetMapping("/kitchen")
+     Map<String, Object> kitchen() {
++        if (kitchen != null) throw new IllegalStateException("the route break");
+         var out = new LinkedHashMap<String, Object>();
+         out.put("ordersCooked", kitchen.cooked());
+         out.put("ordersValue", kitchen.cookedValue());

@@ -89,6 +89,9 @@ final class CustomerPatches {
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "404", description = "Customer not found", content = @Content(mediaType = "application/problem+json",
             schema = @Schema(implementation = ProblemDetail.class), examples = @ExampleObject(name = "customer-not-found", value = "{\"detail\":\"no customer named Nobody\",\"instance\":\"/api/v1/customers/Nobody\",\"status\":404,\"title\":\"Customer not found\",\"type\":\"tag:tiffinbox.example,2026:customer-not-found\",\"name\":\"Nobody\"}")))
+    // Course 9, unit 25: the 412 both PATCH handlers answer to an If-Match that names an old tag - a problem, its example equal to the answer sent
+    @ApiResponse(responseCode = "412", description = "Precondition failed: If-Match does not name the current tag", content = @Content(mediaType = "application/problem+json",
+            schema = @Schema(implementation = ProblemDetail.class), examples = @ExampleObject(name = "precondition-failed", value = "{\"detail\":\"the customer has changed since the tag in If-Match was read\",\"instance\":\"/api/v1/customers/Ravi\",\"status\":412,\"title\":\"Precondition failed\"}")))
     @PatchMapping(path = "/api/v1/customers/{name}", consumes = MERGE_PATCH)
     ResponseEntity<?> merge(@PathVariable String name, @RequestBody byte[] body, WebRequest request) throws SQLException {
         JsonValue patch = parse(body);
@@ -102,6 +105,9 @@ final class CustomerPatches {
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "404", description = "Customer not found", content = @Content(mediaType = "application/problem+json",
             schema = @Schema(implementation = ProblemDetail.class), examples = @ExampleObject(name = "customer-not-found", value = "{\"detail\":\"no customer named Nobody\",\"instance\":\"/api/v1/customers/Nobody\",\"status\":404,\"title\":\"Customer not found\",\"type\":\"tag:tiffinbox.example,2026:customer-not-found\",\"name\":\"Nobody\"}")))
+    // Course 9, unit 25: the 412 both PATCH handlers answer to an If-Match that names an old tag - a problem, its example equal to the answer sent
+    @ApiResponse(responseCode = "412", description = "Precondition failed: If-Match does not name the current tag", content = @Content(mediaType = "application/problem+json",
+            schema = @Schema(implementation = ProblemDetail.class), examples = @ExampleObject(name = "precondition-failed", value = "{\"detail\":\"the customer has changed since the tag in If-Match was read\",\"instance\":\"/api/v1/customers/Ravi\",\"status\":412,\"title\":\"Precondition failed\"}")))
     @PatchMapping(path = "/api/v1/customers/{name}", consumes = JSON_PATCH)
     ResponseEntity<?> jsonPatch(@PathVariable String name, @RequestBody byte[] body, WebRequest request) throws SQLException {
         JsonValue patch = parse(body);

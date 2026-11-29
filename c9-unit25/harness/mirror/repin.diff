@@ -1,0 +1,12 @@
+diff -ruN a/pom.xml b/pom.xml
+--- a/pom.xml
++++ b/pom.xml
+@@ -35,6 +35,8 @@
+          (CVE-2026-116600, CVE-2026-116830, CVE-2026-118028, CVE-2026-121649; tomcat.apache.org/security-11.html). Netty 4.2.20.Final
+          comes with the parent. -->
+     <tomcat.version>11.0.29</tomcat.version>
++    <!-- Course 9, unit 25: OpenTelemetry 1.68.0 over Boot 4.1.3's 1.62.0 - GHSA-ccrj-gw8r-854m (MODERATE) against opentelemetry-api 1.62.0, fixed in 1.67.0, no 1.62.x patch; 1.68.0 is Boot 4.2.0's managed version, the lowest a released Boot manages above the fix (../c9-unit25, repin). -->
++    <opentelemetry.version>1.68.0</opentelemetry.version>
+     <!-- Course 9, unit 05: Parsson, the JSON-P implementation the PATCH route applies merge patches and JSON Patches with - Boot's BOM
+          manages JSON-P's API (jakarta-json.version) but not Parsson, so its version is pinned here, once: the one the Elasticsearch
+          client already brought (../c9-unit05, jsonp). -->

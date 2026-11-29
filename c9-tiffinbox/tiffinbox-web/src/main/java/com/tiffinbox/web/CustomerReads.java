@@ -44,6 +44,8 @@ final class CustomerReads {
     @ApiResponse(responseCode = "200", description = "OK")
     @ApiResponse(responseCode = "404", description = "Customer not found", content = @Content(mediaType = "application/problem+json",
             schema = @Schema(implementation = ProblemDetail.class), examples = @ExampleObject(name = "customer-not-found", value = "{\"detail\":\"no customer named Nobody\",\"instance\":\"/api/v1/customers/Nobody\",\"status\":404,\"title\":\"Customer not found\",\"type\":\"tag:tiffinbox.example,2026:customer-not-found\",\"name\":\"Nobody\"}")))
+    // Course 9, unit 25: the 304 this route answers to an If-None-Match that names the current tag - documented with no content, as it is sent
+    @ApiResponse(responseCode = "304", description = "Not Modified: If-None-Match names the current tag; no body", content = @Content())
     @GetMapping("/api/v1/customers/{name}")
     ResponseEntity<Customer> one(@PathVariable String name) throws SQLException {
         CustomerRepository.Versioned found = repo.findVersioned(name).orElseThrow(() -> new CustomerNotFound(name));

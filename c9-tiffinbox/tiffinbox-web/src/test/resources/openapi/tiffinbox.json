@@ -226,11 +226,21 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "One RFC 9651 String, quoted: 1 to 255 characters from A-Z, a-z, 0-9 and - . _ ~ between double quotes, with no parameters. The caller writes the quotes; the same key and the same request again replay the first answer.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "pause-for-meera-1"
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Created",
             "content": {
               "*/*": {
                 "schema": {
@@ -434,6 +444,9 @@
                 }
               }
             }
+          },
+          "304": {
+            "description": "Not Modified: If-None-Match names the current tag; no body"
           }
         }
       },
@@ -497,6 +510,27 @@
                       "title": "Customer not found",
                       "type": "tag:tiffinbox.example,2026:customer-not-found",
                       "name": "Nobody"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition failed: If-Match does not name the current tag",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "precondition-failed": {
+                    "description": "precondition-failed",
+                    "value": {
+                      "detail": "the customer has changed since the tag in If-Match was read",
+                      "instance": "/api/v1/customers/Ravi",
+                      "status": 412,
+                      "title": "Precondition failed"
                     }
                   }
                 }
