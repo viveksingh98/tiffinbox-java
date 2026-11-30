@@ -21,6 +21,7 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -30,6 +31,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import slice.WebSlice;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 /**
  * Course 6: TiffinBox's first tests - a test slice of the web layer.
@@ -48,6 +50,7 @@ import slice.WebSlice;
  */
 @WebMvcTest(properties = "tiffinbox.shutdown-token=not-the-real-token")
 @ContextConfiguration(classes = WebSlice.class)
+@WithMockUser   // Course 10, unit 02: a principal on every request of the slice
 class TiffinBoxWebTest {
 
     /** A customer who breaks three of Customer's rules: no name, no meals, no price. */
@@ -104,7 +107,7 @@ class TiffinBoxWebTest {
     /** No Accept-Language: MockMvc's request says English, whatever the JVM's locale. */
     @Test
     void anInvalidCustomerBreaksThreeRules() {
-        assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).content(INVALID))
+        assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).content(INVALID).with(csrf()))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson().isLenientlyEqualTo("""
@@ -117,7 +120,7 @@ class TiffinBoxWebTest {
     @Test
     void anInvalidCustomerInGerman() {
         assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).header("Accept-Language", "de")
-                .content(INVALID))
+                .content(INVALID).with(csrf()))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .bodyJson().isLenientlyEqualTo("""
                         {"errors": {"mealsPerDay": "muss größer-gleich 1 sein",
@@ -145,7 +148,7 @@ class TiffinBoxWebTest {
     /** Sixty-one letters: one rule, Size - a 400 before any SQL runs (the table's column holds sixty). */
     @Test
     void aSixtyOneLetterNameIsRefused() {
-        assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).content(customer("A".repeat(61))))
+        assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).content(customer("A".repeat(61))).with(csrf()))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson().isLenientlyEqualTo("""
@@ -156,7 +159,7 @@ class TiffinBoxWebTest {
     /** Sixty-one spaces: blank and too long - two rules, both messages for the one field, sorted. */
     @Test
     void sixtyOneSpacesBreakBothRules() {
-        assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).content(customer(" ".repeat(61))))
+        assertThat(tester.post().uri("/customers").contentType(MediaType.APPLICATION_JSON).content(customer(" ".repeat(61))).with(csrf()))
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .bodyJson().isLenientlyEqualTo("""
                         {"detail": "the customer breaks 2 rules",
@@ -170,7 +173,7 @@ class TiffinBoxWebTest {
         var csv = new MockMultipartFile("file", "customers.csv", "text/csv", ("name,mealsPerDay,pricePerMeal,mealType\n"
                 + "Chetan,1,100,VEG\n" + "A".repeat(61) + ",1,100,VEG\nDev,x,90,VEGAN\nRavi,2,120,VEG\n")
                 .getBytes(StandardCharsets.UTF_8));
-        assertThat(tester.post().uri("/customers/import").multipart().file(csv))
+        assertThat(tester.post().uri("/customers/import").multipart().file(csv).with(csrf()))
                 .hasStatusOk()
                 .bodyJson().isStrictlyEqualTo("""
                         {"file": "customers.csv", "added": 1,

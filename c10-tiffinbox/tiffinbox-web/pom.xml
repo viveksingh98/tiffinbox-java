@@ -70,6 +70,10 @@
          body, Actuator's). Boot's parent manages its version. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
     <!-- Course 9, unit 07: springdoc-openapi's Spring MVC starter - it reads TiffinBox's @RestController handler methods at start
@@ -207,6 +211,11 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-test</artifactId>
       <scope>test</scope>
     </dependency>
     <!-- Course 9, unit 11: Spring REST Docs - the snippets a MockMvc test writes of the request it drives and the answer it gets

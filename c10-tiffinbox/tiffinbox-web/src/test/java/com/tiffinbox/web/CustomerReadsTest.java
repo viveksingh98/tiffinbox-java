@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -29,6 +31,13 @@ import tools.jackson.databind.json.JsonMapper;
 class CustomerReadsTest {
 
     @LocalServerPort int port;
+    @Autowired SecurityProperties security;   // Course 10, unit 02: Boot's one user - its generated password read here, never written
+    SignedIn as;
+
+    SignedIn as() throws Exception {
+        if (as == null) as = new SignedIn(port, security);
+        return as;
+    }
 
     final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
 
@@ -36,7 +45,7 @@ class CustomerReadsTest {
         HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
                 .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
         if (type != null) b.header("Content-Type", type);
-        return http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+        return as().send(b, method);
     }
 
     String fresh() throws Exception {

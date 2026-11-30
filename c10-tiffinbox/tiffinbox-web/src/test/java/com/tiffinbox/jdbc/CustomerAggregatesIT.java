@@ -47,7 +47,7 @@ import java.util.TreeSet;
  * picks the port; Testcontainers 2.0.5 publishes a container's port on every interface unless the test names the address. The class prints its
  * container's bindings once, before its first test, off Docker's own record of the container: IT BINDINGS, then each exposed port.
  *
- * <p>Course 9, unit 04: the container's port is published on 127.0.0.1:21281 alone - one fixed port per IT, 21280-21284, Course 9's IT
+ * <p>Course 9, unit 04, moved by Course 10, unit 02: published on 127.0.0.1:21891 alone - one fixed port per IT, 21890-21894, Course 10's IT
  * block; Course 8's 20578 and 20615 and Docker's own port for the three others are gone (../c9-unit04, tests).
  */@DataJdbcTest
 @ContextConfiguration(classes = JdbcSlice.class)
@@ -61,7 +61,7 @@ class CustomerAggregatesIT {
     static PostgreSQLContainer postgres = new PostgreSQLContainer(
             DockerImageName.parse("postgres@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"))
             .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIpAndPort("127.0.0.1", 21281), new ExposedPort(5432))));
+                    new PortBinding(Ports.Binding.bindIpAndPort("127.0.0.1", 21891), new ExposedPort(5432))));
 
     /** Course 8, unit 27: this IT's own container, each exposed port with its host address and port, off Docker's own record. */
     @BeforeAll

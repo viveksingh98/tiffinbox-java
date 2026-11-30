@@ -19,6 +19,21 @@ from here on, so every Course 9 unit keeps pointing at what it measured. Everyth
 exactly as it was at 31a9744, except the history notes a Course 10 unit makes false: each is amended in place, in a note that
 starts *Course 10, unit NN*, and the unit sections keep their history.
 
+## Course 10 · unit 02 — One Dependency, Everything Changes: spring-boot-starter-security, the tests signed in with the CSRF token, the ITs on 21890-21894 (2026-11-30)
+
+Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` is a frozen copy of this folder at the set-up commit
+`5b6ea72`. One file new, thirteen changed (this README among them); `../c10-unit02`'s README gives every count as its runs printed them.
+- `tiffinbox-web/pom.xml`: `spring-boot-starter-security` (Boot's parent manages Spring Security `7.1.3`) and, in test scope,
+  `spring-boot-starter-security-test`. No `SecurityFilterChain` of TiffinBox's own: Boot's default chain (Actuator's) is the one chain,
+  Boot's one user `user` has a password generated per start (its value is printed once by Boot's own log line and never written anywhere by
+  this tree), CSRF is on. The jar's `BOOT-INF/lib` gains the security jars (`../c10-unit02`, `start`).
+- The tests: `SignedIn` (new, test scope: a client that signs in as Boot's `user` with the password read off `SecurityProperties` at run
+  time, and sends the session's CSRF token, read from `/login`'s hidden field, on each write it sends — no test source turns CSRF off) used
+  by `CustomerPatchesTest`, `CustomerReadsTest`, `IdempotencyKeyTest`, `FeedTest` and `FullStackTest`; `TiffinBoxWebTest`'s slice uses
+  `@WithMockUser` and `with(csrf())`. `IdempotencyKeyTest`'s note on Spring Security's documented order now says the jar is on the class path.
+- The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
+  `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
+
 ---
 
 # c9-tiffinbox — Course 9 (REST APIs Done Right)'s long-lived project

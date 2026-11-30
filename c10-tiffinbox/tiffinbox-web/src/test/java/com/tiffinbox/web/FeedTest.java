@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -46,11 +47,13 @@ class FeedTest {
     @Autowired RestTestClient client;
     @Autowired CustomerFeed feed;
     @LocalServerPort int port;
+    @Autowired SecurityProperties security;   // Course 10, unit 02: the listener and the writer say who they are
 
     @Test
     void aListenerHearsANewCustomer() throws Exception {
+        SignedIn as = new SignedIn(port, security);
         HttpRequest listen = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/customers/feed"))
-                .header("Accept", MediaType.TEXT_EVENT_STREAM_VALUE).build();
+                .header("Accept", MediaType.TEXT_EVENT_STREAM_VALUE).header("Authorization", as.user()).build();
         HttpResponse<InputStream> answer = HttpClient.newHttpClient()
                 .sendAsync(listen, HttpResponse.BodyHandlers.ofInputStream()).get(10, TimeUnit.SECONDS);
         assertThat(answer.headers().firstValue("Content-Type")).hasValue("text/event-stream");
@@ -69,10 +72,9 @@ class FeedTest {
                 throw new UncheckedIOException(e);
             }
         });
-        client.post().uri("/customers").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"name\":\"Kavya\",\"mealsPerDay\":1,\"pricePerMeal\":100,\"mealType\":\"VEG\"}")
-                .exchange()
-                .expectStatus().isCreated();
+        assertThat(as.send(HttpRequest.newBuilder(as.uri("/customers")).header("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+                .POST(HttpRequest.BodyPublishers.ofString("{\"name\":\"Kavya\",\"mealsPerDay\":1,\"pricePerMeal\":100,\"mealType\":\"VEG\"}")),
+                "POST").statusCode()).isEqualTo(201);
 
         String[] heard = event.get(10, TimeUnit.SECONDS);
         assertThat(heard[0]).isEqualTo("event:customer-added");
