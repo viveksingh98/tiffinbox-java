@@ -1,7 +1,6 @@
 package com.tiffinbox.web;
 
 import jakarta.servlet.DispatcherType;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +11,6 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -25,8 +23,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * the customer pages, Course 9's API, springdoc included - for anyone signed in. Form login and HTTP Basic; CSRF stays on (S10.22);
  * no CORS (none is declared, so the chain has no CorsFilter).
  *
- * <p>The two users' passwords come from the config tree application.yaml imports - {@code secrets/tiffinbox/users/asha} and
- * {@code .../ravi}, one file each, never in a YAML file, never committed - and are stored encoded ({@code {bcrypt}}).
+ * <p>Course 10, unit 08: the users are the rows of app_user (V8), read on every sign-in; a row with no hash gets {@code {bcrypt}} of its
+ * config-tree file ({@code secrets/tiffinbox/users/<lower-case name>}, never committed) at start - only Asha and Ravi have one.
  */
 @Configuration(proxyBeanMethods = false)
 class TiffinBoxSecurity {
@@ -46,10 +44,44 @@ class TiffinBoxSecurity {
     }
 
     @Bean
-    UserDetailsService tiffinBoxUsers(@Value("${tiffinbox.users.asha}") String asha, @Value("${tiffinbox.users.ravi}") String ravi) {
-        PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
-        return new InMemoryUserDetailsManager(
-                User.withUsername("Asha").password(encoder.encode(asha.strip())).authorities("OWNER").build(),
-                User.withUsername("Ravi").password(encoder.encode(ravi.strip())).authorities("CUSTOMER").build());
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /** Course 10, unit 08 (also the password service): users from app_user (V8), read on every sign-in. */
+    @Bean
+    TiffinBoxUsers tiffinBoxUsers(com.tiffinbox.AppUserRepository users) {
+        return new TiffinBoxUsers(users);
+    }
+
+    /** The table's UserDetailsService AND UserDetailsPasswordService: an outdated hash is re-stored at sign-in (DaoAuthenticationProvider). */
+    static final class TiffinBoxUsers implements UserDetailsService, org.springframework.security.core.userdetails.UserDetailsPasswordService {
+        private final com.tiffinbox.AppUserRepository users;
+        TiffinBoxUsers(com.tiffinbox.AppUserRepository users) { this.users = users; }
+
+        @Override
+        public org.springframework.security.core.userdetails.UserDetails loadUserByUsername(String name) {
+            return users.findById(name)
+                    .filter(u -> u.getPasswordHash() != null)
+                    .map(u -> User.withUsername(u.getUsername()).password(u.getPasswordHash()).authorities(u.getAuthority())
+                            .disabled(!u.isEnabled()).build())
+                    .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException("no such user, or no password set"));
+        }
+
+        @Override
+        public org.springframework.security.core.userdetails.UserDetails updatePassword(org.springframework.security.core.userdetails.UserDetails user, String newHash) {
+            users.findById(user.getUsername()).ifPresent(u -> { u.setPasswordHash(newHash); users.save(u); });
+            return User.withUserDetails(user).password(newHash).build();
+        }
+    }
+
+    /** Course 10, unit 08: a row with no hash gets one at start from the config tree (secrets/tiffinbox/users/<lower-case name>), if that file exists. */
+    @Bean
+    org.springframework.boot.ApplicationRunner passwordsFromConfigTree(com.tiffinbox.AppUserRepository users, PasswordEncoder encoder,
+                                                                     org.springframework.core.env.Environment env) {
+        return args -> users.findByPasswordHashIsNull().forEach(u -> {
+            String pw = env.getProperty("tiffinbox.users." + u.getUsername().toLowerCase(java.util.Locale.ROOT));
+            if (pw != null && !pw.isBlank()) { u.setPasswordHash(encoder.encode(pw.strip())); users.save(u); }
+        });
     }
 }

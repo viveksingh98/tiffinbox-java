@@ -116,7 +116,7 @@ class CustomerAggregatesIT {
         // Course 8, unit 21: and V4 - V4__dish.sql, the dish table the index of the dishes copies (../c8-unit21, anchor).
         // Course 9, unit 13: and V6 - V6__tiffin_order.sql, the order list the cursor route pages (../c9-unit13, anchor).
         // Course 10, unit 06: and V7 - V7__customer_audit_by.sql, who added and who last changed a customer (../c10-unit06, anchor).
-        assertThat(history).containsExactly("1 true", "2 true", "3 true", "4 true", "5 true", "6 true", "7 true");
+        assertThat(history).containsExactly("1 true", "2 true", "3 true", "4 true", "5 true", "6 true", "7 true", "8 true");   // Course 10, unit 08: V8 (BLUE C10-S2)
         report("test 1");
     }
 

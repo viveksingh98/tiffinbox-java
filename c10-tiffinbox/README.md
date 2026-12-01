@@ -34,6 +34,22 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
 - The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
   `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
 
+## Course 10 · unit 08 — UserDetailsService and a Real User Table: the users leave memory for app_user (2026-12-01)
+
+`../c10-unit08/after`, whose `before/` is a frozen copy of unit 06's `after`. Four files new, four changed (this README among them);
+`../c10-unit08`'s README gives every count as its runs printed them.
+- `V8__app_user.sql` (new): `app_user` (`username` the key, `password_hash` NULL, `enabled`, `authority`, `customer_id` → `customer`), in
+  Course 7's migration folder; rows: Asha (OWNER, no customer) and each seeded customer - Ravi, Meera, Sunil, Priya - as CUSTOMER with its
+  customer row. **No hash and no password is committed**: every row starts with NULL. Flyway's last version is 8.
+- `AppUserEntity` + `AppUserRepository` (new, tiffinbox-core): the rows by Spring Data JPA, read on every sign-in, never cached.
+- `TiffinBoxSecurity`: the in-memory manager is gone. `TiffinBoxUsers` is the `UserDetailsService` over the table (the name compared as
+  the data stores it: `Asha`, not `asha`; a row with no hash cannot sign in) AND the `UserDetailsPasswordService` (an outdated hash is
+  re-stored at sign-in); a delegating `PasswordEncoder` bean; at start an `ApplicationRunner` stores `{bcrypt}` of
+  `tiffinbox.users.<lower-case name>` - the config tree's `secrets/tiffinbox/users/asha` and `.../ravi`, as since unit 04 - into a row
+  with no hash. Only Asha and Ravi have a file, so only they sign in; once a row has a hash the file is not read again.
+- The tests: `UsersTableTest` (new, 6 - the earlier tests pass with either store and cannot tell them apart); `TestUsers` still gives
+  the tests both passwords; the two ITs' Flyway history lists V8.
+
 ## Course 10 · unit 06 — SecurityContextHolder and the Principal: who added a customer, who changed it last (2026-12-01)
 
 `../c10-unit06/after`, whose `before/` is a frozen copy of unit 04's `after`. Three files new, six changed (this README among them);
