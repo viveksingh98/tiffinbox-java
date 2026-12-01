@@ -34,6 +34,20 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
 - The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
   `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
 
+## Course 10 · unit 06 — SecurityContextHolder and the Principal: who added a customer, who changed it last (2026-12-01)
+
+`../c10-unit06/after`, whose `before/` is a frozen copy of unit 04's `after`. Three files new, six changed (this README among them);
+`../c10-unit06`'s README gives every count as its runs printed them.
+- `V7__customer_audit_by.sql` (new): two columns on `customer`, `created_by` and `updated_by`, `VARCHAR(60)`; the four seeded rows and
+  every earlier row keep NULL. Flyway's last version is 7; Hibernate still only validates.
+- `CustomerEntity`: `createdBy` (`@CreatedBy`, `updatable = false`) and `updatedBy` (`@LastModifiedBy`), filled by the same Spring Data
+  listener as unit 38's stamps. Not in the record `Customer`, so not in any JSON body: a client can neither read nor send them (a merge
+  patch naming `createdBy` is refused, 422, by Course 9's strict reader).
+- `TiffinBoxAuditor` (new): the one `AuditorAware` bean - the principal's name read from the `SecurityContextHolder`, empty when nobody
+  or the anonymous caller is signed in. TiffinBox sets no strategy: Spring Security's default (a `ThreadLocal`) stays.
+- The tests: `CustomerAuditByTest` (new: Asha adds, Ravi patches, the JSON cannot set either column, the seeded four NULL); `SignedIn`
+  takes another user (Ravi); the two ITs' Flyway history lists V7.
+
 ## Course 10 · unit 04 — SecurityFilterChain and the Lambda DSL: TiffinBox's own chain, Asha and Ravi, the error dispatch permitted (2026-11-30)
 
 `../c10-unit04/after`, whose `before/` is a frozen copy of unit 02's `after`. Three files new, seven changed (this README among them);

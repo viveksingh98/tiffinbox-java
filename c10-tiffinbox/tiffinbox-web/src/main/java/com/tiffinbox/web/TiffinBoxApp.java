@@ -45,8 +45,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  * (../c7-unit15, scan).
  *
  * Course 7, unit 38: @EnableJpaAuditing switches on Spring Data's auditing: the AuditingEntityListener CustomerEntity names fills
- * its createdAt and updatedAt before each INSERT and UPDATE. Without it the listener sets nothing and both columns stay NULL. No
- * AuditorAware bean: who made a change waits for a signed-in user, Course 10, Spring Security (../c7-unit38, audit).
+ * its createdAt and updatedAt before each INSERT and UPDATE. Without it the listener sets nothing and both columns stay NULL
+ * (../c7-unit38, audit). Course 10, unit 06: who made the change - the one AuditorAware bean, TiffinBoxAuditor, fills createdBy and
+ * updatedBy from the signed-in principal (../c10-unit06).
  *
  * Course 8, unit 02: a second Spring Data module, Spring Data JDBC, beside Spring Data JPA. With both on the class path Spring
  * Data enters strict repository configuration mode: each module claims a repository by its domain type's annotation -

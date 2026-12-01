@@ -26,8 +26,13 @@ final class SignedIn {
     private final String csrf;
 
     SignedIn(int port) throws Exception {
+        this(port, "Asha", TestUsers.ASHA);
+    }
+
+    /** Course 10, unit 06: another of TestUsers' users - Ravi, for the auditor's test. */
+    SignedIn(int port, String user, String password) throws Exception {
         this.port = port;
-        this.basic = "Basic " + Base64.getEncoder().encodeToString(("Asha:" + TestUsers.ASHA).getBytes(StandardCharsets.UTF_8));
+        this.basic = "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
         String page = http.send(HttpRequest.newBuilder(uri("/login")).build(), HttpResponse.BodyHandlers.ofString()).body();
         Matcher m = FIELD.matcher(page);
         if (!m.find()) throw new IllegalStateException("no CSRF field on the sign-in page");

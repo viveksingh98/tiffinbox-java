@@ -14,7 +14,9 @@ import jakarta.persistence.Version;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
@@ -56,9 +58,15 @@ import java.util.List;
  * UPDATE. {@code createdAt} is {@code @Column(updatable = false)}: Hibernate's UPDATE writes every column, and a customer saved
  * from a copy made outside the persistence context (a merge) carries no creation stamp - without the flag that UPDATE writes
  * NULL over it (../c7-unit38, audit). The columns are V3's, zone-aware like every Instant column (Course 7, unit 13); the four
- * customers V2 seeds were written before V3 ran and keep no stamps (NULL) - V3 back-fills nothing. Who made the change, Spring
- * Data's {@code @CreatedBy}, needs a signed-in user: that waits for Course 10, Spring Security. The stamps are not in the record
+ * customers V2 seeds were written before V3 ran and keep no stamps (NULL) - V3 back-fills nothing. The stamps are not in the record
  * {@link Customer} nor in the JSON.
+ *
+ * <p>Course 10, unit 06: who made the change - {@code createdBy} and {@code updatedBy}, V7__customer_audit_by.sql's two columns. The same
+ * listener fills them from the web module's {@code AuditorAware} bean (TiffinBoxAuditor), which reads the signed-in principal's name
+ * from the SecurityContextHolder: Spring Data's {@code @CreatedBy} sets both on the INSERT, {@code @LastModifiedBy} sets
+ * {@code updatedBy} again on each UPDATE. {@code createdBy} is {@code updatable = false} like {@code createdAt}. With no principal (a
+ * save outside a request, the anonymous caller) the bean answers empty and the columns stay NULL; the four seeded rows keep NULL. Not
+ * in the record {@link Customer}, so not in the JSON either: a client can neither read nor send them.
  */
 @Entity
 @Table(name = "customer")
@@ -109,6 +117,16 @@ public class CustomerEntity {
     /** When the row last changed - set before the INSERT and again before every UPDATE. */
     @LastModifiedDate
     private Instant updatedAt;
+
+    /** Who added the row: the principal's name, set once before the INSERT; never written by an UPDATE (updatable = false). */
+    @CreatedBy
+    @Column(length = 60, updatable = false)
+    private String createdBy;
+
+    /** Who changed the row last: set before the INSERT and again before every UPDATE. */
+    @LastModifiedBy
+    @Column(length = 60)
+    private String updatedBy;
 
     /** For Hibernate, which builds an entity before it fills its fields. */
     protected CustomerEntity() {
@@ -176,5 +194,15 @@ public class CustomerEntity {
     /** When the customer last changed: null for the four seeded before V3, until their first change. */
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    /** Who added the customer: null for the seeded four and for a row saved with no principal. */
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    /** Who changed the customer last: null for the seeded four until their first change by a signed-in user. */
+    public String getUpdatedBy() {
+        return updatedBy;
     }
 }

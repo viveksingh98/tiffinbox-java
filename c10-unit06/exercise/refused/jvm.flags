@@ -1,0 +1,1 @@
+-Dspring.security.strategy=MODE_INHERITABLETHREADLOCAL

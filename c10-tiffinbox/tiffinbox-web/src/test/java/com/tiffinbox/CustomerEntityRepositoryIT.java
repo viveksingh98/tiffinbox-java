@@ -84,7 +84,8 @@ class CustomerEntityRepositoryIT {
         // Course 9, unit 04: and V5 - V5__idempotency_key.sql, the Idempotency-Key store (../c9-unit04, tests).
         // Course 8, unit 21: and V4 - V4__dish.sql, the dish table the index of the dishes copies (../c8-unit21, anchor).
         // Course 9, unit 13: and V6 - V6__tiffin_order.sql, the order list the cursor route pages (../c9-unit13, anchor).
-        assertThat(history).containsExactly("1 customer and pause true", "2 seed true", "3 customer audit columns true", "4 dish true", "5 idempotency key true", "6 tiffin order true");
+        // Course 10, unit 06: and V7 - V7__customer_audit_by.sql, who added and who last changed a customer (../c10-unit06, anchor).
+        assertThat(history).containsExactly("1 customer and pause true", "2 seed true", "3 customer audit columns true", "4 dish true", "5 idempotency key true", "6 tiffin order true", "7 customer audit by true");
         assertThat(emf.getProperties().get("hibernate.hbm2ddl.auto")).isEqualTo("validate");
         assertThat(customers.findAll()).extracting(CustomerEntity::getName).containsExactlyInAnyOrder("Ravi", "Meera", "Sunil", "Priya");
     }
@@ -97,7 +98,8 @@ class CustomerEntityRepositoryIT {
         customers.saveAll(added);
         for (var c : added) em.persist(new PauseEntity(c, 2));
         em.flush();
-        System.out.println("IT a saved customer's stamps: createdAt " + (added.get(0).getCreatedAt() == null ? "null" : "set") + " · updatedAt " + (added.get(0).getUpdatedAt() == null ? "null" : "set"));
+        System.out.println("IT a saved customer's stamps: createdAt " + (added.get(0).getCreatedAt() == null ? "null" : "set") + " · updatedAt " + (added.get(0).getUpdatedAt() == null ? "null" : "set")
+                + " · createdBy " + added.get(0).getCreatedBy() + " (no principal in a repository test: Course 10, unit 06)");
         assertThat(added.get(0).getCreatedAt()).isNotNull();
         em.clear();
         var stats = emf.unwrap(SessionFactory.class).getStatistics();
