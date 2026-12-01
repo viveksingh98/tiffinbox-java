@@ -7,7 +7,6 @@ import com.tiffinbox.CustomerRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
-import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.http.MediaType;
@@ -35,13 +34,12 @@ class FullStackTest {
     @Autowired RestTestClient client;
 
     @MockitoBean CustomerRepository repo;
-    @Autowired SecurityProperties security;   // Course 10, unit 02: Boot's one user, its generated password read here
 
     /** Boot's 500: its four keys - no message, no trace. */
     @Test
     void aFailingRepositoryIsAFiveHundred() throws Exception {
         given(repo.monthRevenue()).willThrow(new IllegalStateException("kitchen on fire"));
-        client.get().uri("/revenue").headers(h -> h.setBasicAuth(security.getUser().getName(), security.getUser().getPassword())).exchange()
+        client.get().uri("/revenue").headers(h -> h.setBasicAuth("Asha", TestUsers.ASHA)).exchange()
                 .expectStatus().isEqualTo(500)
                 .expectHeader().contentType(MediaType.APPLICATION_JSON)
                 .expectBody()
@@ -56,7 +54,7 @@ class FullStackTest {
     @Test
     void aFailingRepositoryShowsTheErrorPage() throws Exception {
         given(repo.findAll()).willThrow(new IllegalStateException("kitchen on fire"));
-        client.get().uri("/dashboard").headers(h -> h.setBasicAuth(security.getUser().getName(), security.getUser().getPassword())).accept(MediaType.TEXT_HTML).exchange()
+        client.get().uri("/dashboard").headers(h -> h.setBasicAuth("Asha", TestUsers.ASHA)).accept(MediaType.TEXT_HTML).exchange()
                 .expectStatus().isEqualTo(500)
                 .expectHeader().contentTypeCompatibleWith(MediaType.TEXT_HTML)
                 .expectBody(String.class).value(body -> assertThat(body).contains("<title>Something broke · TiffinBox</title>"));
@@ -64,7 +62,7 @@ class FullStackTest {
 
     @Test
     void aPathNobodyMapsIsAProblemDetail() {
-        client.get().uri("/nowhere").headers(h -> h.setBasicAuth(security.getUser().getName(), security.getUser().getPassword())).exchange()
+        client.get().uri("/nowhere").headers(h -> h.setBasicAuth("Asha", TestUsers.ASHA)).exchange()
                 .expectStatus().isNotFound()
                 .expectHeader().contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectBody().jsonPath("$.detail").isEqualTo("No static resource nowhere.");

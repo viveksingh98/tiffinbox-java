@@ -34,6 +34,23 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
 - The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
   `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
 
+## Course 10 · unit 04 — SecurityFilterChain and the Lambda DSL: TiffinBox's own chain, Asha and Ravi, the error dispatch permitted (2026-11-30)
+
+`../c10-unit04/after`, whose `before/` is a frozen copy of unit 02's `after`. Three files new, seven changed (this README among them);
+`../c10-unit04`'s README gives every count as its runs printed them.
+- `TiffinBoxSecurity` (new): one `SecurityFilterChain` bean in the lambda DSL — the error dispatch permitted (a refusal's status reaches
+  the client with Boot's error body: a CSRF refusal reads 403), health, `/login` and the static resources open, `POST /shutdown` and
+  `/revenue`, `/kitchen`, `/dashboard`, `/actuator/**` for the authority `OWNER`, everything else for anyone signed in; form login and HTTP
+  Basic, CSRF on, no CORS declared. Boot's default chain, Actuator's chain and Boot's generated user back off. An in-memory
+  `UserDetailsService` with two users: `Asha` (`OWNER`) and `Ravi` (`CUSTOMER`), stored `{bcrypt}`.
+- Their passwords come from the config tree, never a YAML file: a start now needs, beside the token, one file per user —
+  `mkdir -p secrets/tiffinbox/users && (umask 077 && openssl rand -hex 16 > secrets/tiffinbox/users/asha && openssl rand -hex 16 > secrets/tiffinbox/users/ravi)`
+  (`secrets/` stays git-ignored). Without them the start stops and names the key (`tiffinbox.users.asha`).
+- The tests sign in as `Asha`: `TestUsers` (new, test scope) generates both passwords once per test JVM and adds them to every test
+  context's environment (named in the test sources' `META-INF/spring.factories`, new); `SignedIn` and `FullStackTest` read Asha's from it
+  instead of Boot's `user`; `CustomerPatchesTest`, `CustomerReadsTest`, `IdempotencyKeyTest` and `FeedTest` lose their `SecurityProperties`.
+  CSRF stays on in every test.
+
 ---
 
 # c9-tiffinbox — Course 9 (REST APIs Done Right)'s long-lived project

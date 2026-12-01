@@ -17,7 +17,6 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
-import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -47,11 +46,10 @@ class FeedTest {
     @Autowired RestTestClient client;
     @Autowired CustomerFeed feed;
     @LocalServerPort int port;
-    @Autowired SecurityProperties security;   // Course 10, unit 02: the listener and the writer say who they are
 
     @Test
     void aListenerHearsANewCustomer() throws Exception {
-        SignedIn as = new SignedIn(port, security);
+        SignedIn as = new SignedIn(port)   /* Course 10: the listener and the writer say who they are (unit 04: Asha) */;
         HttpRequest listen = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/customers/feed"))
                 .header("Accept", MediaType.TEXT_EVENT_STREAM_VALUE).header("Authorization", as.user()).build();
         HttpResponse<InputStream> answer = HttpClient.newHttpClient()

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -39,11 +38,10 @@ class IdempotencyKeyTest {
     static final int SECURITY_FILTER_ORDER = -100;
 
     @LocalServerPort int port;
-    @Autowired SecurityProperties security;   // Course 10, unit 02: Boot's one user - its generated password read here, never written
     SignedIn as;
 
     SignedIn as() throws Exception {
-        if (as == null) as = new SignedIn(port, security);
+        if (as == null) as = new SignedIn(port);
         return as;
     }
     @Autowired JdbcTemplate jdbc;

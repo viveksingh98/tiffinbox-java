@@ -9,11 +9,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.springframework.boot.security.autoconfigure.SecurityProperties;
 
 /**
  * Course 10, unit 02: a test client that says who it is. With spring-boot-starter-security on the class path every request needs a
- * principal (Boot's one user: its name and its generated password, read off SecurityProperties - never written in a test), and every
+ * principal (unit 04: Asha, the owner - her password generated per test JVM by TestUsers, never written in a test), and every
  * write needs the CSRF token of the session it is sent in (CSRF stays on, tests included). The token comes from the sign-in page's
  * hidden field, asked for once with a cookie jar; the same jar and the token go on every later request. A GET carries no token.
  */
@@ -26,10 +25,9 @@ final class SignedIn {
     private final String basic;
     private final String csrf;
 
-    SignedIn(int port, SecurityProperties security) throws Exception {
+    SignedIn(int port) throws Exception {
         this.port = port;
-        SecurityProperties.User user = security.getUser();
-        this.basic = "Basic " + Base64.getEncoder().encodeToString((user.getName() + ":" + user.getPassword()).getBytes(StandardCharsets.UTF_8));
+        this.basic = "Basic " + Base64.getEncoder().encodeToString(("Asha:" + TestUsers.ASHA).getBytes(StandardCharsets.UTF_8));
         String page = http.send(HttpRequest.newBuilder(uri("/login")).build(), HttpResponse.BodyHandlers.ofString()).body();
         Matcher m = FIELD.matcher(page);
         if (!m.find()) throw new IllegalStateException("no CSRF field on the sign-in page");
