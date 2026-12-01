@@ -34,6 +34,18 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
 - The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
   `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
 
+## Course 10 · unit 09 — Form Login, Logout and Remember-Me: the cookie that signs Asha in alone (2026-12-01)
+
+`../c10-unit09/after`, whose `before/` is a frozen copy of unit 08's `after`. One file new, three changed (this README among them);
+`../c10-unit09`'s README gives every count as its runs printed them.
+- `TiffinBoxSecurity`: the chain gains `.rememberMe(r -> r.key(<key>).userDetailsService(users))` - hash-based remember-me: a sign-in
+  with the box ticked sets a `remember-me` cookie (the name, an expiry and a signature, base64), and that cookie alone signs the user
+  in again, as a remember-me authentication. **The key is `${tiffinbox.remember-me-key}`** - the config tree's
+  `secrets/tiffinbox/remember-me-key` (git-ignored, 600): generate one before you start (`openssl rand -hex 32 >
+  secrets/tiffinbox/remember-me-key`, as the shutdown token); without it the start stops. A new key makes every earlier cookie invalid.
+- The tests: `RememberMeTest` (new, 1 - the form sign-in sets the cookie, the cookie alone gets 200, the cookie with one hex character
+  of its decoded signature changed gets 401); `TestUsers` also gives the tests a per-JVM random key.
+
 ## Course 10 · unit 08 — UserDetailsService and a Real User Table: the users leave memory for app_user (2026-12-01)
 
 `../c10-unit08/after`, whose `before/` is a frozen copy of unit 06's `after`. Four files new, four changed (this README among them);

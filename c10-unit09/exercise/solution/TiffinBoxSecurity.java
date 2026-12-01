@@ -1,0 +1,93 @@
+package com.tiffinbox.web;
+
+import jakarta.servlet.DispatcherType;
+import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Course 10, unit 04: TiffinBox's own filter chain and its first two users. Declaring a {@code SecurityFilterChain} bean makes Boot's
+ * default chain (unit 02's) and Actuator's back off; declaring a {@code UserDetailsService} makes Boot's generated user back off.
+ *
+ * <p>The rules, first match wins: the error dispatch is permitted, so the status the chain decided reaches the client with Boot's error
+ * body (a CSRF refusal reads 403, not 401); health, the sign-in page and the static resources answer anyone; {@code POST /shutdown} and
+ * the owner's pages and Actuator need the authority OWNER (the shutdown still wants its token and a CSRF token); everything else -
+ * the customer pages, Course 9's API, springdoc included - for anyone signed in. Form login and HTTP Basic; CSRF stays on (S10.22);
+ * no CORS (none is declared, so the chain has no CorsFilter).
+ *
+ * <p>Course 10, unit 08: the users are the rows of app_user (V8), read on every sign-in; a row with no hash gets {@code {bcrypt}} of its
+ * config-tree file ({@code secrets/tiffinbox/users/<lower-case name>}, never committed) at start - only Asha and Ravi have one.
+ *
+ * <p>Course 10, unit 09: remember-me (hash-based: the cookie holds the name, an expiry and a signature made with a key); the key is the
+ * config tree's {@code secrets/tiffinbox/remember-me-key} - generated for each run, never committed; without it the start stops.
+ */
+@Configuration(proxyBeanMethods = false)
+class TiffinBoxSecurity {
+
+    @Bean
+    SecurityFilterChain tiffinBoxChain(HttpSecurity http, UserDetailsService users,
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey) throws Exception {
+        http.authorizeHttpRequests(a -> a
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/login").permitAll()
+                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                .requestMatchers(HttpMethod.POST, "/shutdown").hasAuthority("OWNER")
+                .requestMatchers("/revenue", "/kitchen", "/dashboard", "/actuator/**").hasAuthority("OWNER")
+                .anyRequest().authenticated())
+            .formLogin(Customizer.withDefaults())
+            .httpBasic(Customizer.withDefaults())
+            // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed
+            .rememberMe(r -> r.key(rememberMeKey.strip()).userDetailsService(users));
+        return http.build();
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /** Course 10, unit 08 (also the password service): users from app_user (V8), read on every sign-in. */
+    @Bean
+    TiffinBoxUsers tiffinBoxUsers(com.tiffinbox.AppUserRepository users) {
+        return new TiffinBoxUsers(users);
+    }
+
+    /** The table's UserDetailsService AND UserDetailsPasswordService: an outdated hash is re-stored at sign-in (DaoAuthenticationProvider). */
+    static final class TiffinBoxUsers implements UserDetailsService, org.springframework.security.core.userdetails.UserDetailsPasswordService {
+        private final com.tiffinbox.AppUserRepository users;
+        TiffinBoxUsers(com.tiffinbox.AppUserRepository users) { this.users = users; }
+
+        @Override
+        public org.springframework.security.core.userdetails.UserDetails loadUserByUsername(String name) {
+            return users.findById(name)
+                    .filter(u -> u.getPasswordHash() != null)
+                    .map(u -> User.withUsername(u.getUsername()).password(u.getPasswordHash()).authorities(u.getAuthority())
+                            .disabled(!u.isEnabled()).build())
+                    .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException("no such user, or no password set"));
+        }
+
+        @Override
+        public org.springframework.security.core.userdetails.UserDetails updatePassword(org.springframework.security.core.userdetails.UserDetails user, String newHash) {
+            users.findById(user.getUsername()).ifPresent(u -> { u.setPasswordHash(newHash); users.save(u); });
+            return User.withUserDetails(user).password(newHash).build();
+        }
+    }
+
+    /** Course 10, unit 08: a row with no hash gets one at start from the config tree (secrets/tiffinbox/users/<lower-case name>), if that file exists. */
+    @Bean
+    org.springframework.boot.ApplicationRunner passwordsFromConfigTree(com.tiffinbox.AppUserRepository users, PasswordEncoder encoder,
+                                                                     org.springframework.core.env.Environment env) {
+        return args -> users.findByPasswordHashIsNull().forEach(u -> {
+            String pw = env.getProperty("tiffinbox.users." + u.getUsername().toLowerCase(java.util.Locale.ROOT));
+            if (pw != null && !pw.isBlank()) { u.setPasswordHash(encoder.encode(pw.strip())); users.save(u); }
+        });
+    }
+}

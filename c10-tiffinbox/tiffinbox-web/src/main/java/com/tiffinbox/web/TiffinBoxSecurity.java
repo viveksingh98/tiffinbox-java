@@ -25,12 +25,16 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * <p>Course 10, unit 08: the users are the rows of app_user (V8), read on every sign-in; a row with no hash gets {@code {bcrypt}} of its
  * config-tree file ({@code secrets/tiffinbox/users/<lower-case name>}, never committed) at start - only Asha and Ravi have one.
+ *
+ * <p>Course 10, unit 09: remember-me (hash-based: the cookie holds the name, an expiry and a signature made with a key); the key is the
+ * config tree's {@code secrets/tiffinbox/remember-me-key} - generated for each run, never committed; without it the start stops.
  */
 @Configuration(proxyBeanMethods = false)
 class TiffinBoxSecurity {
 
     @Bean
-    SecurityFilterChain tiffinBoxChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain tiffinBoxChain(HttpSecurity http, UserDetailsService users,
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey) throws Exception {
         http.authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/login").permitAll()
@@ -39,7 +43,9 @@ class TiffinBoxSecurity {
                 .requestMatchers("/revenue", "/kitchen", "/dashboard", "/actuator/**").hasAuthority("OWNER")
                 .anyRequest().authenticated())
             .formLogin(Customizer.withDefaults())
-            .httpBasic(Customizer.withDefaults());
+            .httpBasic(Customizer.withDefaults())
+            // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed
+            .rememberMe(r -> r.key(rememberMeKey.strip()).userDetailsService(users));
         return http.build();
     }
 
