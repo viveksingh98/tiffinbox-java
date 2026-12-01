@@ -28,16 +28,21 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * <p>Course 10, unit 09: remember-me (hash-based: the cookie holds the name, an expiry and a signature made with a key); the key is the
  * config tree's {@code secrets/tiffinbox/remember-me-key} - generated for each run, never committed; without it the start stops.
+ *
+ * <p>Course 10, unit 11: one-time-code sign-in - the token store, generation, submit page and filter are Spring Security's
+ * {@code oneTimeTokenLogin()}; the outbox and the provider (which checks the account's status) are TiffinBox's ({@link TiffinBoxCodes}).
  */
 @Configuration(proxyBeanMethods = false)
 class TiffinBoxSecurity {
 
     @Bean
     SecurityFilterChain tiffinBoxChain(HttpSecurity http, UserDetailsService users,
+            org.springframework.security.authentication.ott.OneTimeTokenService codes,
+            org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler toOutbox,
             @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey) throws Exception {
         http.authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/actuator/health", "/actuator/health/**", "/login").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/login", "/login/ott", "/ott/generate").permitAll()
                 .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                 .requestMatchers(HttpMethod.POST, "/shutdown").hasAuthority("OWNER")
                 .requestMatchers("/revenue", "/kitchen", "/dashboard", "/actuator/**").hasAuthority("OWNER")
@@ -45,7 +50,9 @@ class TiffinBoxSecurity {
             .formLogin(Customizer.withDefaults())
             .httpBasic(Customizer.withDefaults())
             // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed
-            .rememberMe(r -> r.key(rememberMeKey.strip()).userDetailsService(users));
+            .rememberMe(r -> r.key(rememberMeKey.strip()).userDetailsService(users))
+            // Course 10, unit 11: TiffinBox's one-time code - Spring Security's oneTimeTokenLogin(), TiffinBox's own provider (through the DSL)
+            .oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox).authenticationProvider(new TiffinBoxCodes.TiffinBoxCodeProvider(codes, users)));
         return http.build();
     }
 

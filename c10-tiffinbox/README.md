@@ -34,6 +34,20 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
 - The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
   `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
 
+## Course 10 · unit 11 — A Custom AuthenticationProvider: TiffinBox's one-time code (2026-12-01)
+
+`../c10-unit11/after`, whose `before/` is a frozen copy of unit 09's `after`. Two files new, two changed (this README among them);
+`../c10-unit11`'s README gives every count as its runs printed them.
+- `TiffinBoxSecurity`: the chain gains `.oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox)
+  .authenticationProvider(<TiffinBox's provider>))` and permits `/login/ott` and `/ott/generate`. Spring Security owns the token store,
+  the generation endpoint, the submit page and the filter; TiffinBox owns the two pieces in `TiffinBoxCodes` (new): the **outbox** - an
+  in-memory map keyed by the name TiffinBox's own user store returns (no file; an unknown name gets the same redirect and no delivery) -
+  and the **provider** (`supports(OneTimeTokenAuthenticationToken)`, `authenticate`), which consumes the code once and checks the
+  account's status with `AccountStatusUserDetailsChecker` (Spring Security 7.1.3's own one-time-token provider does not). The provider is
+  wired through the DSL, never as a `@Bean` (a provider bean switches the user store off for password sign-in).
+- The tests: `OneTimeCodeTest` (new, 3 - Ravi's code signs him in once; a disabled user's code is refused; names from the request -
+  traversal-shaped or unknown - get the same answer, no delivery, no file).
+
 ## Course 10 · unit 09 — Form Login, Logout and Remember-Me: the cookie that signs Asha in alone (2026-12-01)
 
 `../c10-unit09/after`, whose `before/` is a frozen copy of unit 08's `after`. One file new, three changed (this README among them);
