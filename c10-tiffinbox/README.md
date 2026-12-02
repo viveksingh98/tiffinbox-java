@@ -34,6 +34,27 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
 - The five ITs publish on `127.0.0.1:21890`-`21894` (Course 10's IT block), one fixed port each, by `bindIpAndPort`: Course 9's
   `21280`-`21284` are gone from this folder (`c9-tiffinbox` keeps them).
 
+## Course 10 · unit 12 — Multi-Factor Authentication: TiffinBox's TOTP, asked for by the owner's Actuator and POST /shutdown (2026-12-02)
+
+`../c10-unit12/after`, whose `before/` is a frozen copy of unit 11's `after`. Three files new, three changed (this README among them);
+`../c10-unit12`'s README gives every count as its runs printed them.
+- `TiffinBoxTotp` (new): a time-based one-time password (RFC 6238 over RFC 4226, by hand on `javax.crypto.Mac`, no library) - the code
+  check, the provider (adds `FACTOR_TOTP` to what the password earned), the processing filter (`POST /login/totp`) and the page
+  (`GET /login/totp`). A code is accepted for its step or one step back, once per user; five wrong codes in a row lock that user's
+  code step and end the password session (both memories are in memory, per JVM: a restart clears them). The code step changes the
+  session id and the CSRF token.
+- `TiffinBoxSecurity`: `/actuator/**` (health stays open) and `POST /shutdown` want OWNER, the password factor AND `FACTOR_TOTP`; a
+  missing `FACTOR_TOTP` sends the signed-in owner to `/login/totp`, not to a 403. The other pages, HTTP Basic, remember-me and the
+  one-time code work as before, and none of them alone opens the Actuator - so a script with Basic cannot pass, and Prometheus can no
+  longer scrape `/actuator/prometheus` (production gives the scraper its own port or credential; not built here).
+- **Enrol Asha before you start**: the config tree's `secrets/tiffinbox/totp/asha` is her TOTP secret (base32 of 20 random bytes,
+  mode 600, no trailing newline, git-ignored like everything under `secrets/`) - `java scripts/TotpCode.java --new
+  secrets/tiffinbox/totp/asha` writes it and prints its length, never the secret. Without the file her code is never accepted.
+- **The authenticator, in the terminal** (no phone, no QR code): `java scripts/TotpCode.java secrets/tiffinbox/totp/asha` prints the
+  code for the current step; type it on `/login/totp`. A phone app would read the same secret from an otpauth URI (a QR code); this tree
+  never prints one.
+- The tests: `MfaTest` (new, 9); `TestUsers` also gives Asha and Ravi a TOTP secret per test JVM.
+
 ## Course 10 · unit 11 — A Custom AuthenticationProvider: TiffinBox's one-time code (2026-12-01)
 
 `../c10-unit11/after`, whose `before/` is a frozen copy of unit 09's `after`. Two files new, two changed (this README among them);

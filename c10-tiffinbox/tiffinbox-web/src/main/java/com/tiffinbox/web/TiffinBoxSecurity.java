@@ -31,6 +31,8 @@ import org.springframework.security.web.SecurityFilterChain;
  *
  * <p>Course 10, unit 11: one-time-code sign-in - the token store, generation, submit page and filter are Spring Security's
  * {@code oneTimeTokenLogin()}; the outbox and the provider (which checks the account's status) are TiffinBox's ({@link TiffinBoxCodes}).
+ *
+ * <p>Course 10, unit 12: {@code POST /shutdown} and the Actuator want a second factor, TiffinBox's TOTP ({@link TiffinBoxTotp}).
  */
 @Configuration(proxyBeanMethods = false)
 class TiffinBoxSecurity {
@@ -39,14 +41,23 @@ class TiffinBoxSecurity {
     SecurityFilterChain tiffinBoxChain(HttpSecurity http, UserDetailsService users,
             org.springframework.security.authentication.ott.OneTimeTokenService codes,
             org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler toOutbox,
-            @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey) throws Exception {
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey,
+            org.springframework.core.env.Environment env) throws Exception {
         http.authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/login", "/login/ott", "/ott/generate").permitAll()
                 .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                .requestMatchers(HttpMethod.POST, "/shutdown").hasAuthority("OWNER")
-                .requestMatchers("/revenue", "/kitchen", "/dashboard", "/actuator/**").hasAuthority("OWNER")
+                // Course 10, unit 12: the owner's destructive act and the owner's Actuator want two factors - the password AND TiffinBox's TOTP
+                .requestMatchers(HttpMethod.POST, "/shutdown").access(ownerWithTwoFactors())
+                .requestMatchers("/actuator/**").access(ownerWithTwoFactors())
+                .requestMatchers("/revenue", "/kitchen", "/dashboard").hasAuthority("OWNER")
                 .anyRequest().authenticated())
+            // Course 10, unit 12: a missing FACTOR_TOTP sends the signed-in owner to the code page, not to a 403
+            .exceptionHandling(e -> e.defaultDeniedHandlerForMissingAuthority(
+                    new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint("/login/totp"), TiffinBoxTotp.FACTOR_TOTP))
+            .addFilterBefore(new TiffinBoxTotp.TotpFilter(new TiffinBoxTotp.TotpProvider(env, java.time.Clock.systemUTC())),
+                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new TiffinBoxTotp.TotpPageFilter(), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
             .formLogin(Customizer.withDefaults())
             .httpBasic(Customizer.withDefaults())
             // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed
@@ -54,6 +65,19 @@ class TiffinBoxSecurity {
             // Course 10, unit 11: TiffinBox's one-time code - Spring Security's oneTimeTokenLogin(), TiffinBox's own provider (through the DSL)
             .oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox).authenticationProvider(new TiffinBoxCodes.TiffinBoxCodeProvider(codes, users)));
         return http.build();
+    }
+
+    /** Course 10, unit 12: OWNER first (Ravi's refusal stays a plain 403), then both factors - the decision names the missing one. */
+    static org.springframework.security.authorization.AuthorizationManager<org.springframework.security.web.access.intercept.RequestAuthorizationContext> ownerWithTwoFactors() {
+        var owner = org.springframework.security.authorization.AuthorityAuthorizationManager
+                .<org.springframework.security.web.access.intercept.RequestAuthorizationContext>hasAuthority("OWNER");
+        var factors = org.springframework.security.authorization.AllRequiredFactorsAuthorizationManager
+                .<org.springframework.security.web.access.intercept.RequestAuthorizationContext>builder()
+                .requireFactor(f -> f.passwordAuthority()).requireFactor(f -> f.authority(TiffinBoxTotp.FACTOR_TOTP)).build();
+        return (who, context) -> {
+            var first = owner.authorize(who, context);
+            return (first == null || !first.isGranted()) ? first : factors.authorize(who, context);
+        };
     }
 
     @Bean
