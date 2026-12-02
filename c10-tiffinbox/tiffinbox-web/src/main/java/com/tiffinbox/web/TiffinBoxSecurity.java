@@ -42,7 +42,8 @@ class TiffinBoxSecurity {
             org.springframework.security.authentication.ott.OneTimeTokenService codes,
             org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler toOutbox,
             @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey,
-            org.springframework.core.env.Environment env) throws Exception {
+            org.springframework.core.env.Environment env,
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.webauthn.origin:http://localhost:8080}") String passkeyOrigin) throws Exception {
         http.authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/login", "/login/ott", "/ott/generate").permitAll()
@@ -63,7 +64,9 @@ class TiffinBoxSecurity {
             // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed
             .rememberMe(r -> r.key(rememberMeKey.strip()).userDetailsService(users))
             // Course 10, unit 11: TiffinBox's one-time code - Spring Security's oneTimeTokenLogin(), TiffinBox's own provider (through the DSL)
-            .oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox).authenticationProvider(new TiffinBoxCodes.TiffinBoxCodeProvider(codes, users)));
+            .oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox).authenticationProvider(new TiffinBoxCodes.TiffinBoxCodeProvider(codes, users)))
+            // BLUE C10-S2 candidate (U13): passkeys - the relying party is a NAME (localhost), never an address; repositories in memory
+            .webAuthn(w -> w.rpName("TiffinBox").rpId("localhost").allowedOrigins(passkeyOrigin));
         return http.build();
     }
 
