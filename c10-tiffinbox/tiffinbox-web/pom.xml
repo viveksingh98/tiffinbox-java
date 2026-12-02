@@ -78,6 +78,18 @@
       <groupId>org.springframework.security</groupId>
       <artifactId>spring-security-webauthn</artifactId>
     </dependency>
+    <!-- Course 10, unit 14 (BLUE C10-S2 candidate): directory sign-in, the `ldap` profile only. Spring Security's LDAP module (Boot manages its
+         version) WITHOUT Boot's LDAP starter: no LDAP auto-configuration, so the default run builds no context source. UnboundID's in-memory
+         directory (Boot-managed) for the tests only. -->
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-ldap</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.unboundid</groupId>
+      <artifactId>unboundid-ldapsdk</artifactId>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc</artifactId>

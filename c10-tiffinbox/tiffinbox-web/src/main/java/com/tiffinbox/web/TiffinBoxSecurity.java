@@ -43,7 +43,10 @@ class TiffinBoxSecurity {
             org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler toOutbox,
             @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey,
             org.springframework.core.env.Environment env,
-            @org.springframework.beans.factory.annotation.Value("${tiffinbox.webauthn.origin:http://localhost:8080}") String passkeyOrigin) throws Exception {
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.webauthn.origin:http://localhost:8080}") String passkeyOrigin,
+            @org.springframework.beans.factory.annotation.Qualifier("directorySignIn") org.springframework.beans.factory.ObjectProvider<org.springframework.security.authentication.AuthenticationManager> directory) throws Exception {
+        // BLUE C10-S2 candidate (U14): with the `ldap` profile the directory is THE sign-in (an AuthenticationManager bean alone is not used - measured)
+        directory.ifAvailable(http::authenticationManager);
         http.authorizeHttpRequests(a -> a
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/login", "/login/ott", "/ott/generate").permitAll()
