@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Course 10 unit 15, the exercise: a project that takes one OpenSAML-named artifact from the publisher's repository. Here the
+     "publisher's repository" and "Central" are LOOPBACK stand-ins (../check.sh starts them on 127.0.0.1:21548); the artifact
+     org.opensaml:opensaml-standin:1.0 is made up and exists on no real host. Edit .mvn/maven.config, then run ../check.sh. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.tiffinbox</groupId>
+  <artifactId>u15-exercise</artifactId>
+  <version>1</version>
+  <repositories>
+    <repository>
+      <id>shibboleth-releases</id>
+      <url>http://127.0.0.1:21548/shib/</url>
+      <releases><enabled>true</enabled></releases>
+      <snapshots><enabled>false</enabled></snapshots>
+    </repository>
+  </repositories>
+  <dependencies>
+    <dependency><groupId>org.opensaml</groupId><artifactId>opensaml-standin</artifactId><version>1.0</version></dependency>
+  </dependencies>
+</project>
