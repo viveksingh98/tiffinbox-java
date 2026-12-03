@@ -11,7 +11,8 @@ directory."** The library's POM names its publisher, **Ping Identity Corporation
 GPLv2, LGPLv2.1, the UnboundID LDAP SDK Free Use License); this course uses it under **Apache 2**, the one of the four it chooses.
 `before/` is a frozen copy of `../c10-unit13/after` (unit 13's tree, 149 files `a6f64ae9…`); `after/` is `../c10-tiffinbox` after this
 unit (152 files `d280af97…`). Every number below is printed by `./receipts.sh` into a `.r-*.out` capture (git-ignored, re-made by every
-run; `receipts.md5` pins their md5s; the evidence run filed copies under `spring-security-complete/_research/ev14-2026-12-02/logs/`);
+run; `receipts.md5` pins their md5s; the evidence run filed copies under `spring-security-complete/_research/ev14-2026-12-02/logs/`,
+the receipts fix of 2026-12-03 — the checkbox counted whatever its quotes — under `…/_research/ev14-fix-2026-12-03/logs/`);
 the capture's name is in brackets. **No directory password, no LDIF line with a password or a hash, no code, cookie, session id or CSRF
 value appears anywhere** — the LDIF and the directory's passwords are generated per run into the run's `secrets/ldap/` (600) and deleted.
 
@@ -71,8 +72,9 @@ LDAP auto-configuration.
   the code is missing; the code page answers 200; unit 12's code (`scripts/TotpCode.java`, from the config tree's secret for `asha` — the
   directory's Asha has the same name) → 302 back to the Actuator → **200**, `# TYPE` present; whoami
   `[FACTOR_PASSWORD,FACTOR_TOTP,OWNER]`, still `LdapUserDetailsImpl`.
-- **offered** — what else the sign-in page offers under the profile, measured: the page is the default run's page byte for byte
-  (2290 bytes; no remember-me checkbox on either), still with the one-time-code form and the passkey button. **Remember-me:** a sign-in
+- **offered** — what else the sign-in page offers under the profile, measured: the page is the default run's page byte for byte once
+  the CSRF values are masked (2290 bytes), still with the remember-me checkbox (`<input type='checkbox' name='remember-me'/>`, single
+  quotes), the one-time-code form and the passkey button. **Remember-me:** a sign-in
   with the field ticked DOES set a `remember-me` cookie, but a new client with only that cookie gets **401** — TiffinBox's log: "Remember-me
   cookie accepted", then `ProviderNotFoundException: No AuthenticationProvider found for RememberMeAuthenticationToken` and the cookie
   cancelled: the directory's `AuthenticationManager` has no remember-me provider. **The one-time code:** `POST /ott/generate` → 302
@@ -81,7 +83,7 @@ LDAP auto-configuration.
   `OneTimeTokenAuthenticationFilter: Failed to process authentication request … ProviderNotFoundException: No AuthenticationProvider found
   for …OneTimeTokenAuthenticationToken`: the manager `http.authenticationManager(...)` sets is the
   directory's alone. So "remember-me and the one-time code are not offered" is true in effect, by the same cause — both still show a way in
-  (the cookie is set, the form and the code are there), and both end at a manager that only knows the directory. **Passkeys:** the directory-signed-in Asha's `POST /webauthn/register/options` → 200; a passkey sign-in under the profile is not measured.
+  (the checkbox is on the page and the cookie is set; the form and the code are there), and both end at a manager that only knows the directory. **Passkeys:** the directory-signed-in Asha's `POST /webauthn/register/options` → 200; a passkey sign-in under the profile is not measured.
 - **compare** — pcompare's jar on the same clear store: **500 ×5** — `java.lang.IllegalArgumentException: Given that there is no default
   password encoder configured, each password must have a password encoding prefix…` (the delegating encoder meets a `userPassword` with no
   `{id}`: TiffinBox's comparison config, not comparison as such). The directory's log: **no bind at all** — three reads of Asha's entry
@@ -128,8 +130,8 @@ whole bcrypt hash), each planted, plus the run's own directory passwords as run 
   harness). Ravi's 403 is on `/revenue` (the anchor's owner page), not `/owner`.
 - Memory **79.9–152.8 MiB** over six samples (the brief's 141.7 MiB was the probe's one sample).
 - `BOOT-INF/lib` 175 → **177** (+ `spring-ldap-core`, `spring-security-ldap`; unboundid not in it).
-- Under the profile, remember-me and the one-time code are "not offered" only in effect: the page still shows the one-time-code form
-  and the passkey button; the remember-me cookie is set, then refused (no provider, 401); a delivered one-time code is refused the same
+- Under the profile, remember-me and the one-time code are "not offered" only in effect: the page still shows the remember-me
+  checkbox, the one-time-code form and the passkey button; the remember-me cookie is set, then refused (no provider, 401); a delivered one-time code is refused the same
   way (`ProviderNotFoundException`, `/login?error`). The cause is one: the manager `http.authenticationManager(directory)` sets knows only the
   directory's provider.
 - RED #168: as the brief expected — `FACTOR_PASSWORD` → the code page (exact `Location` above) → unit 12's code → 200.

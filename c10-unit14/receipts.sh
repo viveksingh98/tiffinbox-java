@@ -180,7 +180,8 @@ capture_directory() { BB=http://127.0.0.1:21530; local T=$H/tmp v0 i0 o0
   echo "   GET /probe/whoami: $(who $SD/a)"
   echo "== offered: what the sign-in page and its other ways in do under the ldap profile"
   $CURL -q -sS --max-time 10 -o $T/lg.b -w '%{http_code} %{size_download}' "$BB/login" > $T/lg.w
-  echo "   anonymous GET /login -> $(cat $T/lg.w) · a remember-me checkbox: $($G -c 'name="remember-me"' $T/lg.b) · the one-time-code form (/ott/generate): $($G -c 'action="/ott/generate"' $T/lg.b) · the passkey button: $($G -c 'id="passkey-signin"' $T/lg.b)"
+  # EV14-FIX (RED #189): Spring renders the box <input type='checkbox' name='remember-me'/> - single quotes; chk14.py counts it by type AND name, any quotes, its plants first
+  echo "   anonymous GET /login -> $(cat $T/lg.w) · a remember-me checkbox: $(python3 -I -B harness/chk14.py checkbox $T/lg.b) · the one-time-code form (/ott/generate): $($G -c 'action="/ott/generate"' $T/lg.b) · the passkey button: $($G -c 'id="passkey-signin"' $T/lg.b)"
   echo "   the page's body, CSRF fields masked: md5 $(python3 -I -B harness/gate14.py mask /nonexistent < $T/lg.b | sed -E 's/>/>\n/g' | md5 -q) (the default run's: the surfaces capture)"
   jar0 $SD/r; signinf $SD/r Asha $DIRPW/asha $T/rm.h --data-urlencode remember-me=on
   echo "   POST /login (form, the directory's password, the remember-me field ticked) -> $(hdr $T/rm.h) · cookies set: $(tr -d '\r' < $T/rm.h | sed -nE 's/^[Ss]et-[Cc]ookie: ([^=]+)=[^;]*(.*)$/\1 [\2 ]/p' | sed -E 's/Expires=[^;]*/Expires=<date>/; s/Max-Age=[0-9]+/Max-Age=<n>/' | paste -sd' ' -)"

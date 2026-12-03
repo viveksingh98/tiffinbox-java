@@ -7,7 +7,8 @@
   chk14.py firstfail TREE       each failed web test's class.name and its first message line (masked: hashes, ports, session ids)
   chk14.py seal DIR PORT        the container's sockets, sampled from /proc/net/tcp, tcp6, udp and udp6 inside it (DIR/s-*.txt) and the
                                 plant (DIR/plant.txt): per protocol, sockets by kind - listening / unconnected, inbound to PORT,
-                                loopback, OUTBOUND (any other remote address) - and the outbound endpoints seen (S10.60)"""
+                                loopback, OUTBOUND (any other remote address) - and the outbound endpoints seen (S10.60)
+  chk14.py checkbox BODY        the sign-in page's remember-me checkboxes, whatever their quotes, after its plants held on BODY (EV14-FIX)"""
 import glob, os, re, sys
 import xml.etree.ElementTree as ET
 
@@ -105,8 +106,8 @@ def c_directory(t, f, s):
       and "GET /actuator/prometheus -> status 200 · '# TYPE' present: true" in a and who("Asha", "[FACTOR_PASSWORD,FACTOR_TOTP,OWNER]", "UsernamePasswordAuthenticationToken", "LdapUserDetailsImpl") in a,
       "actuator: unit 12's code -> the Actuator 200, [FACTOR_PASSWORD,FACTOR_TOTP,OWNER], still the directory's principal", f, s)
     o = sec(t, "offered:")
-    F("anonymous GET /login -> 200 2290 · a remember-me checkbox: 0 · the one-time-code form (/ott/generate): 1 · the passkey button: 1" in o,
-      "offered: the sign-in page under the profile: no remember-me checkbox, the one-time-code form and the passkey button still shown", f, s)
+    F("anonymous GET /login -> 200 2290 · a remember-me checkbox: 1 · the one-time-code form (/ott/generate): 1 · the passkey button: 1" in o,
+      "offered: the sign-in page under the profile still shows the remember-me checkbox, the one-time-code form and the passkey button", f, s)
     F("the remember-me field ticked) -> status 302 · Location: http://127.0.0.1:<port>/ · cookies set: JSESSIONID [; Path=/; HttpOnly ] remember-me [; Expires=<date>; Max-Age=<n>; Path=/; HttpOnly ]" in o,
       "offered: remember-me=on -> a remember-me cookie IS set", f, s)
     F("a NEW client with only that remember-me cookie: GET /probe/whoami:  (status 401)" in o and "Remember-me cookie accepted: 2 · No AuthenticationProvider found for RememberMeAuthenticationToken: 2 · cookie cancelled: 2" in o,
@@ -232,6 +233,35 @@ def seal(d, port):
         eps = sorted({re.sub(r"^(\d+\.\d+\.\d+\.\d+):", r"<host-gateway>:", e) for p, kk, e in k if kk == "OUTBOUND"})
         print(f"PLANT (one TCP + one UDP connection from inside the container to host.docker.internal:21534): {'COUNTED' if tcp and udp else 'NOT COUNTED'} tcp {tcp} · udp {udp} ({', '.join(eps)})")
 
+# EV14-FIX (RED #189): the sign-in page's remember-me checkbox, counted whatever its quotes. Spring Security 7.1.3's generated page
+# renders it <input type='checkbox' name='remember-me'/> (single quotes; the page's other fields are double-quoted), so a grep for
+# name="remember-me" read 0 on a page that shows the box. An element counts when it is an <input> whose type is checkbox AND whose
+# name is remember-me, each value in double quotes, single quotes or none. Every count runs its plants on the real body first; a plant
+# that does not hold replaces the number with PLANT FAILED, so the capture line (and chk14's check of it) can fail.
+CB_MEASURED = 1   # EV14-FIX step 1, 2026-12-03: the anchor's anonymous GET /login, the ldap profile and the default run, 2290 bytes each
+TAG = re.compile(r"<input\b[^>]*>", re.I)
+ATTR = re.compile(r"""([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`/]+))""")
+def attrs(tag): return {m.group(1).lower(): next(g for g in m.groups()[1:] if g is not None) for m in ATTR.finditer(tag)}
+def is_cb(tag): a = attrs(tag); return a.get("type", "").lower() == "checkbox" and a.get("name") == "remember-me"
+def checkbox_count(body): return sum(1 for m in TAG.finditer(body) if is_cb(m.group(0)))
+def checkbox_plants(body):
+    """(plant, read, wanted) per plant on the real body: the box removed reads 0, the box double-quoted reads 1, its type or its name
+    changed reads 0 (the count anchors on both), the real body reads what step 1 measured."""
+    cbs = [m.group(0) for m in TAG.finditer(body) if is_cb(m.group(0))]
+    gone = TAG.sub(lambda m: "" if is_cb(m.group(0)) else m.group(0), body)
+    dq = gone + '<input type="checkbox" name="remember-me"/>'
+    if cbs: dq = body.replace(cbs[0], re.sub(r"'([^']*)'", r'"\1"', cbs[0]), 1)
+    def swap(k, v):
+        if not cbs: return gone
+        return body.replace(cbs[0], ATTR.sub(lambda m: f"{m.group(1)}='{v}'" if m.group(1).lower() == k else m.group(0), cbs[0]), 1)
+    return [("the checkbox removed", checkbox_count(gone), 0), ("the checkbox double-quoted", checkbox_count(dq), 1),
+            ("its type text", checkbox_count(swap("type", "text")), 0), ("its name remember-me-not", checkbox_count(swap("name", "remember-me-not")), 0),
+            ("the real body", checkbox_count(body), CB_MEASURED)]
+def checkbox(path):
+    body = open(path, encoding="utf-8", errors="replace").read()
+    bad = [f"{p} reads {r}, wanted {w}" for p, r, w in checkbox_plants(body) if r != w]
+    print(f"PLANT FAILED ({'; '.join(bad)})" if bad else checkbox_count(body))
+
 def norm(m):
     m = re.sub(r'"[A-F0-9]{32}"', '"<session>"', m)
     return re.sub(r"(127\.0\.0\.1|localhost):[0-9]{4,5}", r"\1:<port>", m)
@@ -299,3 +329,4 @@ if __name__ == "__main__":
     elif a[0] == "tests-of": tests_of(a[1], a[2])
     elif a[0] == "firstfail": firstfail(a[1])
     elif a[0] == "seal": seal(a[1], a[2])
+    elif a[0] == "checkbox": checkbox(a[1])
