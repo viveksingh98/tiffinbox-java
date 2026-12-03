@@ -97,6 +97,9 @@ spring:
       - org.springframework.boot.data.elasticsearch.autoconfigure.DataElasticsearchReactiveRepositoriesAutoConfiguration
       - org.springframework.boot.data.elasticsearch.autoconfigure.DataElasticsearchRepositoriesAutoConfiguration
       - org.springframework.boot.data.elasticsearch.autoconfigure.health.DataElasticsearchReactiveHealthContributorAutoConfiguration
+      # Course 10, unit 17: Spring Session's Redis auto-configuration - with its starter on the class path the default run would keep its
+      # sessions in Redis (with no Redis a sign-in answers 500, RedisConnectionFailureException). Excluded, the default run keeps Tomcat's.
+      - org.springframework.boot.session.data.redis.autoconfigure.SessionDataRedisAutoConfiguration
   # Course 6: Jackson, the library Spring MVC reads a request's JSON body with, as Boot builds it (its bean jacksonJsonMapper).
   # Jackson's own default reads a number with a decimal point into a whole-number field by dropping the fraction, without a
   # word: "mealsPerDay": 2.7 is stored as 2. Off, such a number - 2.0 too - is refused: Spring MVC answers 400. Boot reads it

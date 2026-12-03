@@ -160,6 +160,14 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-redis</artifactId>
     </dependency>
+    <!-- Course 10, unit 17: Spring Session with Redis, through Boot's starter - spring-session-data-redis and Boot's module for it, which
+         puts a SessionRepositoryFilter in front of the servlet container's sessions. Only the profile "redis-session" uses it:
+         application.yaml excludes its auto-configuration, so the default run keeps Tomcat's sessions and needs no Redis. Boot's parent
+         manages its version. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-session-data-redis</artifactId>
+    </dependency>
     <!-- Course 8, unit 18: Spring Data MongoDB, through Boot's starter - spring-data-mongodb, MongoDB's Java driver (the sync one)
          and Boot's modules for them, which build a MongoClient and a MongoTemplate. Only the profile "dev" uses them (Menus, the menu
          in MongoDB, the service compose.yaml starts): application.yaml excludes Boot's three MongoDB auto-configurations, so the
