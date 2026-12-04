@@ -1,0 +1,6 @@
+# Unit 19 · exercise — the solution: the indexed repository, which keeps an index of each user's sessions by principal name.
+spring:
+  session:
+    data:
+      redis:
+        repository-type: indexed

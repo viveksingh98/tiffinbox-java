@@ -1,0 +1,7 @@
+# Unit 19 · exercise — the learner's file: an additional config location on top of the redis-session profile (as shipped: BROKEN).
+# Ravi's "end all my sessions" answers 409: the repository Spring Session builds here cannot find sessions by principal name.
+spring:
+  session:
+    data:
+      redis:
+        repository-type: default

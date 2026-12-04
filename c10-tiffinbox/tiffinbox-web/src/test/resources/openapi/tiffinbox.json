@@ -395,6 +395,51 @@
         }
       }
     },
+    "/account/sessions/end-all": {
+      "post": {
+        "tags": [
+          "tiffin-box-sessions"
+        ],
+        "operationId": "endAll",
+        "responses": {
+          "200": {
+            "description": "Every session of the signed-in user ended, counted",
+            "content": {
+              "text/plain": {
+                "examples": {
+                  "ended": {
+                    "description": "ended",
+                    "value": "ended 2\n"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No session store indexed by name on this run",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                },
+                "examples": {
+                  "session-store-not-indexed": {
+                    "description": "session-store-not-indexed",
+                    "value": {
+                      "detail": "no session store indexed by principal name on this run",
+                      "instance": "/account/sessions/end-all",
+                      "status": 409,
+                      "title": "No indexed session store",
+                      "type": "tag:tiffinbox.example,2026:session-store-not-indexed"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/customers/{name}": {
       "get": {
         "tags": [

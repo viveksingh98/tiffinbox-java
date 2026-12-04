@@ -1,6 +1,11 @@
 # Course 10, unit 17: the profile "redis-session" - sessions in Redis (Spring Session), nothing else of "dev". The default run's exclusion list
 # again, without SessionDataRedisAutoConfiguration (a list is replaced whole, never merged). Redis by URL: --spring.data.redis.url=redis://127.0.0.1:<port>.
 spring:
+  session:
+    data:
+      redis:
+        # Course 10, unit 19: the indexed repository - sessions findable by principal name (logout everywhere)
+        repository-type: indexed
   autoconfigure:
     exclude:
       - org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration
