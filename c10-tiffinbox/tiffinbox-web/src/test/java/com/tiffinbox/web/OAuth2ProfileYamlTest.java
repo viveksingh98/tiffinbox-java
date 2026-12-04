@@ -27,6 +27,7 @@ class OAuth2ProfileYamlTest {
         assertThat(properties.getRegistration()).containsOnlyKeys("keycloak");
         var keycloak = properties.getRegistration().get("keycloak");
         assertThat(keycloak.getClientId()).isEqualTo("tiffinbox-web");
+        assertThat(keycloak.getClientName()).isEqualTo("Keycloak (local)");   // Course 10, unit 22: the login page's link text
         assertThat(keycloak.getScope()).containsExactlyInAnyOrder("openid", "profile", "email");
         assertThat(properties.getProvider()).containsOnlyKeys("keycloak");
         assertThat(properties.getProvider().get("keycloak").getUserNameAttribute()).isEqualTo("preferred_username");
