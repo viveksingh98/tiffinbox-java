@@ -42,10 +42,12 @@ record (`receipts.md5`).
 ## The captures
 
 - `build` — both trees built offline; `after/`'s own suite green (web 126 / client 6; `SessionsEndAllTest` 2 green, `OpenApiSpecTest` green;
-  the IT runs under `mvn verify`, not `package`); the edit set by `diff -ruN`: 5 files, +214 / −0; the route and its problem type in `after/`,
+  the IT runs under `mvn verify`, not `package`); the edit set by `diff -ruN`: 5 files, +214 / −0 non-blank lines (+236 / −0 with the blank ones, see below); the route and its problem type in `after/`,
   none in `before/`; `repository-type: indexed` (none before); `application.yaml` unchanged; the IT's Redis on 21895 (the block 21890-21895);
   the committed document 19 → 20 paths, the new path documents 200 and 409, none gone; no probe switch, no draft mark, no reader in `after/`;
   BOOT-INF/lib 181 → 181 (nothing joined or left).
+  The `build` capture's line 5 label is explained here: its "+214 / -0 lines" counts the NON-BLANK added lines (`receipts.sh` greps
+  `^+[^+]` in the `diff -ruN` output); `diff -ruN` itself and git numstat count +236 / −0 — 22 of the added lines are blank.
 - `default` — `after/`'s jar, the default run, no Redis: Ravi signs in 302 `/` with `JSESSIONID`, Tomcat's `StandardSessionFacade` (read at
   both ends, S10.80); `POST /account/sessions/end-all` without the token **403**; with it **409** `application/problem+json`
   `{detail, instance, status 409, title "No indexed session store", type tag:tiffinbox.example,2026:session-store-not-indexed}`; his session
@@ -94,7 +96,7 @@ record (`receipts.md5`).
 - **Redis** (redis-cli inside the container, ids masked): `notify-keyspace-events` '' → `gxE` after the starts; the index is a set of the
   user's session ids (SCARD 2 → 0); show members only as `1) "…<session>"`.
 - **Capture over brief:**
-  - the edit set on today's anchor is **5 files, +214 / −0** (`diff -ruN`); BLUE's 7 / +240 counted U17's 3 files, already in the anchor.
+  - the edit set on today's anchor is **5 files, +214 / −0 non-blank lines** (`diff -ruN` and git numstat: +236 / −0, 22 of them blank); BLUE's 7 / +240 counted U17's 3 files, already in the anchor.
   - the served OpenAPI document counts **20 → 21** paths in `surface` (one above the committed file on both trees; the runs add the harness's
     reader — not printed by name); the **committed** document is **19 → 20** (`build`) — say "one path more", not a total, unless bound to `build`.
   - the brief's "4 of 4 pairs 401" holds ×3 here on the route + profile; the remember-me answer at JVM 1 is **401** (the brief: 401) and its
