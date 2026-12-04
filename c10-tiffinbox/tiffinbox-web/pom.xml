@@ -72,6 +72,11 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
     </dependency>
+    <!-- Course 10, unit 21: the OAuth2 client (oauth2Login) - Boot-managed; its registrations live in the profile "oauth2" -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+    </dependency>
     <!-- Course 10, unit 13 (BLUE C10-S2 candidate): passkeys - Spring Security's WebAuthn module (Boot manages its version; it brings
          webauthn4j 0.31.10.RELEASE, version-bound unit). -->
     <dependency>

@@ -1,0 +1,135 @@
+package com.tiffinbox.web;
+
+import jakarta.servlet.DispatcherType;
+import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * Course 10, unit 04: TiffinBox's own filter chain and its first two users. Declaring a {@code SecurityFilterChain} bean makes Boot's
+ * default chain (unit 02's) and Actuator's back off; declaring a {@code UserDetailsService} makes Boot's generated user back off.
+ *
+ * <p>The rules, first match wins: the error dispatch is permitted, so the status the chain decided reaches the client with Boot's error
+ * body (a CSRF refusal reads 403, not 401); health, the sign-in page and the static resources answer anyone; {@code POST /shutdown} and
+ * the owner's pages and Actuator need the authority OWNER (the shutdown still wants its token and a CSRF token); everything else -
+ * the customer pages, Course 9's API, springdoc included - for anyone signed in. Form login and HTTP Basic; CSRF stays on (S10.22);
+ * no CORS (none is declared, so the chain has no CorsFilter).
+ *
+ * <p>Course 10, unit 08: the users are the rows of app_user (V8), read on every sign-in; a row with no hash gets {@code {bcrypt}} of its
+ * config-tree file ({@code secrets/tiffinbox/users/<lower-case name>}, never committed) at start - only Asha and Ravi have one.
+ *
+ * <p>Course 10, unit 09: remember-me (hash-based: the cookie holds the name, an expiry and a signature made with a key); the key is the
+ * config tree's {@code secrets/tiffinbox/remember-me-key} - generated for each run, never committed; without it the start stops.
+ *
+ * <p>Course 10, unit 11: one-time-code sign-in - the token store, generation, submit page and filter are Spring Security's
+ * {@code oneTimeTokenLogin()}; the outbox and the provider (which checks the account's status) are TiffinBox's ({@link TiffinBoxCodes}).
+ *
+ * <p>Course 10, unit 12: {@code POST /shutdown} and the Actuator want a second factor, TiffinBox's TOTP ({@link TiffinBoxTotp}).
+ */
+@Configuration(proxyBeanMethods = false)
+class TiffinBoxSecurity {
+
+    @Bean
+    SecurityFilterChain tiffinBoxChain(HttpSecurity http, UserDetailsService users,
+            org.springframework.security.authentication.ott.OneTimeTokenService codes,
+            org.springframework.security.web.authentication.ott.OneTimeTokenGenerationSuccessHandler toOutbox,
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey,
+            org.springframework.core.env.Environment env,
+            @org.springframework.beans.factory.annotation.Value("${tiffinbox.webauthn.origin:http://localhost:8080}") String passkeyOrigin,
+            @org.springframework.beans.factory.annotation.Qualifier("directorySignIn") org.springframework.beans.factory.ObjectProvider<org.springframework.security.authentication.AuthenticationManager> directory,
+            org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> registrations) throws Exception {
+        // BLUE C10-S2 candidate (U14): with the `ldap` profile the directory is THE sign-in (an AuthenticationManager bean alone is not used - measured)
+        directory.ifAvailable(http::authenticationManager);
+        http.authorizeHttpRequests(a -> a
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/login", "/login/ott", "/ott/generate").permitAll()
+                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                // Course 10, unit 12: the owner's destructive act and the owner's Actuator want two factors - the password AND TiffinBox's TOTP
+                .requestMatchers(HttpMethod.POST, "/shutdown").access(ownerWithTwoFactors())
+                .requestMatchers("/actuator/**").access(ownerWithTwoFactors())
+                .requestMatchers("/revenue", "/kitchen", "/dashboard").hasAuthority("OWNER")
+                .anyRequest().authenticated())
+            // Course 10, unit 12: a missing FACTOR_TOTP sends the signed-in owner to the code page, not to a 403
+            .exceptionHandling(e -> e.defaultDeniedHandlerForMissingAuthority(
+                    new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint("/login/totp"), TiffinBoxTotp.FACTOR_TOTP))
+            .addFilterBefore(new TiffinBoxTotp.TotpFilter(new TiffinBoxTotp.TotpProvider(env, java.time.Clock.systemUTC())),
+                    org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new TiffinBoxTotp.TotpPageFilter(), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
+            .formLogin(Customizer.withDefaults())
+            .httpBasic(Customizer.withDefaults())
+            // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed
+            .rememberMe(r -> r.key(rememberMeKey.strip()).userDetailsService(users))
+            // Course 10, unit 11: TiffinBox's one-time code - Spring Security's oneTimeTokenLogin(), TiffinBox's own provider (through the DSL)
+            .oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox).authenticationProvider(new TiffinBoxCodes.TiffinBoxCodeProvider(codes, users)))
+            // BLUE C10-S2 candidate (U13): passkeys - the relying party is a NAME (localhost), never an address; repositories in memory
+            .webAuthn(w -> w.rpName("TiffinBox").rpId("localhost").allowedOrigins(passkeyOrigin));
+        // Course 10, unit 21: "Sign in with" a provider - only where registrations exist (the profile "oauth2"); the default run has none
+        if (registrations.getIfAvailable() != null) {
+            http.oauth2Login(Customizer.withDefaults());
+        }
+        return http.build();
+    }
+
+    /** Course 10, unit 12: OWNER first (Ravi's refusal stays a plain 403), then both factors - the decision names the missing one. */
+    static org.springframework.security.authorization.AuthorizationManager<org.springframework.security.web.access.intercept.RequestAuthorizationContext> ownerWithTwoFactors() {
+        var owner = org.springframework.security.authorization.AuthorityAuthorizationManager
+                .<org.springframework.security.web.access.intercept.RequestAuthorizationContext>hasAuthority("OWNER");
+        var factors = org.springframework.security.authorization.AllRequiredFactorsAuthorizationManager
+                .<org.springframework.security.web.access.intercept.RequestAuthorizationContext>builder()
+                .requireFactor(f -> f.passwordAuthority()).requireFactor(f -> f.authority(TiffinBoxTotp.FACTOR_TOTP)).build();
+        return (who, context) -> {
+            var first = owner.authorize(who, context);
+            return (first == null || !first.isGranted()) ? first : factors.authorize(who, context);
+        };
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /** Course 10, unit 08 (also the password service): users from app_user (V8), read on every sign-in. */
+    @Bean
+    TiffinBoxUsers tiffinBoxUsers(com.tiffinbox.AppUserRepository users) {
+        return new TiffinBoxUsers(users);
+    }
+
+    /** The table's UserDetailsService AND UserDetailsPasswordService: an outdated hash is re-stored at sign-in (DaoAuthenticationProvider). */
+    static final class TiffinBoxUsers implements UserDetailsService, org.springframework.security.core.userdetails.UserDetailsPasswordService {
+        private final com.tiffinbox.AppUserRepository users;
+        TiffinBoxUsers(com.tiffinbox.AppUserRepository users) { this.users = users; }
+
+        @Override
+        public org.springframework.security.core.userdetails.UserDetails loadUserByUsername(String name) {
+            return users.findById(name)
+                    .filter(u -> u.getPasswordHash() != null)
+                    .map(u -> User.withUsername(u.getUsername()).password(u.getPasswordHash()).authorities(u.getAuthority())
+                            .disabled(!u.isEnabled()).build())
+                    .orElseThrow(() -> new org.springframework.security.core.userdetails.UsernameNotFoundException("no such user, or no password set"));
+        }
+
+        @Override
+        public org.springframework.security.core.userdetails.UserDetails updatePassword(org.springframework.security.core.userdetails.UserDetails user, String newHash) {
+            users.findById(user.getUsername()).ifPresent(u -> { u.setPasswordHash(newHash); users.save(u); });
+            return User.withUserDetails(user).password(newHash).build();
+        }
+    }
+
+    /** Course 10, unit 08: a row with no hash gets one at start from the config tree (secrets/tiffinbox/users/<lower-case name>), if that file exists. */
+    @Bean
+    org.springframework.boot.ApplicationRunner passwordsFromConfigTree(com.tiffinbox.AppUserRepository users, PasswordEncoder encoder,
+                                                                     org.springframework.core.env.Environment env) {
+        return args -> users.findByPasswordHashIsNull().forEach(u -> {
+            String pw = env.getProperty("tiffinbox.users." + u.getUsername().toLowerCase(java.util.Locale.ROOT));
+            if (pw != null && !pw.isBlank()) { u.setPasswordHash(encoder.encode(pw.strip())); users.save(u); }
+        });
+    }
+}

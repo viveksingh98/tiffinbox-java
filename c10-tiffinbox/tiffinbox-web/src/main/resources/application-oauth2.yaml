@@ -1,0 +1,15 @@
+# Course 10, unit 21: the profile "oauth2" - TiffinBox signs in with a LOCAL identity provider (a Keycloak realm "tiffinbox").
+# The client secret is the config tree's file secrets/spring/security/oauth2/client/registration/keycloak/client-secret - generated
+# for each run, never committed. The issuer is the provider's address; Boot reads its discovery document AT START.
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: tiffinbox-web
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            issuer-uri: http://127.0.0.1:18885/realms/tiffinbox
+            user-name-attribute: preferred_username

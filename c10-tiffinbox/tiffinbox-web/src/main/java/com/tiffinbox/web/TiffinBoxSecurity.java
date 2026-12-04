@@ -44,7 +44,8 @@ class TiffinBoxSecurity {
             @org.springframework.beans.factory.annotation.Value("${tiffinbox.remember-me-key}") String rememberMeKey,
             org.springframework.core.env.Environment env,
             @org.springframework.beans.factory.annotation.Value("${tiffinbox.webauthn.origin:http://localhost:8080}") String passkeyOrigin,
-            @org.springframework.beans.factory.annotation.Qualifier("directorySignIn") org.springframework.beans.factory.ObjectProvider<org.springframework.security.authentication.AuthenticationManager> directory) throws Exception {
+            @org.springframework.beans.factory.annotation.Qualifier("directorySignIn") org.springframework.beans.factory.ObjectProvider<org.springframework.security.authentication.AuthenticationManager> directory,
+            org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> registrations) throws Exception {
         // BLUE C10-S2 candidate (U14): with the `ldap` profile the directory is THE sign-in (an AuthenticationManager bean alone is not used - measured)
         directory.ifAvailable(http::authenticationManager);
         http.authorizeHttpRequests(a -> a
@@ -70,6 +71,10 @@ class TiffinBoxSecurity {
             .oneTimeTokenLogin(o -> o.tokenService(codes).tokenGenerationSuccessHandler(toOutbox).authenticationProvider(new TiffinBoxCodes.TiffinBoxCodeProvider(codes, users)))
             // BLUE C10-S2 candidate (U13): passkeys - the relying party is a NAME (localhost), never an address; repositories in memory
             .webAuthn(w -> w.rpName("TiffinBox").rpId("localhost").allowedOrigins(passkeyOrigin));
+        // Course 10, unit 21: "Sign in with" a provider - only where registrations exist (the profile "oauth2"); the default run has none
+        if (registrations.getIfAvailable() != null) {
+            http.oauth2Login(Customizer.withDefaults());
+        }
         return http.build();
     }
 
