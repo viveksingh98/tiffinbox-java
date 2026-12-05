@@ -1,0 +1,51 @@
+Course 10 unit 24 — the ONE slide's material (⚑S4B-1 as decided by BLUE C10-S4B 2026-12-05). Nothing here is valid anywhere:
+the throw-away Keycloak (127.0.0.1:21740, container c10s4b-u24-kc) that signed it was removed with its volumes (rm -fv) before this file
+was written — its realm key no longer exists. tiffinbox-batch is a service account (client_credentials): no person, no refresh token.
+The md5 of each whole string is listed in .r-24.show; the rule s4b-show (harness/s4b_show.py) refuses any other token.
+
+1-genuine (tiffinbox-batch's access token, as issued):
+
+eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ5RmljMUk2OXFMQ3ZmVEJEV2h4LVg1ZFYySll1ZEhWT3BPX0pEbWV5dWp3In0.eyJleHAiOjE3OTY0ODA1NzksImlhdCI6MTc5NjQ4MDI3OSwianRpIjoidHJydGNjOmRlZjllNTZkLWM0M2EtN2Y2Ny02ZDkyLTM4MDM3YWE1NzI0ZSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6MjE3NDAvcmVhbG1zL3RpZmZpbmJveCIsImF1ZCI6WyJ0aWZmaW5ib3gtYXBpIiwiYWNjb3VudCJdLCJzdWIiOiI3OTUzZTY0YS1mMzZjLTRjMmUtYTFiOC0wZThiYjM5MzM0M2UiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJ0aWZmaW5ib3gtYmF0Y2giLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtdGlmZmluYm94Iiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7ImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoicHJvZmlsZSBlbWFpbCIsImNsaWVudEhvc3QiOiIxOTIuMTY4LjIxNS4xIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzZXJ2aWNlLWFjY291bnQtdGlmZmluYm94LWJhdGNoIiwiY2xpZW50QWRkcmVzcyI6IjE5Mi4xNjguMjE1LjEiLCJjbGllbnRfaWQiOiJ0aWZmaW5ib3gtYmF0Y2gifQ.fMQyyXz0-mXY0Z9b7DGRpLrB6je3paq9dyIFA-w-4HROJm_2j_EPlLdYugiuh5txiAp_G8YOuGrpkqNLZb4GH9umPGmzEVKNz9_ByrT_3g-dvr0CHBtmnGSK-Btu_bIBHu3gwPiqRpOYhpMjkAfzactb4oOI_Nww0LcMbLaN8ppNXvSl9PdypRNFAiWGwrwKY-F-cjCvyBbSCGGLS6HqIVTH4fGxkYkui6vBOwtGu4U3RT-goHeMKzNc9HWbWpEkypzyAadFycytzxh-2mZ-1Bxt0i9iLxgWZaQWY8zr6k2IA4J6nNorKJh5ejah7i-esgEqeccmJBXb_xle1BMQLg
+
+decoded header:
+{"alg":"RS256","typ":"JWT","kid":"yFic1I69qLCvfTBDWhx-X5dV2JYudHVOpO_JDmeyujw"}
+
+decoded payload (every claim, one per line):
+  "exp": 1796480579,
+  "iat": 1796480279,
+  "jti": "trrtcc:def9e56d-c43a-7f67-6d92-38037aa5724e",
+  "iss": "http://127.0.0.1:21740/realms/tiffinbox",
+  "aud": ["tiffinbox-api","account"],
+  "sub": "7953e64a-f36c-4c2e-a1b8-0e8bb393343e",
+  "typ": "Bearer",
+  "azp": "tiffinbox-batch",
+  "acr": "1",
+  "realm_access": {"roles":["default-roles-tiffinbox","offline_access","uma_authorization"]},
+  "resource_access": {"account":{"roles":["manage-account","manage-account-links","view-profile"]}},
+  "scope": "profile email",
+  "clientHost": "192.168.215.1",
+  "email_verified": false,
+  "preferred_username": "service-account-tiffinbox-batch",
+  "clientAddress": "192.168.215.1",
+  "client_id": "tiffinbox-batch",
+
+2-sig8 (the 8 signature characters changed are marked ^):
+
+eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJ5RmljMUk2OXFMQ3ZmVEJEV2h4LVg1ZFYySll1ZEhWT3BPX0pEbWV5dWp3In0.eyJleHAiOjE3OTY0ODA1NzksImlhdCI6MTc5NjQ4MDI3OSwianRpIjoidHJydGNjOmRlZjllNTZkLWM0M2EtN2Y2Ny02ZDkyLTM4MDM3YWE1NzI0ZSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6MjE3NDAvcmVhbG1zL3RpZmZpbmJveCIsImF1ZCI6WyJ0aWZmaW5ib3gtYXBpIiwiYWNjb3VudCJdLCJzdWIiOiI3OTUzZTY0YS1mMzZjLTRjMmUtYTFiOC0wZThiYjM5MzM0M2UiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJ0aWZmaW5ib3gtYmF0Y2giLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtdGlmZmluYm94Iiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7ImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoicHJvZmlsZSBlbWFpbCIsImNsaWVudEhvc3QiOiIxOTIuMTY4LjIxNS4xIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzZXJ2aWNlLWFjY291bnQtdGlmZmluYm94LWJhdGNoIiwiY2xpZW50QWRkcmVzcyI6IjE5Mi4xNjguMjE1LjEiLCJjbGllbnRfaWQiOiJ0aWZmaW5ib3gtYmF0Y2gifQ.fMQyyXz0-mXY0Z9b7DGRpLrB6je3paq9dyIFA-w-4HROJm_2j_EPlLdYugiuh5txiAp_G8YOuGrpkqNLZb4GH9umPGmzEVKNz9_ByrT_3g-dvr0CHBtmnGSK-Btu_bIBHu3gwPiqRpOYhpMjkAfzactb4oOI_Nww0LcMbLaN8ppUe2ZsEWkypRNFAiWGwrwKY-F-cjCvyBbSCGGLS6HqIVTH4fGxkYkui6vBOwtGu4U3RT-goHeMKzNc9HWbWpEkypzyAadFycytzxh-2mZ-1Bxt0i9iLxgWZaQWY8zr6k2IA4J6nNorKJh5ejah7i-esgEqeccmJBXb_xle1BMQLg
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^^^^^^^^
+
+4-none (header alg none, the same payload, an empty signature):
+
+eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJleHAiOjE3OTY0ODA1NzksImlhdCI6MTc5NjQ4MDI3OSwianRpIjoidHJydGNjOmRlZjllNTZkLWM0M2EtN2Y2Ny02ZDkyLTM4MDM3YWE1NzI0ZSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6MjE3NDAvcmVhbG1zL3RpZmZpbmJveCIsImF1ZCI6WyJ0aWZmaW5ib3gtYXBpIiwiYWNjb3VudCJdLCJzdWIiOiI3OTUzZTY0YS1mMzZjLTRjMmUtYTFiOC0wZThiYjM5MzM0M2UiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJ0aWZmaW5ib3gtYmF0Y2giLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtdGlmZmluYm94Iiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7ImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoicHJvZmlsZSBlbWFpbCIsImNsaWVudEhvc3QiOiIxOTIuMTY4LjIxNS4xIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzZXJ2aWNlLWFjY291bnQtdGlmZmluYm94LWJhdGNoIiwiY2xpZW50QWRkcmVzcyI6IjE5Mi4xNjguMjE1LjEiLCJjbGllbnRfaWQiOiJ0aWZmaW5ib3gtYmF0Y2gifQ.
+
+5-hs256 (header HS256, the same payload, HMAC-SHA256 keyed with the public key's PEM bytes — no secret is involved):
+
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6InlGaWMxSTY5cUxDdmZUQkRXaHgtWDVkVjJKWXVkSFZPcE9fSkRtZXl1ancifQ.eyJleHAiOjE3OTY0ODA1NzksImlhdCI6MTc5NjQ4MDI3OSwianRpIjoidHJydGNjOmRlZjllNTZkLWM0M2EtN2Y2Ny02ZDkyLTM4MDM3YWE1NzI0ZSIsImlzcyI6Imh0dHA6Ly8xMjcuMC4wLjE6MjE3NDAvcmVhbG1zL3RpZmZpbmJveCIsImF1ZCI6WyJ0aWZmaW5ib3gtYXBpIiwiYWNjb3VudCJdLCJzdWIiOiI3OTUzZTY0YS1mMzZjLTRjMmUtYTFiOC0wZThiYjM5MzM0M2UiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJ0aWZmaW5ib3gtYmF0Y2giLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbImRlZmF1bHQtcm9sZXMtdGlmZmluYm94Iiwib2ZmbGluZV9hY2Nlc3MiLCJ1bWFfYXV0aG9yaXphdGlvbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7ImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoicHJvZmlsZSBlbWFpbCIsImNsaWVudEhvc3QiOiIxOTIuMTY4LjIxNS4xIiwiZW1haWxfdmVyaWZpZWQiOmZhbHNlLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJzZXJ2aWNlLWFjY291bnQtdGlmZmluYm94LWJhdGNoIiwiY2xpZW50QWRkcmVzcyI6IjE5Mi4xNjguMjE1LjEiLCJjbGllbnRfaWQiOiJ0aWZmaW5ib3gtYmF0Y2gifQ.5NyjjNITNkEY1h3tHjmjbBpvnKpetns6YlavkB_YUKk
+
+diff-only 3-payload (one claim changed, header and signature kept; its encoded string is never shown):
+  - "azp": "tiffinbox-batch"
+  + "azp": "someone-else"
+
+diff-only 6-other-iss (the same client asked by localhost: the same key; its encoded string is never shown):
+  - "iss": "http://127.0.0.1:21740/realms/tiffinbox"
+  + "iss": "http://localhost:21740/realms/tiffinbox"
