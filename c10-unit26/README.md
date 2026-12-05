@@ -85,7 +85,7 @@ count of run values. `receipts.md5` itself is left out of the scan's file list (
 - **Numbers that moved from the brief:** the probe's "23 names" was a USER token (pkce-cli); tiffinbox-batch's active answer has **18** members
   here. The token's aud ORDER differs run to run (Keycloak's) — captures print it sorted. Web tests 141 (not a brief number).
 - **No token string, kid, `sub` / `jti` value or client secret is in this unit or its filing** (unit 26 has no on-screen exemption). The two
-  test-only placeholders in `ResourceServerOpaqueTest` (`client-id=test-introspector`, `client-secret=not-a-secret`) are words, not values.
+  test-only placeholders in `ResourceServerOpaqueTest` (the client id `test-introspector`, the client secret word `not-a-secret`) are words, not values.
 
 ### Whose words (each resting on a capture IN THIS UNIT)
 

@@ -91,5 +91,5 @@ for p in open(sys.argv[3]).read().splitlines():
     for k in ("s4-jwt", "s4-secret-block"):   # the two patterns that span lines
         for m in V2[k].finditer(t):
             if "\n" in m.group(0): h += 1; print(f"  HIT {p}:{t[:m.start()].count(chr(10))+1}: {k} (across lines)")
-print(f"files scanned: {n} · lines carrying the anchor's placeholder {PLACEHOLDER!r} passed by name: {passed} · hits: {h}")
+print(f"files scanned: {n} · lines carrying the anchor's shutdown-token placeholder (passed by name): {passed} · hits: {h}")
 sys.exit(0 if (ok and h == 0) else 1)

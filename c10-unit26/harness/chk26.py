@@ -19,7 +19,7 @@ C = [
  ("build", "after/ = c10-tiffinbox", r"after/ = c10-tiffinbox byte for byte \(diff -r, target excluded\): yes", ("yes", "no")),
  ("build", "before/ = c10-unit25/after", r"before/ = c10-unit25/after byte for byte \(diff -r, target excluded\): yes", ("yes", "no")),
  ("build", "unit 25's lines and tests kept", r"unit 25's three tests unchanged\): 1 1 1 same same same$", ("same same same", "same CHANGED same")),
- ("build", "the shipped yaml: 18885 and tiffinbox-rs, no secret key", r"the SHIPPED application-opaque\.yaml \(its two keys, as the file writes them\): introspection-uri: http://127\.0\.0\.1:18885/realms/tiffinbox/protocol/openid-connect/token/introspect client-id: tiffinbox-rs · a client-secret KEY line in the file \(\^ \*client-secret:\): 0$", (": 0", ": 1")),
+ ("build", "the shipped yaml: 18885 and tiffinbox-rs, no secret key", r"the SHIPPED application-opaque\.yaml \(its two keys, as the file writes them\): introspection-uri: http://127\.0\.0\.1:18885/realms/tiffinbox/protocol/openid-connect/token/introspect client-id: tiffinbox-rs · a client secret KEY line in the file \(grep -c: the key's name and its colon at a line's start\): 0$", (": 0", ": 1")),
  ("build", "no probe endpoint shipped", r"\(the probe's endpoint never shipped\): 0 files", ("0 files", "1 files")),
  ("build", "BOOT-INF/lib unchanged 193", r"BOOT-INF/lib entries \(unzip -l \| grep -c BOOT-INF/lib/\): before/ 193 · after/ 193\njars only in after/: 0 · only in before/: 0$", ("after/ 193", "after/ 195")),
  ("build", "whose words: SpringOpaqueTokenIntrospector holds the string", r"SpringOpaqueTokenIntrospector\.class: \"Provided token isn't active\" 1 time\(s\)", ("1 time", "0 time")),
