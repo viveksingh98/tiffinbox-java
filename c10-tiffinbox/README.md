@@ -278,6 +278,14 @@ has no key parameter, or that the document leaves the tag's answers out, describ
 this folder (U25) beside the nineteenth (U24); unit 25's section below gives the change, as its runs printed them.*
 
 
+*Course 10, unit 25 (2026-12-05): since unit 25 the web module carries `spring-boot-starter-security-oauth2-resource-server`, and with
+the profile `resource-server` (a key source set) TiffinBox's API answers bearer tokens itself; the default run builds no `JwtDecoder` and
+its chain is unmoved. The web jar's `BOOT-INF/lib` (`unzip -l tiffinbox-web/target/*.jar | grep -c BOOT-INF/lib/`, the directory entry
+included) reads 191 before unit 25 and 193 after it - 190 and 192 jar files: `spring-boot-security-oauth2-resource-server-4.1.3.jar` and
+`spring-security-oauth2-resource-server-7.1.3.jar` added, none removed. `mvn verify` reads web 138, ITs 15, client 6 (unit 25's three runs).
+The "167 jars" and the test counts in the paragraph above were true at Course 9's end; `../c10-unit25/` gives the change, as its runs
+printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit

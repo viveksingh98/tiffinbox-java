@@ -77,6 +77,12 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
     </dependency>
+    <!-- Course 10, unit 25: TiffinBox's API as a resource server - bearer tokens checked against the provider's keys (Boot manages the
+         version; a JwtDecoder exists only where spring.security.oauth2.resourceserver.jwt.* is set - the profile "resource-server"). -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
     <!-- Course 10, unit 13 (BLUE C10-S2 candidate): passkeys - Spring Security's WebAuthn module (Boot manages its version; it brings
          webauthn4j 0.31.10.RELEASE, version-bound unit). -->
     <dependency>

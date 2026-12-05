@@ -1,0 +1,10 @@
+# Course 10, unit 25: the profile "resource-server" - TiffinBox's API accepts bearer tokens from the LOCAL provider's realm "tiffinbox".
+# Boot builds a JwtDecoder from the issuer (its discovery document and key set are read when the first token arrives).
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:18885/realms/tiffinbox
+          # the exercise's solution: the API demands its own audience - a token whose aud does not hold tiffinbox-api is refused
+          audiences: tiffinbox-api

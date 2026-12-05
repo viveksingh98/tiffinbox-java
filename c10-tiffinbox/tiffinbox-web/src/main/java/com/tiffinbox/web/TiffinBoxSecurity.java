@@ -45,7 +45,8 @@ class TiffinBoxSecurity {
             org.springframework.core.env.Environment env,
             @org.springframework.beans.factory.annotation.Value("${tiffinbox.webauthn.origin:http://localhost:8080}") String passkeyOrigin,
             @org.springframework.beans.factory.annotation.Qualifier("directorySignIn") org.springframework.beans.factory.ObjectProvider<org.springframework.security.authentication.AuthenticationManager> directory,
-            org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> registrations) throws Exception {
+            org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.client.registration.ClientRegistrationRepository> registrations,
+            org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.jwt.JwtDecoder> jwts) throws Exception {
         // BLUE C10-S2 candidate (U14): with the `ldap` profile the directory is THE sign-in (an AuthenticationManager bean alone is not used - measured)
         directory.ifAvailable(http::authenticationManager);
         http.authorizeHttpRequests(a -> a
@@ -78,6 +79,10 @@ class TiffinBoxSecurity {
             var oidcLogout = new org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler(registrations.getIfAvailable());
             oidcLogout.setPostLogoutRedirectUri("{baseUrl}/login?logout");
             http.logout(l -> l.logoutSuccessHandler(oidcLogout));
+        }
+        // Course 10, unit 25: bearer tokens on the API - only where a JwtDecoder exists (the profile "resource-server"); the default run has none
+        if (jwts.getIfAvailable() != null) {
+            http.oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
         }
         return http.build();
     }

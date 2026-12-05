@@ -1,0 +1,2 @@
+# Course 10, unit 04: the tests' own entry - the two users' passwords, generated per test JVM (com.tiffinbox.web.TestUsers).
+org.springframework.boot.EnvironmentPostProcessor=com.tiffinbox.web.TestUsers
