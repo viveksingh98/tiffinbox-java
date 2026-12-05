@@ -74,6 +74,10 @@ class TiffinBoxSecurity {
         // Course 10, unit 21: "Sign in with" a provider - only where registrations exist (the profile "oauth2"); the default run has none
         if (registrations.getIfAvailable() != null) {
             http.oauth2Login(Customizer.withDefaults());
+            // Course 10, unit 23: sign out at the provider too - the logout goes through its end_session_endpoint, then back to /login?logout
+            var oidcLogout = new org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler(registrations.getIfAvailable());
+            oidcLogout.setPostLogoutRedirectUri("{baseUrl}/login?logout");
+            http.logout(l -> l.logoutSuccessHandler(oidcLogout));
         }
         return http.build();
     }
