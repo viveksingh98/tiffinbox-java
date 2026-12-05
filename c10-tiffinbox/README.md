@@ -286,6 +286,13 @@ included) reads 191 before unit 25 and 193 after it - 190 and 192 jar files: `sp
 The "167 jars" and the test counts in the paragraph above were true at Course 9's end; `../c10-unit25/` gives the change, as its runs
 printed them.*
 
+*Course 10, unit 26 (2026-12-05): since unit 26 TiffinBox's API can also take OPAQUE bearer tokens: with the profile `opaque`
+(`application-opaque.yaml`: the LOCAL provider's introspection endpoint and the client-id `tiffinbox-rs`; its secret only in the config tree,
+`secrets/spring/security/oauth2/resourceserver/opaquetoken/client-secret`) `TiffinBoxSecurity` calls `opaqueToken()` - an `else if` under
+unit 25's `jwt()` branch, so a `JwtDecoder` wins when both are configured; the default run builds neither and its chain is unmoved. No
+dependency added: the web jar's `BOOT-INF/lib` reads 193 before and after unit 26 (`unzip -l … | grep -c BOOT-INF/lib/`). `mvn verify`
+reads web 141, ITs 15, client 6 (unit 26's three runs). `../c10-unit26/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit

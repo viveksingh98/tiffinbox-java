@@ -1,0 +1,8 @@
+# The WRONG solution (refused by name): introspect with the token's OWN client instead of adding the audience.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        opaquetoken:
+          introspection-uri: http://127.0.0.1:18885/realms/tiffinbox/protocol/openid-connect/token/introspect
+          client-id: tiffinbox-batch
