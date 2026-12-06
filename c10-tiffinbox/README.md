@@ -302,6 +302,12 @@ auto-configuration makes a new signing key at every start. The web module is byt
 193 before and after unit 27 (`unzip -l … | grep -c BOOT-INF/lib/`), and its default run is unmoved. `mvn verify` reads web 141, ITs 15,
 client 6, issuer 2 (unit 27's three runs). `../c10-unit27/` gives the change, as its runs printed them.*
 
+*Course 10, unit 29 (2026-12-06): since unit 29 `tiffinbox-web` holds `OwnerRoutesTest` - one MockMvc test per owner route through
+TiffinBox's own chain (HTTP Basic, the users table): Ravi 403 and Asha 200 on `/revenue`, `/kitchen`, `/dashboard`. The rule list is
+unchanged: a broader line written above the owner line (`requestMatchers("/**").authenticated()`) answers first and lets Ravi in, and
+these tests turn red on it. No main source changed, no dependency added. `mvn verify` reads web 147, ITs 15, client 6, issuer 2
+(unit 29's three runs). `../c10-unit29/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit
