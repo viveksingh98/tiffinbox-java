@@ -81,6 +81,7 @@
     <module>tiffinbox-core</module>
     <module>tiffinbox-web</module>
     <module>tiffinbox-client</module>
+    <module>tiffinbox-issuer</module>
   </modules>
 
   <!--

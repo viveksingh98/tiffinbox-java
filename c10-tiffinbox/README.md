@@ -293,6 +293,15 @@ unit 25's `jwt()` branch, so a `JwtDecoder` wins when both are configured; the d
 dependency added: the web jar's `BOOT-INF/lib` reads 193 before and after unit 26 (`unzip -l … | grep -c BOOT-INF/lib/`). `mvn verify`
 reads web 141, ITs 15, client 6 (unit 26's three runs). `../c10-unit26/` gives the change, as its runs printed them.*
 
+*Course 10, unit 27 (2026-12-06): since unit 27 the reactor holds a fourth module, `tiffinbox-issuer` (its `mvn verify` reactor lists four
+modules under the parent: Core, Web, Client, Issuer): TiffinBox's own token issuer, Spring Authorization Server under Spring Boot, run in its
+OWN JVM (`java -jar tiffinbox-issuer/target/tiffinbox-issuer-1.0.0.jar`). One class (`IssuerApp`) and `application.yaml`: one client,
+`tiffinbox-batch` (client_credentials, scope `orders.read`, `client_secret_basic` only); its secret only in the config tree,
+`secrets/spring/security/oauth2/authorizationserver/client/batch/registration/client-secret`. With no key configured, Spring Boot's
+auto-configuration makes a new signing key at every start. The web module is byte-equal to unit 26's: the web jar's `BOOT-INF/lib` reads
+193 before and after unit 27 (`unzip -l … | grep -c BOOT-INF/lib/`), and its default run is unmoved. `mvn verify` reads web 141, ITs 15,
+client 6, issuer 2 (unit 27's three runs). `../c10-unit27/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit
