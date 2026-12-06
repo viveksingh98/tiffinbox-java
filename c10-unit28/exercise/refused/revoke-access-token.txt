@@ -1,0 +1,2 @@
+POST /realms/tiffinbox/protocol/openid-connect/revoke
+token_type_hint: access_token
