@@ -308,6 +308,12 @@ unchanged: a broader line written above the owner line (`requestMatchers("/**").
 these tests turn red on it. No main source changed, no dependency added. `mvn verify` reads web 147, ITs 15, client 6, issuer 2
 (unit 29's three runs). `../c10-unit29/` gives the change, as its runs printed them.*
 
+*Course 10, unit 30 (2026-12-06): since unit 30 `tiffinbox-web` holds `AuthorityNamesTest` - the users table's authorities as stored
+(Asha `OWNER`, Ravi `CUSTOMER`, none starting with `ROLE_`) and the owner line read through TiffinBox's own chain (Asha 200, Ravi 403 on
+`/revenue`). The owner line keeps `hasAuthority("OWNER")`: a role check (`hasRole("OWNER")`) asks for `ROLE_OWNER`, which no user here
+holds, and these tests turn red on it. No main source changed, no dependency added. `mvn verify` reads web 152, ITs 15, client 6,
+issuer 2 (unit 30's three runs). `../c10-unit30/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit
