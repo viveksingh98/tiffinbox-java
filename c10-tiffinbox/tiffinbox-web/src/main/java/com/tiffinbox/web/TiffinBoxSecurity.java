@@ -33,8 +33,13 @@ import org.springframework.security.web.SecurityFilterChain;
  * {@code oneTimeTokenLogin()}; the outbox and the provider (which checks the account's status) are TiffinBox's ({@link TiffinBoxCodes}).
  *
  * <p>Course 10, unit 12: {@code POST /shutdown} and the Actuator want a second factor, TiffinBox's TOTP ({@link TiffinBoxTotp}).
+ *
+ * <p>Course 10, unit 31: method security is on - {@code @PreAuthorize} / {@code @PostAuthorize} / {@code @PreFilter} / {@code @PostFilter}
+ * are read only with {@code @EnableMethodSecurity}; it adds no filter to the chain. The one annotated method is
+ * {@link CustomerDirectory#visibleCustomers()} (a service, not final: the proxy is a subclass).
  */
 @Configuration(proxyBeanMethods = false)
+@org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 class TiffinBoxSecurity {
 
     @Bean

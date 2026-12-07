@@ -1,0 +1,196 @@
+diff -ruN ta/tiffinbox-web/src/main/java/com/tiffinbox/web/ProbeS5A.java tw/tiffinbox-web/src/main/java/com/tiffinbox/web/ProbeS5A.java
+--- ta/tiffinbox-web/src/main/java/com/tiffinbox/web/ProbeS5A.java
++++ tw/tiffinbox-web/src/main/java/com/tiffinbox/web/ProbeS5A.java
+@@ -0,0 +1,153 @@
++package com.tiffinbox.web;
++
++import com.tiffinbox.AppUserRepository;
++import com.tiffinbox.Customer;
++import com.tiffinbox.CustomerRepository;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.context.annotation.Configuration;
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.security.access.prepost.PostAuthorize;
++import org.springframework.security.access.prepost.PostFilter;
++import org.springframework.security.access.prepost.PreAuthorize;
++import org.springframework.security.access.prepost.PreFilter;
++import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
++import org.springframework.security.core.Authentication;
++import org.springframework.security.core.GrantedAuthority;
++import org.springframework.stereotype.Component;
++import org.springframework.stereotype.Service;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RequestParam;
++import org.springframework.web.bind.annotation.RestController;
++
++import javax.sql.DataSource;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.List;
++import java.util.concurrent.atomic.AtomicInteger;
++
++/**
++ * S5A PROBE 2026-12-06 — harness only, never shipped. Routes under /probe/s5a (anyRequest().authenticated() covers them).
++ * Method security is ON only with probe.s5a.ms=true (the one thing changed for "annotations without @EnableMethodSecurity").
++ */
++final class ProbeS5A {
++    private ProbeS5A() { }
++
++    @Configuration(proxyBeanMethods = false)
++    @ConditionalOnProperty(name = "probe.s5a.ms", havingValue = "true")
++    @EnableMethodSecurity
++    static class MethodSecurityOn { }
++
++    /** Way (b)'s bean: the signed-in user's app_user row -> its customer_id -> that customer's name; OWNER passes. Counts its calls. */
++    @Component("probeOwners")
++    static class Owners {
++        final AtomicInteger calls = new AtomicInteger();
++        private final JdbcClient jdbc;
++        Owners(DataSource ds) { this.jdbc = JdbcClient.create(ds); }
++        public boolean owns(Authentication who, String name) {
++            calls.incrementAndGet();
++            if (who.getAuthorities().stream().anyMatch(a -> "OWNER".equals(a.getAuthority()))) return true;
++            return jdbc.sql("select count(*) from app_user u join customer c on c.id = u.customer_id where u.username = ? and c.name = ?")
++                    .param(who.getName()).param(name).query(Long.class).single() > 0;
++        }
++    }
++
++    @Service
++    static class Bills {
++        final AtomicInteger postCalls = new AtomicInteger();
++        private final CustomerRepository customers;
++        private final JdbcClient jdbc;
++        Bills(CustomerRepository customers, DataSource ds) { this.customers = customers; this.jdbc = JdbcClient.create(ds); }
++
++        private Customer load(String name) throws Exception {
++            return customers.findByName(name).orElseThrow(() -> new CustomerNotFound(name));
++        }
++
++        // unit 31 / 32 — way (a): SpEL on the argument
++        @PreAuthorize("#name == authentication.name or hasAuthority('OWNER')")
++        public String billA(String name) throws Exception { return "bill " + load(name).name() + " " + load(name).monthlyBill(); }
++
++        // way (b): a bean in SpEL
++        @PreAuthorize("@probeOwners.owns(authentication, #name)")
++        public String billB(String name) throws Exception { return "bill " + load(name).name() + " " + load(name).monthlyBill(); }
++
++        // way (c): a query that scopes by the owner (no annotation) - another user's customer is simply not found
++        public String billC(String name, Authentication who) {
++            var n = jdbc.sql("select c.name from customer c join app_user u on u.customer_id = c.id where c.name = ? and u.username = ?")
++                    .param(name).param(who.getName()).query(String.class).optional().orElseThrow(() -> new CustomerNotFound(name));
++            return "bill " + n;
++        }
++
++        // unit 31: @PostAuthorize runs the method first (postCalls counts the runs)
++        @PostAuthorize("returnObject.name() == authentication.name or hasAuthority('OWNER')")
++        public Customer billPost(String name) throws Exception { postCalls.incrementAndGet(); return load(name); }
++
++        // unit 31: @PostFilter over the repository's (cached) list as returned - and over a copy (the control)
++        @PostFilter("filterObject.name() == authentication.name or hasAuthority('OWNER')")
++        public List<Customer> allAsReturned() throws Exception { return customers.findAll(); }
++
++        // unit 31's wrong solution: the cached list wrapped read-only
++        @PostFilter("filterObject.name() == authentication.name or hasAuthority('OWNER')")
++        public List<Customer> allReadOnly() throws Exception { return java.util.Collections.unmodifiableList(customers.findAll()); }
++
++        @PostFilter("filterObject.name() == authentication.name or hasAuthority('OWNER')")
++        public List<Customer> allCopy() throws Exception { return new ArrayList<>(customers.findAll()); }
++
++        // unit 31: @PreFilter on the names asked for
++        @PreFilter("filterObject == authentication.name or hasAuthority('OWNER')")
++        public List<String> names(List<String> names) { return names; }
++
++        // unit 31: the security advisor vs the cache advisor on ONE method, warm (cachedCalls counts the method body's runs)
++        final AtomicInteger cachedCalls = new AtomicInteger();
++        @org.springframework.cache.annotation.Cacheable(cacheNames = "customer", key = "'s5a:' + #name")
++        @PreAuthorize("#name == authentication.name or hasAuthority('OWNER')")
++        public String cachedBill(String name) throws Exception { cachedCalls.incrementAndGet(); return "cached " + load(name).name(); }
++
++        // unit 31: self-invocation - a call from inside the bean to its own @PreAuthorize method
++        public String selfCall(String name) throws Exception { return "self " + billA(name); }
++
++        // the counters read through METHODS (a field read through the method-security proxy is null - measured core-r1, harness fixed)
++        public int postRuns() { return postCalls.get(); }
++        public int cachedRuns() { return cachedCalls.get(); }
++
++        // unit 30: the three words, at method level
++        @PreAuthorize("hasRole('OWNER')") public String role() { return "role ok"; }
++        @PreAuthorize("hasAuthority('OWNER')") public String authority() { return "authority ok"; }
++        @PreAuthorize("hasAuthority('SCOPE_orders.read')") public String scope() { return "scope ok"; }
++        @PreAuthorize("hasAuthority('orders.read')") public String scopeBare() { return "scope-bare ok"; }
++        @PreAuthorize("hasRole('orders.read')") public String scopeRole() { return "scope-role ok"; }
++    }
++
++    @RestController
++    static class Routes {
++        private final Bills bills;
++        private final Owners owners;
++        Routes(Bills bills, Owners owners) { this.bills = bills; this.owners = owners; }
++
++        @GetMapping(value = "/probe/s5a/whoami", produces = "text/plain")
++        String whoami(Authentication who) {
++            return "principal-type " + who.getClass().getSimpleName() + " · name-is-asha " + "asha".equalsIgnoreCase(who.getName())
++                    + " · authorities " + who.getAuthorities().stream().map(GrantedAuthority::getAuthority).sorted().toList();
++        }
++        @GetMapping(value = "/probe/s5a/a/{name}", produces = "text/plain") String a(@PathVariable String name) throws Exception { return bills.billA(name); }
++        @GetMapping(value = "/probe/s5a/b/{name}", produces = "text/plain") String b(@PathVariable String name) throws Exception { return bills.billB(name) + " · bean-calls " + owners.calls.get(); }
++        @GetMapping(value = "/probe/s5a/c/{name}", produces = "text/plain") String c(@PathVariable String name, Authentication who) { return bills.billC(name, who); }
++        @GetMapping(value = "/probe/s5a/post/{name}", produces = "text/plain") String post(@PathVariable String name) throws Exception { return "post " + bills.billPost(name).name(); }
++        @GetMapping(value = "/probe/s5a/post-calls", produces = "text/plain") String postCalls() { return "post-calls " + bills.postRuns(); }
++        @GetMapping(value = "/probe/s5a/bean-calls", produces = "text/plain") String beanCalls() { return "bean-calls " + owners.calls.get(); }
++        @GetMapping(value = "/probe/s5a/all", produces = "text/plain") String all() throws Exception { return "all " + bills.allAsReturned().stream().map(Customer::name).toList(); }
++        @GetMapping(value = "/probe/s5a/all-ro", produces = "text/plain") String allRo() throws Exception { return "all-ro " + bills.allReadOnly().stream().map(Customer::name).toList(); }
++        @GetMapping(value = "/probe/s5a/all-copy", produces = "text/plain") String allCopy() throws Exception { return "all-copy " + bills.allCopy().stream().map(Customer::name).toList(); }
++        @GetMapping(value = "/probe/s5a/names", produces = "text/plain") String names(@RequestParam String n, @RequestParam(defaultValue = "false") boolean fixed) {
++            List<String> in = fixed ? List.of(n.split(",")) : new ArrayList<>(Arrays.asList(n.split(",")));
++            return "names " + bills.names(in);
++        }
++        @GetMapping(value = "/probe/s5a/cached/{name}", produces = "text/plain") String cached(@PathVariable String name) throws Exception { return bills.cachedBill(name) + " · body-runs " + bills.cachedRuns(); }
++        @GetMapping(value = "/probe/s5a/self/{name}", produces = "text/plain") String self(@PathVariable String name) throws Exception { return bills.selfCall(name); }
++        @GetMapping(value = "/probe/s5a/role", produces = "text/plain") String role() { return bills.role(); }
++        @GetMapping(value = "/probe/s5a/authority", produces = "text/plain") String authority() { return bills.authority(); }
++        @GetMapping(value = "/probe/s5a/scope", produces = "text/plain") String scope() { return bills.scope(); }
++        @GetMapping(value = "/probe/s5a/scope-bare", produces = "text/plain") String scopeBare() { return bills.scopeBare(); }
++        @GetMapping(value = "/probe/s5a/scope-role", produces = "text/plain") String scopeRole() { return bills.scopeRole(); }
++    }
++}
+diff -ruN ta/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxSecurity.java tw/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxSecurity.java
+--- ta/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxSecurity.java
++++ tw/tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxSecurity.java
+@@ -50,15 +50,31 @@
+             org.springframework.beans.factory.ObjectProvider<org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector> introspectors) throws Exception {
+         // BLUE C10-S2 candidate (U14): with the `ldap` profile the directory is THE sign-in (an AuthenticationManager bean alone is not used - measured)
+         directory.ifAvailable(http::authenticationManager);
+-        http.authorizeHttpRequests(a -> a
++        // S5A PROBE (harness, never shipped): probe.s5a.order picks ONE change to the anchor's rule list - anchor (unchanged) | bug ("/**"
++        // authenticated ABOVE the owner line) | ctl (the same line BELOW it) | anyfirst (anyRequest first) | role (hasRole instead of hasAuthority) | own (unit 32: a rule over the path variable)
++        final String s5aOrder = env.getProperty("probe.s5a.order", "anchor");
++        http.authorizeHttpRequests(a -> {
++            if (s5aOrder.equals("anyfirst")) a.anyRequest().authenticated();
++            a
+                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                 .requestMatchers("/actuator/health", "/actuator/health/**", "/login", "/login/ott", "/ott/generate").permitAll()
+                 .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                 // Course 10, unit 12: the owner's destructive act and the owner's Actuator want two factors - the password AND TiffinBox's TOTP
+                 .requestMatchers(HttpMethod.POST, "/shutdown").access(ownerWithTwoFactors())
+-                .requestMatchers("/actuator/**").access(ownerWithTwoFactors())
+-                .requestMatchers("/revenue", "/kitchen", "/dashboard").hasAuthority("OWNER")
+-                .anyRequest().authenticated())
++                .requestMatchers("/actuator/**").access(ownerWithTwoFactors());
++            if (s5aOrder.equals("bug") || s5aOrder.equals("wrong")) a.requestMatchers("/**").authenticated();
++            // EV29 (harness, never shipped): wrong = bug + the literal wrong solution, a SECOND owner line written below the "/**" line
++            if (s5aOrder.equals("wrong")) a.requestMatchers("/revenue").hasAuthority("OWNER");
++            if (s5aOrder.equals("role")) a.requestMatchers("/revenue", "/kitchen", "/dashboard").hasRole("OWNER");
++            else if (s5aOrder.equals("role2")) a.requestMatchers("/revenue", "/kitchen", "/dashboard").hasRole("ROLE_OWNER");
++            else a.requestMatchers("/revenue", "/kitchen", "/dashboard").hasAuthority("OWNER");
++            if (s5aOrder.equals("ctl")) a.requestMatchers("/**").authenticated();
++            // own: unit 32's request rule over the path variable, on the real bill route (Course 9's per-customer route)
++            if (s5aOrder.equals("own")) a.requestMatchers("/api/v1/customers/{name}/bill").access((who, ctx) ->
++                    new org.springframework.security.authorization.AuthorizationDecision(who.get().getAuthorities().stream().anyMatch(g -> "OWNER".equals(g.getAuthority()))
++                            || ctx.getVariables().get("name").equals(who.get().getName())));
++            if (!s5aOrder.equals("anyfirst")) a.anyRequest().authenticated();
++        })
+             // Course 10, unit 12: a missing FACTOR_TOTP sends the signed-in owner to the code page, not to a 403
+             .exceptionHandling(e -> e.defaultDeniedHandlerForMissingAuthority(
+                     new org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint("/login/totp"), TiffinBoxTotp.FACTOR_TOTP))

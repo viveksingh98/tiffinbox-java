@@ -1,0 +1,11 @@
+diff -ruN tp/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerBills.java tfinal/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerBills.java
+--- tp/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerBills.java	2026-12-06 18:34:53
++++ tfinal/tiffinbox-web/src/main/java/com/tiffinbox/web/CustomerBills.java	2026-12-06 18:44:24
+@@ -107,6 +107,7 @@
+             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+     @ApiResponse(responseCode = "404", description = "No customer has this name",
+             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
++    @org.springframework.security.access.prepost.PreAuthorize("#name == authentication.name or hasAuthority('OWNER')") // S5A PROBE plant: on a final class
+     @GetMapping("/api/v1/customers/{name}/bill")
+     ResponseEntity<StreamingResponseBody> bill(@PathVariable String name, HttpServletRequest request) throws SQLException {
+         refuseParameters(request, Set.of());

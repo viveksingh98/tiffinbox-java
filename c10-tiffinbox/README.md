@@ -314,6 +314,13 @@ these tests turn red on it. No main source changed, no dependency added. `mvn ve
 holds, and these tests turn red on it. No main source changed, no dependency added. `mvn verify` reads web 152, ITs 15, client 6,
 issuer 2 (unit 30's three runs). `../c10-unit30/` gives the change, as its runs printed them.*
 
+*Course 10, unit 31 (2026-12-07): method security is on - `@EnableMethodSecurity` on `TiffinBoxSecurity` - and one method carries an
+annotation: `CustomerDirectory.visibleCustomers()` (a new service, not final), `@PostFilter` keeping the caller's own customer, or every
+customer for the owner. It filters a COPY of the repository's list: `findAll()` is `@Cacheable("customers")`, and filtering the cached list
+itself would cut it down for every later caller. No controller is annotated (twelve are `final`; an annotation on one stops the start).
+The chain keeps its filters; no dependency added. `MethodSecurityTest` (Ravi gets his own row, Asha every row, the cached list keeps every
+row). `mvn verify` reads web 155, ITs 15, client 6, issuer 2 (unit 31's three runs). `../c10-unit31/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit
