@@ -52,8 +52,9 @@ import java.util.regex.Pattern;
  *
  * <p>The key: one RFC 9651 String, 1 to 255 characters from A-Z a-z 0-9 - . _ ~, no parameters; all its field lines are combined
  * first (RFC 9651 section 4.2), so two lines are one malformed value. Anything else is 400 - RFC 9651 lets a server treat a field it
- * cannot take as a malformed message. The fingerprint: SHA-256 over the method, the request URI and query exactly as sent, and the
- * body's bytes.
+ * cannot take as a malformed message. The fingerprint: SHA-256 over the method, the request URI and query exactly as sent, the
+ * signed-in name (Course 10, unit 35: the key is its caller's - another principal's repeat is 422, never the first caller's answer),
+ * and the body's bytes.
  *
  * <p>Phase 1, the claim: the key row (status 0, a random claim token, claimed_at from the database's clock) is inserted and committed
  * alone. A duplicate meets the committed row: another fingerprint is 422, a stored answer is replayed byte for byte (the route does
@@ -374,6 +375,9 @@ public final class IdempotencyKeyFilter extends OncePerRequestFilter {
             MessageDigest sha = MessageDigest.getInstance("SHA-256");
             String q = req.getQueryString();
             sha.update((req.getMethod() + " " + req.getRequestURI() + (q == null ? "" : "?" + q) + "\n").getBytes(StandardCharsets.UTF_8));
+            // Course 10, unit 35: the key is its caller's - the signed-in name is part of the fingerprint
+            var who = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            sha.update(("principal " + (who == null ? "-" : who.getName()) + "\n").getBytes(StandardCharsets.UTF_8));
             sha.update(body);
             return HexFormat.of().formatHex(sha.digest());
         } catch (NoSuchAlgorithmException e) {

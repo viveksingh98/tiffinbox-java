@@ -14,8 +14,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Course 10, unit 06: who added a customer and who changed it last - V7's created_by and updated_by, filled by TiffinBoxAuditor from
- * the signed-in principal - on the whole application, H2 in memory, over HTTP (CustomerPatchesTest's shape). Asha adds, Ravi patches;
- * the JSON can neither show nor set either column; the four seeded rows keep NULL. Each test adds its own customer under a fresh name.
+ * the signed-in principal - on the whole application, H2 in memory, over HTTP (CustomerPatchesTest's shape). Asha adds; Ravi is refused
+ * her customer and patches his own row (Course 10, unit 35); the JSON can neither show nor set either column; the four seeded rows keep
+ * NULL created_by. Each test adds its own customer under a fresh name.
  */
 @SpringBootTest(classes = TiffinBoxApp.class, webEnvironment = WebEnvironment.RANDOM_PORT,
         properties = "tiffinbox.shutdown-token=not-the-real-token")
@@ -51,10 +52,16 @@ class CustomerAuditByTest {
         String n = add(asha, "");
         assertThat(by(n)).isEqualTo("Asha/Asha");
         SignedIn ravi = new SignedIn(port, "Ravi", TestUsers.RAVI);
-        var r = send(ravi, "PATCH", "/api/v1/customers/" + n, "application/merge-patch+json", "{\"mealsPerDay\":2}");
+        // Course 10, unit 35: a customer patches his own row only - Asha's new customer is refused to Ravi, and its columns stay hers
+        var refused = send(ravi, "PATCH", "/api/v1/customers/" + n, "application/merge-patch+json", "{\"mealsPerDay\":2}");
+        assertThat(refused.statusCode()).isEqualTo(403);
+        assertThat(by(n)).isEqualTo("Asha/Asha");
+        // his own row: changed and changed back (the seeded values stay), and updated_by names him
+        var r = send(ravi, "PATCH", "/api/v1/customers/Ravi", "application/merge-patch+json", "{\"mealsPerDay\":3}");
         assertThat(r.statusCode()).isEqualTo(200);
         assertThat(r.body()).doesNotContain("createdBy", "updatedBy");
-        assertThat(by(n)).isEqualTo("Asha/Ravi");
+        assertThat(send(ravi, "PATCH", "/api/v1/customers/Ravi", "application/merge-patch+json", "{\"mealsPerDay\":2}").statusCode()).isEqualTo(200);
+        assertThat(by("Ravi")).isEqualTo("NULL/Ravi");
     }
 
     @Test

@@ -123,6 +123,16 @@ final class CustomerPatches {
         return apply(name, request, Json.createPatch(ops)::apply, tests);
     }
 
+    /** Course 10, unit 35: the price is the owner's - a customer may patch his own row, but a changed pricePerMeal needs OWNER (403). */
+    private static Customer priceIsTheOwners(Customer before, Customer after) {
+        var who = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        boolean owner = who != null && who.getAuthorities().stream().anyMatch(a -> "OWNER".equals(a.getAuthority()));
+        if (after.pricePerMeal() != before.pricePerMeal() && !owner) {
+            throw new Refused(HttpStatus.FORBIDDEN, "Forbidden", "only the owner sets a price", null);
+        }
+        return after;
+    }
+
     /** JSON-P's reading of the body, or null when it is not JSON. */
     private static JsonValue parse(byte[] body) {
         try (JsonReader r = Json.createReader(new ByteArrayInputStream(body))) {
@@ -179,7 +189,7 @@ final class CustomerPatches {
             return refuse(HttpStatus.PRECONDITION_FAILED, "Precondition failed", "the customer has changed since the tag in If-Match was read");
         }
         try {
-            Customer stored = repo.update(name, current -> readBack(patched(patch, current, tests)))
+            Customer stored = repo.update(name, current -> priceIsTheOwners(current, readBack(patched(patch, current, tests))))
                     .orElseThrow(() -> new CustomerNotFound(name));
             return ResponseEntity.ok(stored);
         } catch (Refused r) {

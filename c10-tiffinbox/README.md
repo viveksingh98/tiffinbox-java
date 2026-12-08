@@ -108,7 +108,8 @@ Course 10's first change to this folder: `../c10-unit02/after`, whose `before/` 
   patch naming `createdBy` is refused, 422, by Course 9's strict reader).
 - `TiffinBoxAuditor` (new): the one `AuditorAware` bean - the principal's name read from the `SecurityContextHolder`, empty when nobody
   or the anonymous caller is signed in. TiffinBox sets no strategy: Spring Security's default (a `ThreadLocal`) stays.
-- The tests: `CustomerAuditByTest` (new: Asha adds, Ravi patches, the JSON cannot set either column, the seeded four NULL); `SignedIn`
+- The tests: `CustomerAuditByTest` (new: Asha adds, Ravi patches - since Course 10 unit 35, Ravi patches his own row and is refused hers -
+  the JSON cannot set either column, the seeded four NULL); `SignedIn`
   takes another user (Ravi); the two ITs' Flyway history lists V7.
 
 ## Course 10 · unit 04 — SecurityFilterChain and the Lambda DSL: TiffinBox's own chain, Asha and Ravi, the error dispatch permitted (2026-11-30)
@@ -338,6 +339,19 @@ stored. The request rules this DSL builds and method security read the bean; the
 PostgreSQL, `CustomerAggregatesIT` on H2). The kitchen login still reads what any signed-in user reads (everything under the catch-all);
 the earlier notes that list `/kitchen` among the owner's routes describe the tree before this unit. `mvn verify` reads web 167, ITs 15,
 client 6, issuer 2 (unit 34's three runs). `../c10-unit34/` gives the change, as its runs printed them.*
+
+*Course 10, unit 35 (2026-12-08): the top authorization failure modes, closed. Five rule lines in `TiffinBoxSecurity`, below unit
+32's bill line: a customer's record and a pause read by its id - GET only, `billOwner()` (a rule without a method would answer the PATCH
+first); a new pause on a customer - `billOwner()`; PATCH a customer - `billOwner()` (the customer on his own row, or the owner); adding
+customers (`POST /customers`, `/customers/import`) and starting a billing run - `hasAuthority("OWNER")`; the old list `GET /customers`
+and reading a run - `hasAuthority("OWNER")`. `CustomerPatches` makes the price the owner's: a changed `pricePerMeal` from a caller without
+OWNER is a 403 problem, "only the owner sets a price", before any write (merge patch and JSON Patch alike). `IdempotencyKeyFilter`'s
+fingerprint carries the signed-in name (its class Javadoc says so): another principal repeating a key is 422, never the first caller's
+stored answer. `CustomerAuditByTest`'s first test is rewritten - it asserted a customer changing a row that is not his, the bug itself:
+Ravi is now refused Asha's customer and changes his own row. `AuthorizationBugsTest` (new, 6 tests, every write with its session's CSRF
+token, each refusal with its stored-value witness). No migration; `GET /api/v1/customers` stays open to any signed-in user (named in
+unit 35's notes). `mvn verify` reads web 173, ITs 15, client 6, issuer 2 (unit 35's three runs). `../c10-unit35/` gives the change, as
+its runs printed them.*
 
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 

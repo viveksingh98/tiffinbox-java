@@ -78,6 +78,15 @@ class TiffinBoxSecurity {
                 .requestMatchers("/kitchen").hasAuthority("KITCHEN")
                 // Course 10, unit 32: a customer's bill and its link - the customer named in the path, or the owner
                 .requestMatchers("/api/v1/customers/{name}/bill", "/api/v1/customers/{name}/bill-link").access(billOwner())
+                // Course 10, unit 35: a customer's record, his pauses and their reads - the customer named in the path, or the owner. GET
+                // only on the read line: a rule without a method would answer the PATCH first (unit 29's first match)
+                .requestMatchers(HttpMethod.GET, "/api/v1/customers/{name}", "/api/v1/customers/{name}/pauses/{id}").access(billOwner())
+                .requestMatchers(HttpMethod.POST, "/api/v1/customers/{name}/pauses").access(billOwner())
+                // Course 10, unit 35: a customer patches his own row (the price is the owner's - CustomerPatches); the owner any row
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/customers/{name}").access(billOwner())
+                // Course 10, unit 35: adding customers, the old list and the billing runs are the owner's
+                .requestMatchers(HttpMethod.POST, "/customers", "/customers/import", "/api/v1/billing-runs").hasAuthority("OWNER")
+                .requestMatchers(HttpMethod.GET, "/customers", "/api/v1/billing-runs/{id}").hasAuthority("OWNER")
                 .anyRequest().authenticated())
             // Course 10, unit 12: a missing FACTOR_TOTP sends the signed-in owner to the code page, not to a 403
             .exceptionHandling(e -> e.defaultDeniedHandlerForMissingAuthority(
