@@ -18,6 +18,8 @@ public final class TestUsers implements EnvironmentPostProcessor {
     private static final SecureRandom RANDOM = new SecureRandom();
     static final String ASHA = generated();
     static final String RAVI = generated();
+    /** Course 10, unit 34: the kitchen user Kiran (V9). */
+    static final String KIRAN = generated();
     static final String REMEMBER_ME_KEY = generated();
     /** Course 10, unit 12: Asha's TOTP secret - 20 random bytes as base32 (the authenticator's alphabet), generated per test JVM. */
     static final String ASHA_TOTP = base32Secret();
@@ -47,7 +49,7 @@ public final class TestUsers implements EnvironmentPostProcessor {
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         environment.getPropertySources().addLast(new MapPropertySource("tiffinbox-test-users",
-                Map.of("tiffinbox.users.asha", ASHA, "tiffinbox.users.ravi", RAVI, "tiffinbox.remember-me-key", REMEMBER_ME_KEY,
+                Map.of("tiffinbox.users.asha", ASHA, "tiffinbox.users.ravi", RAVI, "tiffinbox.users.kiran", KIRAN, "tiffinbox.remember-me-key", REMEMBER_ME_KEY,
                         "tiffinbox.totp.asha", ASHA_TOTP, "tiffinbox.totp.ravi", RAVI_TOTP)));
     }
 }

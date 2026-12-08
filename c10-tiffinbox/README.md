@@ -328,6 +328,17 @@ proof (its signature, checked in `CustomerBills`), and only the ruled mint gives
 link, Ravi's own bill and link, Asha reads Meera's, no one signed in is asked to sign in, a link Asha minted opens for Ravi).
 `../c10-unit32/` gives the change, as its runs printed them.*
 
+*Course 10, unit 34 (2026-12-08): the kitchen's own login. `/kitchen` leaves the owner line and gets its own rule, `hasAuthority("KITCHEN")`;
+`V9__kitchen_user.sql` adds one row - Kiran, authority `KITCHEN`, no customer row, no password committed (a `{bcrypt}` hash is stored at
+start from the config tree's `secrets/tiffinbox/users/kiran`, as for V8's rows); and one bean in `TiffinBoxSecurity`,
+`RoleHierarchyImpl.fromHierarchy("OWNER > KITCHEN")`, keeps the owner's kitchen page - written with no prefix, as the authorities are
+stored. The request rules this DSL builds and method security read the bean; the hand-built managers (`ownerWithTwoFactors()`,
+`billOwner()`) do not, and are unchanged (they ask for OWNER). `KitchenHierarchyTest` (Asha and Kiran read `/kitchen`, Kiran is refused
+`/revenue` and `/dashboard`, Ravi is refused `/kitchen`); both ITs that pin Flyway's history gain V9 (`CustomerEntityRepositoryIT` on
+PostgreSQL, `CustomerAggregatesIT` on H2). The kitchen login still reads what any signed-in user reads (everything under the catch-all);
+the earlier notes that list `/kitchen` among the owner's routes describe the tree before this unit. `mvn verify` reads web 167, ITs 15,
+client 6, issuer 2 (unit 34's three runs). `../c10-unit34/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit

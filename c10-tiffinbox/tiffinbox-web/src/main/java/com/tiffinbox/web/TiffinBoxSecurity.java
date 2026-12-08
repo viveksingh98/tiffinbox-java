@@ -43,6 +43,11 @@ import org.springframework.security.web.SecurityFilterChain;
  * {@code CustomerBills} stays {@code final} (a request rule needs no proxy). The signed download ({@code .../bill/signed}) is not ruled per
  * name: its link is its own proof (its signature over the path and its expiry, checked in {@code CustomerBills}), and only the ruled mint
  * gives one out.
+ *
+ * <p>Course 10, unit 34: the kitchen has its own login - {@code /kitchen} is ruled {@code hasAuthority("KITCHEN")} on its own line (taken out
+ * of the owner line), the kitchen user is the row V9 adds (Kiran, no customer row; its password from the config tree like the others), and one
+ * {@link #roleHierarchy()} bean, {@code OWNER > KITCHEN}, keeps the owner's kitchen page: the request rules built by this DSL and method security
+ * read the bean. The hand-built managers ({@link #ownerWithTwoFactors()}, {@link #billOwner()}) do not read it; they ask for OWNER, the top.
  */
 @Configuration(proxyBeanMethods = false)
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
@@ -68,7 +73,9 @@ class TiffinBoxSecurity {
                 // Course 10, unit 12: the owner's destructive act and the owner's Actuator want two factors - the password AND TiffinBox's TOTP
                 .requestMatchers(HttpMethod.POST, "/shutdown").access(ownerWithTwoFactors())
                 .requestMatchers("/actuator/**").access(ownerWithTwoFactors())
-                .requestMatchers("/revenue", "/kitchen", "/dashboard").hasAuthority("OWNER")
+                .requestMatchers("/revenue", "/dashboard").hasAuthority("OWNER")
+                // Course 10, unit 34: the kitchen's own authority; the owner reaches it through roleHierarchy() (OWNER > KITCHEN)
+                .requestMatchers("/kitchen").hasAuthority("KITCHEN")
                 // Course 10, unit 32: a customer's bill and its link - the customer named in the path, or the owner
                 .requestMatchers("/api/v1/customers/{name}/bill", "/api/v1/customers/{name}/bill-link").access(billOwner())
                 .anyRequest().authenticated())
@@ -130,6 +137,12 @@ class TiffinBoxSecurity {
             boolean owner = user.getAuthorities().stream().anyMatch(a -> "OWNER".equals(a.getAuthority()));
             return new org.springframework.security.authorization.AuthorizationDecision(owner || user.getName().equals(context.getVariables().get("name")));
         };
+    }
+
+    /** Course 10, unit 34: OWNER implies KITCHEN - written with no prefix, as TiffinBox's authorities are stored (unit 30). */
+    @Bean
+    static org.springframework.security.access.hierarchicalroles.RoleHierarchy roleHierarchy() {
+        return org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl.fromHierarchy("OWNER > KITCHEN");
     }
 
     @Bean
