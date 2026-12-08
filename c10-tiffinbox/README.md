@@ -321,6 +321,13 @@ itself would cut it down for every later caller. No controller is annotated (twe
 The chain keeps its filters; no dependency added. `MethodSecurityTest` (Ravi gets his own row, Asha every row, the cached list keeps every
 row). `mvn verify` reads web 155, ITs 15, client 6, issuer 2 (unit 31's three runs). `../c10-unit31/` gives the change, as its runs printed them.*
 
+*Course 10, unit 32 (2026-12-08): whose bill. A request rule over the path's `{name}` - `TiffinBoxSecurity.billOwner()`: a signed-in user
+whose name is the path's, or who holds OWNER - on `/api/v1/customers/{name}/bill` and `/api/v1/customers/{name}/bill-link`, above the
+catch-all. `CustomerBills` stays `final` (a request rule needs no proxy). The signed download is not ruled per name: the link is its own
+proof (its signature, checked in `CustomerBills`), and only the ruled mint gives one out. `OwnershipTest` (Ravi refused Meera's bill and
+link, Ravi's own bill and link, Asha reads Meera's, no one signed in is asked to sign in, a link Asha minted opens for Ravi).
+`../c10-unit32/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit

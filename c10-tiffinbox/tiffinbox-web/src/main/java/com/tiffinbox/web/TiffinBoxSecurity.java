@@ -37,6 +37,12 @@ import org.springframework.security.web.SecurityFilterChain;
  * <p>Course 10, unit 31: method security is on - {@code @PreAuthorize} / {@code @PostAuthorize} / {@code @PreFilter} / {@code @PostFilter}
  * are read only with {@code @EnableMethodSecurity}; it adds no filter to the chain. The one annotated method is
  * {@link CustomerDirectory#visibleCustomers()} (a service, not final: the proxy is a subclass).
+ *
+ * <p>Course 10, unit 32: ownership - a customer's bill, and the link to it, are that customer's, or the owner's: a request rule over the
+ * path's {@code {name}} ({@link #billOwner()}) on {@code /api/v1/customers/{name}/bill} and {@code .../bill-link}, written above the catch-all.
+ * {@code CustomerBills} stays {@code final} (a request rule needs no proxy). The signed download ({@code .../bill/signed}) is not ruled per
+ * name: its link is its own proof (its signature over the path and its expiry, checked in {@code CustomerBills}), and only the ruled mint
+ * gives one out.
  */
 @Configuration(proxyBeanMethods = false)
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
@@ -63,6 +69,8 @@ class TiffinBoxSecurity {
                 .requestMatchers(HttpMethod.POST, "/shutdown").access(ownerWithTwoFactors())
                 .requestMatchers("/actuator/**").access(ownerWithTwoFactors())
                 .requestMatchers("/revenue", "/kitchen", "/dashboard").hasAuthority("OWNER")
+                // Course 10, unit 32: a customer's bill and its link - the customer named in the path, or the owner
+                .requestMatchers("/api/v1/customers/{name}/bill", "/api/v1/customers/{name}/bill-link").access(billOwner())
                 .anyRequest().authenticated())
             // Course 10, unit 12: a missing FACTOR_TOTP sends the signed-in owner to the code page, not to a 403
             .exceptionHandling(e -> e.defaultDeniedHandlerForMissingAuthority(
@@ -108,6 +116,19 @@ class TiffinBoxSecurity {
         return (who, context) -> {
             var first = owner.authorize(who, context);
             return (first == null || !first.isGranted()) ? first : factors.authorize(who, context);
+        };
+    }
+
+    /** Course 10, unit 32: a signed-in user (never the anonymous one) whose name is the path's {name}, or who holds OWNER. */
+    static org.springframework.security.authorization.AuthorizationManager<org.springframework.security.web.access.intercept.RequestAuthorizationContext> billOwner() {
+        var signedIn = new org.springframework.security.authentication.AuthenticationTrustResolverImpl();
+        return (who, context) -> {
+            var user = who.get();
+            if (!signedIn.isAuthenticated(user)) {
+                return new org.springframework.security.authorization.AuthorizationDecision(false);
+            }
+            boolean owner = user.getAuthorities().stream().anyMatch(a -> "OWNER".equals(a.getAuthority()));
+            return new org.springframework.security.authorization.AuthorizationDecision(owner || user.getName().equals(context.getVariables().get("name")));
         };
     }
 
