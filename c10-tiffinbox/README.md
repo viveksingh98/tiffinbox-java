@@ -353,6 +353,15 @@ token, each refusal with its stored-value witness). No migration; `GET /api/v1/c
 unit 35's notes). `mvn verify` reads web 173, ITs 15, client 6, issuer 2 (unit 35's three runs). `../c10-unit35/` gives the change, as
 its runs printed them.*
 
+*Course 10, unit 36 (2026-12-08): CSRF, the attack and the defence. One key in `application.yaml`,
+`server.servlet.session.cookie.same-site: lax`: the session cookie now reads `JSESSIONID=<id>; Path=/; HttpOnly; SameSite=Lax` (the
+remember-me cookie is Spring Security's own and does not read the key). CSRF itself was already on: `DashboardPage`'s Javadoc line "The
+form carries no CSRF token: Course 10's subject." was false on this tree and now says what the page carries - a hidden `_csrf` in the
+`th:action` form, a new masked value on each load. `CsrfSameSiteTest` (new, 2 tests): the form sign-in's `Set-Cookie` carries
+`SameSite=Lax`; a form post with Asha's cookie and no `_csrf` is 403 and adds no row, the same post with the page's `_csrf` is 302 to the
+dashboard and adds it. No migration. `mvn verify` reads web 175, ITs 15, client 6, issuer 2 (unit 36's runs). The earlier notes that quote
+the session cookie without `SameSite` describe the tree before this unit. `../c10-unit36/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit

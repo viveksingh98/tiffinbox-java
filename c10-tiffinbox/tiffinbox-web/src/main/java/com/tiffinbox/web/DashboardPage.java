@@ -48,7 +48,9 @@ import java.sql.SQLException;
  * <p>The native image: Thymeleaf reads the model's records through SpEL, by reflection, and nothing tells Spring's AOT step
  * which types a template reads - so TemplateHints registers the two, Dashboard.View and Customer. The customer count is
  * computed here, in Java, so the template calls no method on a type nobody registered (the JDK's own list class among them).
- * The form carries no CSRF token: Course 10's subject.
+ * <p>Course 10, unit 36: the form carries a hidden {@code _csrf} field - Spring Security's CSRF token for the session, written into the
+ * {@code th:action} form, a new masked value on each page load (an older page's value stays good). A POST /customers without it is
+ * refused 403 by Spring Security's CsrfFilter before this controller runs (CsrfSameSiteTest).
  */
 @Controller
 @ImportRuntimeHints(DashboardPage.TemplateHints.class)

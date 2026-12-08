@@ -44,6 +44,12 @@ server:
   servlet:
     session:
       tracking-modes: cookie
+      # Course 10, unit 36: the session cookie gains SameSite=Lax (JSESSIONID=...; Path=/; HttpOnly; SameSite=Lax). A browser that honours
+      # it keeps the cookie off a POST that starts on another site; a page on the same site still sends it. The defence against a forged
+      # write stays Spring Security's CSRF token (every form carries it); this key only narrows who can send the cookie at all. The
+      # remember-me cookie is Spring Security's own and does not read this key.
+      cookie:
+        same-site: lax
 # How Boot composes the rest: virtual threads, a profile group, one more file, and the secrets.
 spring:
   # Course 6: Tomcat answers each request on a virtual thread of its own, as TiffinBox's own server did since Core Java II,
