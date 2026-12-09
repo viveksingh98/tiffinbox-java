@@ -1,0 +1,1 @@
+--probe.s7.env=authenticated --management.endpoints.web.exposure.include=health,prometheus,env --management.endpoint.env.show-values=when-authorized --management.endpoint.env.roles=OWNER
