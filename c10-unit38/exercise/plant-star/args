@@ -1,0 +1,1 @@
+--probe.s6.mvccors=* --probe.s6.cred=true --probe.s6.cors=chain

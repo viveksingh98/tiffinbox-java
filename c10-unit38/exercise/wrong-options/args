@@ -1,0 +1,1 @@
+--probe.s6.mvccors=http://127.0.0.1:21778 --probe.s6.optpermit=true
