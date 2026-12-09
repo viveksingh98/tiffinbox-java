@@ -1,0 +1,2 @@
+--probe.s6.frame=off
+--probe.s6.csp=frame-ancestors 'none'

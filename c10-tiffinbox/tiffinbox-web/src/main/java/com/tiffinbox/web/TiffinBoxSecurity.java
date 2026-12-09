@@ -48,6 +48,11 @@ import org.springframework.security.web.SecurityFilterChain;
  * of the owner line), the kitchen user is the row V9 adds (Kiran, no customer row; its password from the config tree like the others), and one
  * {@link #roleHierarchy()} bean, {@code OWNER > KITCHEN}, keeps the owner's kitchen page: the request rules built by this DSL and method security
  * read the bean. The hand-built managers ({@link #ownerWithTwoFactors()}, {@link #billOwner()}) do not read it; they ask for OWNER, the top.
+ *
+ * <p>Course 10, unit 39: one {@code headers(...)} call adds two header lines to every answer - {@code Content-Security-Policy:
+ * frame-ancestors 'none'} and {@code Referrer-Policy: same-origin}; the pin's defaults stay (X-Frame-Options DENY, nosniff,
+ * X-XSS-Protection 0, the no-store cache trio). No {@code default-src} / {@code script-src}: Spring Security's own sign-in page carries an
+ * inline script (the passkey button's), so such a policy stops that button; the policy shipped here stops framing only.
  */
 @Configuration(proxyBeanMethods = false)
 @org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
@@ -94,6 +99,12 @@ class TiffinBoxSecurity {
             .addFilterBefore(new TiffinBoxTotp.TotpFilter(new TiffinBoxTotp.TotpProvider(env, java.time.Clock.systemUTC())),
                     org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
             .addFilterAfter(new TiffinBoxTotp.TotpPageFilter(), org.springframework.security.web.access.intercept.AuthorizationFilter.class)
+            // Course 10, unit 39: two header lines on every answer, beside the pin's defaults (X-Frame-Options: DENY, nosniff, the no-store trio):
+            // CSP frame-ancestors 'none' (no page may frame TiffinBox - Chrome refuses in the policy's words) and Referrer-Policy same-origin
+            // (no Referer leaves for another site). No default-src / script-src: Spring Security's own sign-in page carries an inline script
+            .headers(h -> h
+                    .contentSecurityPolicy(c -> c.policyDirectives("frame-ancestors 'none'"))
+                    .referrerPolicy(r -> r.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.SAME_ORIGIN)))
             .formLogin(Customizer.withDefaults())
             .httpBasic(Customizer.withDefaults())
             // Course 10, unit 09: hash-based remember-me; its key is the config tree's secrets/tiffinbox/remember-me-key, never committed

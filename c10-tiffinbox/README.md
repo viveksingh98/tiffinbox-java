@@ -362,6 +362,13 @@ form carries no CSRF token: Course 10's subject." was false on this tree and now
 dashboard and adds it. No migration. `mvn verify` reads web 175, ITs 15, client 6, issuer 2 (unit 36's runs). The earlier notes that quote
 the session cookie without `SameSite` describe the tree before this unit. `../c10-unit36/` gives the change, as its runs printed them.*
 
+*Course 10, unit 39 (2026-12-09): security headers. One `headers(...)` call in `TiffinBoxSecurity` adds two header lines to every
+answer: `Content-Security-Policy: frame-ancestors 'none'` and `Referrer-Policy: same-origin`. The pin's defaults stay as they were
+(`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 0`, the no-store cache lines). No `default-src` or
+`script-src`: Spring Security's own sign-in page carries an inline script (the passkey button's). `SecurityHeadersTest` (new, 2 tests):
+the three header lines on `/login` (anonymous) and on `/dashboard` (Asha). No migration. The earlier notes that list this tree's
+response headers without those two lines describe the tree before this unit. `../c10-unit39/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit
