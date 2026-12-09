@@ -1,4 +1,4 @@
-# Course 10 · Unit 40 — TLS and Transport (`40-tls-and-transport`) (ANCHOR CHANGE on unit 39's after; Course 10's last unit)
+# Course 10 · Unit 40 — TLS and Transport (`40-tls-and-transport`) (ANCHOR CHANGE on unit 39's after; Section 6's last unit)
 
 **An ANCHOR CHANGE (⚑S6B-2).** `c10-tiffinbox` gains ONE profile file, `tiffinbox-web/src/main/resources/application-tls.yaml` (an SSL
 bundle named `tiffinbox`: PKCS12 at `file:./tls/tiffinbox.p12`, alias `tiffinbox`; `server.ssl.bundle: tiffinbox`; `server.http2.enabled:
