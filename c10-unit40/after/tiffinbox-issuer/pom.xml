@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.tiffinbox</groupId>
+    <artifactId>tiffinbox-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- Course 10, unit 27: TiffinBox's own token issuer - Spring Authorization Server under Spring Boot, in its OWN JVM. It depends on
+       neither tiffinbox-core nor tiffinbox-web, and neither of them depends on it: TiffinBox's jar does not change. One class and a yaml;
+       no SecurityFilterChain of its own (Boot's two chains). -->
+  <artifactId>tiffinbox-issuer</artifactId>
+  <name>TiffinBox Issuer</name>
+  <description>Spring Authorization Server issuing client_credentials tokens for TiffinBox's batch job.</description>
+
+  <properties>
+    <argLine>-Duser.language=en -Duser.country=US</argLine>
+  </properties>
+
+  <dependencies>
+    <!-- Course 10, unit 27: the authorization server starter. No version: Boot's parent manages it. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-authorization-server</artifactId>
+    </dependency>
+    <!-- Course 10, unit 27: one test, the issuer on a random port asked for a token. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -369,6 +369,25 @@ answer: `Content-Security-Policy: frame-ancestors 'none'` and `Referrer-Policy: 
 the three header lines on `/login` (anonymous) and on `/dashboard` (Asha). No migration. The earlier notes that list this tree's
 response headers without those two lines describe the tree before this unit. `../c10-unit39/` gives the change, as its runs printed them.*
 
+*Course 10, unit 40 (2026-12-09): TLS and transport. One new file, `tiffinbox-web/src/main/resources/application-tls.yaml`: under the
+profile `tls` TiffinBox answers over https on its own port (an SSL bundle named `tiffinbox`: PKCS12, `./tls/tiffinbox.p12`, alias
+`tiffinbox`) and offers HTTP/2. The default run reads none of it and stays plain http. The keystore is made on each machine, in the
+folder TiffinBox starts in, and never committed (`.gitignore` names `tls/`); its password is the config tree's file
+`secrets/spring/ssl/bundle/jks/tiffinbox/keystore/password` (the `./secrets/` import `application.yaml` already has), never a YAML file:*
+
+```bash
+mkdir -p tls secrets/spring/ssl/bundle/jks/tiffinbox/keystore
+(umask 077; openssl rand -hex 16 | tr -d '\n' > secrets/spring/ssl/bundle/jks/tiffinbox/keystore/password)
+keytool -genkeypair -alias tiffinbox -keyalg RSA -keysize 2048 -storetype PKCS12 -keystore tls/tiffinbox.p12 \
+  -storepass:file secrets/spring/ssl/bundle/jks/tiffinbox/keystore/password -dname CN=localhost -ext SAN=dns:localhost,ip:127.0.0.1 -validity 2
+java -jar tiffinbox-web/target/tiffinbox-web-1.0.0.jar --spring.profiles.active=tls
+```
+
+*Without the password file the start under `tls` stops (`Error creating SSLContext`); the default run never asks for it. No
+`server.servlet.session.cookie.secure` key: over https Tomcat marks the session cookie `Secure` by itself (measured). `TlsProfileTest`
+(new, 2 tests: https answers over HTTP/2; the sign-in's session cookie carries `Secure`) and `DefaultRunPlainTest` (new, 1 test: no
+profile, plain http, the cookie without `Secure`). No Java main line, no migration. `../c10-unit40/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit
