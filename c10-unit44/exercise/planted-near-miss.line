@@ -1,0 +1,1 @@
+awk '/^## Course 9 — /{ f = 1 } f && /^Videos publish/ { exit } f { print }' <(git -C .. show e6a0ce1:README.md) > .r-lock/c9sec.md

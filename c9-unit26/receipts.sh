@@ -91,7 +91,7 @@ K1='pki''ll'; K2='kill''all'; ! $G -v '^ *#' receipts.sh exercise/*.sh | $G -qwE
 ! $G -v '^ *#' receipts.sh | $G -qE 'dk (run|pull|exec|create|start) ' || die "a docker run, pull, exec, create or start line"
 echo "  static: c9-tiffinbox/ and c9-unit01..25/ byte-equal to $H25 · no pom moved · no read of the live anchor outside the start note, the diff and the end check · no _builders/ equality · no docker run · pid-only stops"   # GITDIFF: a message or a git object, not a read of the folder   # BLDFORM: a grep of the builders (R.580), no equality
 PROSE='README.md exercise/README.md exercise/SOLUTION.md'
-awk '/^## Course 9 — /{ f = 1 } f && /^Videos publish/ { exit } f { print }' ../README.md > .r-lock/c9sec.md
+awk '/^## Course 9 — /{ f = 1 } f && /^Videos publish/ { exit } f { print }' <(git -C .. show 31a9744:README.md) > .r-lock/c9sec.md
 [ -s .r-lock/c9sec.md ] || die "the root README has no ## Course 9 section before its Videos publish line"
 DW=$(python3 -I -B harness/s926.py harness/dur9.py $PROSE .r-lock/c9sec.md) || die "the prose gate did not run (or its self-test failed): $(printf '%s\n' "$DW" | tail -3 | paste -sd';' -)"
 printf '%s\n' "$DW" | tail -1 | $G -qE ' · U26 [0-9]+ families · refused: 0$' || die "a refused word or reading in this unit's prose or the root README's Course 9 section: $(printf '%s\n' "$DW" | $G ' line ' | head -4 | sed 's#\.r-lock/c9sec\.md#the root README Course 9 section#' | paste -sd';' -)"

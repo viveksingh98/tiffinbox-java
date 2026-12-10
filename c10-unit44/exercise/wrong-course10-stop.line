@@ -1,0 +1,1 @@
+awk '/^## Course 9 — /{ f = 1 } f && /^## Course 10/ { exit } f { print }' ../README.md > .r-lock/c9sec.md

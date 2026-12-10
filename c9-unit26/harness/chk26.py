@@ -171,13 +171,13 @@ def readers():
     tp = [f for f in os.listdir(T9) if f.endswith((".py", ".sh")) and "c8-unit28" in open(os.path.join(T9, f), encoding="utf-8", errors="replace").read()]
     say("  the registry folder's .py/.sh naming c8-unit28: %d" % len(tp))
     def sl(t): L = t.split("\n"); a = next(i for i, l in enumerate(L) if l.startswith("## Course 8 — ")); b = next(i for i in range(a, len(L)) if L[i].startswith("Videos publish")); return L[a:b]
-    s0 = sl(git("show", H25 + ":README.md")); s1 = sl(rd(os.path.join(REPO, "README.md")))
+    s0 = sl(git("show", H25 + ":README.md")); s1 = sl(git("show", "31a9744:README.md"))
     say("the slice c8-unit28 reads (## Course 8 - up to Videos publish): unit 25's README %d lines · this README %d lines · 'Course 9' lines inside: %d -> %d" % (len(s0), len(s1), sum("Course 9" in l for l in s0), sum("Course 9" in l for l in s1)))
     ok(live == 0, "0 live reads of the root README in c8-unit28's receipt and checker")
     done()
 
 def readme():
-    old = git("show", H25 + ":README.md"); new = rd(os.path.join(REPO, "README.md")); O = old.split("\n"); N = new.split("\n")
+    old = git("show", H25 + ":README.md"); new = git("show", "31a9744:README.md"); O = old.split("\n"); N = new.split("\n")
     say("the root README: unit 25's %d lines (md5 %s) -> %d lines (md5 %s)" % (len(O) - 1, md5b(old.encode()), len(N) - 1, md5b(new.encode())))
     a = next(i for i, l in enumerate(N) if l.startswith("## Course 9 — ")); v = next(i for i, l in enumerate(N) if l.startswith("Videos publish"))
     c8 = next(i for i, l in enumerate(N) if l.startswith("## Course 8 — "))
@@ -185,7 +185,7 @@ def readme():
     ok([l for l in O if l.startswith("Videos publish")] == [N[v]], "the Videos publish line is byte-equal")
     o8 = O[next(i for i, l in enumerate(O) if l.startswith("## Course 8 — ")):next(i for i, l in enumerate(O) if l.startswith("Videos publish"))]
     ok(N[c8:c8 + len(o8) - 1] == o8[:-1] and o8[-1] == "", "Course 8's section is byte-equal (%d lines and its blank)" % (len(o8) - 1))
-    ns = git("diff", "--numstat", H25, "--", "README.md").split()
+    ns = git("diff", "--numstat", H25, "31a9744", "--", "README.md").split()
     say("git diff --numstat %s -- README.md: +%s -%s" % (H25, ns[0], ns[1]))
     ch = [i for i in range(3) if O[i] != N[i]] + ([3] if O[3] != N[3] else [])
     say("the top lines edited: %s (line 1 gains *REST APIs Done Right*, line 3 all nine courses, line 4 the c9 folders)" % " ".join(str(i + 1) for i in ch))

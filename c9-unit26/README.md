@@ -160,6 +160,12 @@ course's finale pins it; F-31 is unchanged.
 C9-1 (the README once, its reader pinned), C9-10 and C9-10b (the hand-off read back), C9-10e (paid by unit 25), C9-13 (the next
 course by title), C9-23 (the signed bill link, listed beside the writes by source). No new row.
 
+Course 10, unit 44 (2026-12-10): the root README gained its Course 10 section, so this unit's two live reads of it were pinned to
+`31a9744`, the commit that left the root README as this unit measured it: `receipts.sh`'s awk line (the Course 9 slice its prose gate
+reads) and three lines of `harness/chk26.py` (the slice in `readers`, the file and its numstat in `readme`). Only those lines moved;
+`receipts.md5`'s `file harness/chk26.py` line is the pinned file's md5. The published captures that read the README give the same bytes
+as published (`../c10-unit44/`, `pin`).
+
 ## The values the video may say
 
 Each value below is a print of this unit's captures, the same in the three runs of record; the hook's counts are the `writes` prints,

@@ -1,7 +1,7 @@
-# TiffinBox — code for *Java Fundamentals*, *Core Java II*, *Build & Test Like a Pro*, *Spring Framework Core*, *Spring Boot*, *Spring Web MVC*, *Data with JPA & Hibernate*, *Spring Data beyond JPA* and *REST APIs Done Right* (Learn Programming with Vivek)
+# TiffinBox — code for *Java Fundamentals*, *Core Java II*, *Build & Test Like a Pro*, *Spring Framework Core*, *Spring Boot*, *Spring Web MVC*, *Data with JPA & Hibernate*, *Spring Data beyond JPA*, *REST APIs Done Right* and *Spring Security — complete* (Learn Programming with Vivek)
 
-Every unit of all nine courses builds **TiffinBox**, a small tiffin-delivery service app, one concept at a time.
-Course 1 lives in `unitNN/` + `capstone/`; Course 2 in `c2-unitNN/` + `c2-capstone/`; Course 3 in `c3-unitNN/` + `c3-tiffinbox/`; Course 4 in `c4-unitNN/` + `c4-tiffinbox/`; Course 5 in `c5-unitNN/` + `c5-tiffinbox/`; Course 6 in `c6-unitNN/` + `c6-tiffinbox/`; Course 7 in `c7-unitNN/` + `c7-tiffinbox/`; Course 8 in `c8-unitNN/` + `c8-tiffinbox/`; Course 9 in `c9-unitNN/` + `c9-tiffinbox/`.
+Every unit of all ten courses builds **TiffinBox**, a small tiffin-delivery service app, one concept at a time.
+Course 1 lives in `unitNN/` + `capstone/`; Course 2 in `c2-unitNN/` + `c2-capstone/`; Course 3 in `c3-unitNN/` + `c3-tiffinbox/`; Course 4 in `c4-unitNN/` + `c4-tiffinbox/`; Course 5 in `c5-unitNN/` + `c5-tiffinbox/`; Course 6 in `c6-unitNN/` + `c6-tiffinbox/`; Course 7 in `c7-unitNN/` + `c7-tiffinbox/`; Course 8 in `c8-unitNN/` + `c8-tiffinbox/`; Course 9 in `c9-unitNN/` + `c9-tiffinbox/`; Course 10 in `c10-unitNN/` + `c10-tiffinbox/`.
 Channel: https://www.youtube.com/@LearnProgrammingWithVivek
 
 ## How to run
@@ -487,6 +487,13 @@ generated client that is not TiffinBox call its routes. The same layout as the c
 unit. At the end its tests are `95 + 6`, with 14 integration tests. Unit 04 moved the parent to Boot 4.1.3 with Tomcat 11.0.29,
 and unit 25 moved OpenTelemetry from 1.62.0 to 1.68.0 for `GHSA-ccrj-gw8r-854m`; the advisory read of 2026-11-29 found no Spring
 or Tomcat pin affected. `c9-tiffinbox/` is the tree the next course, *Spring Security — complete*, starts from.
+
+## Course 10 — Spring Security — complete
+**TiffinBox locked down**, in `c10-unitNN/` (44 units, 7 sections), with the long-lived project in `c10-tiffinbox/`. Its sections, as the
+registry names them: `The Architecture`, `Authentication`, `Sessions`, `OAuth2 and OIDC`, `Authorization`, `Browser and Protocol Defences`
+and `Proving It`, whose capstone signs Asha in through a local identity provider and calls the API with a token from TiffinBox's own
+authorization server. At the end the web module's tests are `192 + 15` (the second count runs in containers), the client's `6` and the
+issuer's `2`.
 
 Videos publish a few per day on the channel. Roadmap (19 courses): Java Fundamentals → Core Java II → Build & Test Like a Pro → Spring Framework Core → Spring Boot → Spring Web MVC → Data with JPA & Hibernate → … → Spring AI.
 

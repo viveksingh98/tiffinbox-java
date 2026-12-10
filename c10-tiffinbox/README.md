@@ -4881,3 +4881,9 @@ failing test fails the build; `../c6-unit28/`, `change`.)*
 
 The project as it was before the rewire is frozen in `../c4-unit31/before/`; the evidence that the two serve
 byte-identical responses, and everything else the capstone claims, is `../c4-unit31/receipts.sh`.
+
+*Course 10, unit 44 (2026-12-10): three open rows, said as this course leaves them. Sentences above hand two of them to this course,
+and this course does not pay them. The committed spec's missing security scheme ("no security scheme (*The Threat Model First*,
+Course 10)") is not paid by Course 10, and no later course on the roadmap names it yet; nor is TLS for a client that TiffinBox calls.
+The rate limiter's key, the remote address ("limited by this bucket and by nothing else (*Spring Security — complete*)"), is handed
+on by name to *Microservices & Spring Cloud*, "Gateway in Depth". The sentences above stay as written; this note supersedes them.*
