@@ -58,6 +58,9 @@ import java.util.TreeSet;
  *
  * <p>Course 9, unit 04, moved by Course 10, unit 02: published on 127.0.0.1:21892 alone - one fixed port per IT, 21890-21894, Course 10's IT
  * block; Course 8's 20578 and 20615 and Docker's own port for the three others are gone (../c9-unit04, tests).
+ *
+ * <p>Course 11, unit 02: published on 127.0.0.1 with a host port Docker picks - no fixed port left in src/test (Course 10's fixed IT port is gone);
+ * the port is read off Docker's record and masked wherever it is printed.
  */@DataRedisTest
 @ContextConfiguration(classes = RedisSlice.class)
 @Import({Leaderboard.class, RedisDatastore.class, KitchenEvents.class})
@@ -71,7 +74,7 @@ class RedisDatastoreIT {
             DockerImageName.parse("redis@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3").asCompatibleSubstituteFor("redis"))
             .withExposedPorts(6379)
             .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIpAndPort("127.0.0.1", 21892), new ExposedPort(6379))));
+                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), new ExposedPort(6379))));
 
     /** Course 8, unit 27: this IT's own container, each exposed port with its host address and port, off Docker's own record. */
     @BeforeAll

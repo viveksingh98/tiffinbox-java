@@ -49,6 +49,9 @@ import java.util.TreeSet;
  *
  * <p>Course 9, unit 04, moved by Course 10, unit 02: published on 127.0.0.1:21894 alone - one fixed port per IT, 21890-21894, Course 10's IT
  * block; Course 8's 20578 and 20615 and Docker's own port for the three others are gone (../c9-unit04, tests).
+ *
+ * <p>Course 11, unit 02: published on 127.0.0.1 with a host port Docker picks - no fixed port left in src/test (Course 10's fixed IT port is gone);
+ * the port is read off Docker's record and masked wherever it is printed.
  */@DataElasticsearchTest
 @ContextConfiguration(classes = ElasticsearchSlice.class)
 @ActiveProfiles("dev")
@@ -67,7 +70,7 @@ class ElasticsearchIT {
             .withEnv("ES_JAVA_OPTS", "-Xms512m -Xmx512m")
             .withExposedPorts(9200)
             .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIpAndPort("127.0.0.1", 21894), new ExposedPort(9200))));
+                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), new ExposedPort(9200))));
 
     /** Course 8, unit 27: this IT's own container, each exposed port with its host address and port, off Docker's own record. */
     @BeforeAll
@@ -101,7 +104,7 @@ class ElasticsearchIT {
         List<String> tokens = client.indices().analyze(a -> a.index("dishes").analyzer("dish").text("Vegetarian Lunch Box"))
                 .tokens().stream().map(t -> t.token()).toList();
         System.out.println("ES IT _analyze on dishes, analyzer dish, \"Vegetarian Lunch Box\" (the client's): " + tokens);
-        assertThat(ports).containsExactly("127.0.0.1:21894->9200/tcp");
+        assertThat(ports).singleElement().asString().matches("127\\.0\\.0\\.1:[0-9]+->9200/tcp");
         assertThat(heap).isEqualTo(536870912L);
         assertThat(veg).containsExactly("Vegetarian Lunch Box");
         assertThat(tokens).contains("veg");

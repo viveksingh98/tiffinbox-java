@@ -16,12 +16,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.client.RestTestClient;
 
 /**
  * Course 6, the capstone: the feed, end to end - the whole application on a real Tomcat, its real database (no mock), a
@@ -40,10 +38,8 @@ import org.springframework.test.web.servlet.client.RestTestClient;
  */
 @SpringBootTest(classes = TiffinBoxApp.class, webEnvironment = WebEnvironment.RANDOM_PORT,
         properties = "tiffinbox.shutdown-token=not-the-real-token")
-@AutoConfigureRestTestClient
 class FeedTest {
 
-    @Autowired RestTestClient client;
     @Autowired CustomerFeed feed;
     @LocalServerPort int port;
 

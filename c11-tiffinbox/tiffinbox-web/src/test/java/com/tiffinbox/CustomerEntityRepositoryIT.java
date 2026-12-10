@@ -47,6 +47,9 @@ import java.util.TreeSet;
  *
  * <p>Course 9, unit 04, moved by Course 10, unit 02: published on 127.0.0.1:21890 alone - one fixed port per IT, 21890-21894, Course 10's IT
  * block; Course 8's 20578 and 20615 and Docker's own port for the three others are gone (../c9-unit04, tests).
+ *
+ * <p>Course 11, unit 02: published on 127.0.0.1 with a host port Docker picks - no fixed port left in src/test (Course 10's fixed IT port is gone);
+ * the port is read off Docker's record and masked wherever it is printed.
  */@DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @ContextConfiguration(classes = DataSlice.class)
 @Testcontainers
@@ -57,7 +60,7 @@ class CustomerEntityRepositoryIT {
     static PostgreSQLContainer postgres = new PostgreSQLContainer(
             DockerImageName.parse("postgres@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"))
             .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIpAndPort("127.0.0.1", 21890), new ExposedPort(5432))));
+                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), new ExposedPort(5432))));
 
     /** Course 8, unit 27: this IT's own container, each exposed port with its host address and port, off Docker's own record. */
     @BeforeAll

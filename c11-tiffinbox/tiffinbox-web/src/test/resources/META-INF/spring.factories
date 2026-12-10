@@ -1,2 +1,5 @@
 # Course 10, unit 04: the tests' own entry - the two users' passwords, generated per test JVM (com.tiffinbox.web.TestUsers).
 org.springframework.boot.EnvironmentPostProcessor=com.tiffinbox.web.TestUsers
+
+# Course 11, unit 02: the suite prints its own context count (com.tiffinbox.web.ContextCacheReport).
+org.springframework.test.context.TestExecutionListener=com.tiffinbox.web.ContextCacheReport

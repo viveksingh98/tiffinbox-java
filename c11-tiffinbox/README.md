@@ -16,6 +16,25 @@ before that. Each unit that changes this folder records it below as a `## Course
 is `c10-tiffinbox`'s README exactly as it was at `2b9eb54`, except the history notes a Course 11 unit makes false: each is
 amended in place, in a note that starts *Course 11, unit NN*, and the unit sections keep their history.
 
+
+## Course 11 · unit 02 — The Test Context Cache: one incidental context split merged, the suite counts its own contexts, the ITs on Docker-picked loopback ports (2026-12-10)
+
+- **Step A.** FeedTest loses `@AutoConfigureRestTestClient` and its unused `RestTestClient` field; UsersTableTest loses the annotation too and
+  builds its client in a `@BeforeEach` from `@LocalServerPort` (`RestTestClient.bindToServer().baseUrl("http://127.0.0.1:" + port)`). The two
+  classes now share the RANDOM_PORT context of 15 other classes: the web module's `mvn package` loads **15** application contexts where it
+  loaded 16, with the same 51 test classes / 192 tests, per class (Surefire's reports, compared by `c11-unit02/harness/perclass02.py`).
+- **The witness.** `ContextCacheReport` (src/test, a `TestExecutionListener` registered in `src/test/resources/META-INF/spring.factories` -
+  no test class names it, so no context's key changes) prints, after each test class that changed a number, its OWN count of the contexts it
+  saw running and the cache's size: the last line of a `mvn package` run reads "context cache: 15 contexts loaded in this test JVM, 15 held,
+  last by OAuth2ProfileYamlTest". A lookup that loaded nothing (a failed load, a load the failure threshold skipped) is printed apart, never
+  counted as loaded.
+- **Step B.** The six ITs publish their container's port on `127.0.0.1` with a host port Docker picks (`Ports.Binding.bindIp("127.0.0.1")`):
+  Course 10's six fixed ports are gone from `src/test`; ElasticsearchIT asserts the one published port by pattern
+  (`127.0.0.1:<digits>->9200/tcp`, a single element), so `0.0.0.0`, `::` or a second published port still fail it. `mvn verify` runs the six
+  ITs (6 classes / 15 tests in the container-tests execution).
+- **No main-code line moved:** the executable jar's md5 is the set-up tree's, `46a656e2d029831b705688270d6c2858` (`c11-unit02/receipts.sh`).
+  Every number above is printed by `c11-unit02/receipts.sh`; its captures are `c11-unit02/.r-*.out`.
+
 ---
 
 # c10-tiffinbox — Course 10 (Spring Security — complete)'s long-lived project

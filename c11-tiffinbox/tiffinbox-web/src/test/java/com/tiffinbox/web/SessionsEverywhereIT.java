@@ -25,8 +25,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 /**
- * Course 10, unit 19: ONE JVM - one Spring context on the redis-session profile, Redis in a container on the IT
- * block's own port (127.0.0.1:21895) - Ravi's two sessions ended by one POST while
+ * Course 10, unit 19: ONE JVM - one Spring context on the redis-session profile, Redis in a container on 127.0.0.1 with a host
+ * port Docker picks (Course 11, unit 02; Course 10's fixed IT port is gone) - Ravi's two sessions ended by one POST while
  * warm, Asha's untouched. What it does NOT show: two JVMs on one store, or the remember-me cookie that survives (c10-unit19's receipts).
  */
 @SpringBootTest(classes = TiffinBoxApp.class, webEnvironment = WebEnvironment.RANDOM_PORT, properties = "tiffinbox.shutdown-token=not-the-real-token")
@@ -40,7 +40,7 @@ class SessionsEverywhereIT {
             DockerImageName.parse("redis@sha256:7958cfbb9d152f87dadfbc89f1b0b15938f0b81ff8982feb327476f4911935c3").asCompatibleSubstituteFor("redis"))
             .withExposedPorts(6379)
             .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIpAndPort("127.0.0.1", 21895), new ExposedPort(6379))));
+                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), new ExposedPort(6379))));
 
     @LocalServerPort int port;
     private static final Pattern FIELD = Pattern.compile("name=\"_csrf\"[^>]*value=\"([A-Za-z0-9_=-]+)\"");

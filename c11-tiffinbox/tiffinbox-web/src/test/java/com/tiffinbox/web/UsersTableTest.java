@@ -4,7 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,10 +14,15 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 /** Course 10, unit 08: the users table answers sign-in — exact name, a stored hash, no hash no sign-in. */
 @SpringBootTest(classes = TiffinBoxApp.class, webEnvironment = WebEnvironment.RANDOM_PORT,
         properties = "tiffinbox.shutdown-token=not-the-real-token")
-@AutoConfigureRestTestClient
 class UsersTableTest {
 
-    @Autowired RestTestClient client;
+    @LocalServerPort int port;
+    RestTestClient client;
+
+    @BeforeEach
+    void client() {
+        client = RestTestClient.bindToServer().baseUrl("http://127.0.0.1:" + port).build();
+    }
     @Autowired JdbcTemplate jdbc;
 
     @Test
