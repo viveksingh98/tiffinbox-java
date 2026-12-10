@@ -1241,3 +1241,19 @@ c10-*/**/*.jks
 c10-*/**/*.pem
 c10-*/**/*.key
 c10-*/**/*.der
+
+# Course 11 (Testing Spring Apps): the anchor's isolated local repository, as c10-tiffinbox/.m2-demo/ above (added at the Course 10 → 11 boundary, 2026-12-10).
+c11-tiffinbox/.m2-demo/
+# Course 11's units (added at the boundary, 2026-12-10, for all 26 at once): each unit's local repository, harness folder, unfinished capture
+# runs, build output and secrets - the same five lines Course 10 added for its units, as one pattern per line.
+c11-unit*/.m2-demo/
+c11-unit*/.harness/
+c11-unit*/.r-*
+c11-unit*/**/target/
+c11-unit*/**/secrets/
+# Course 11's key material (setup brief D4, Course 10's five renamed): a keystore, certificate or key a receipt generates outside a secrets/ folder is never committable.
+c11-*/**/*.p12
+c11-*/**/*.jks
+c11-*/**/*.pem
+c11-*/**/*.key
+c11-*/**/*.der
