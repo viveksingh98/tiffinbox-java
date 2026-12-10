@@ -10,9 +10,9 @@ commit `b402642` (.r-edit.out:11 and the five lines after it); the root README's
 filled from `harness/derive44.sh`'s printed lines, and its new section carries no "starts from" clause (.r-edit.out:25).
 
 **The anchor.** `c10-tiffinbox/`'s code and tests are unit 43's; its README gains the dated paragraph, so `HEAD:c10-tiffinbox` is no longer the
-tree `4f4495b1…` = `c10-unit43/after` — the two differ in `README.md` only (.r-open.out:20). Unit 43's receipt reads
-the live anchor in two places (its byte-equality line and its scan's file list, .r-open.out:16): the same `diff -r` its
-equality line runs now answers no (.r-open.out:20); unit 43's receipt itself was not re-run here (RED C10-S7B #1156 read
+tree `4f4495b1…` = `c10-unit43/after` — the two differ in `README.md` only (.r-open.out:21). Unit 43's receipt reads
+the live anchor in two places (its byte-equality line and its scan's file list, .r-open.out:17): the same `diff -r` its
+equality line runs now answers no (.r-open.out:21); unit 43's receipt itself was not re-run here (RED C10-S7B #1156 read
 the same turn for units 25-28's equality lines after later anchor changes).
 
 ## Runs of record — `receipts.sh`
@@ -51,11 +51,11 @@ and bash 3.2 in a sealed sparse clone in a path with a space.
   differ (.r-pin.out:36).
 - **What stays open, by name (⚑S7-6):** each row still unpaid on the anchor, each with a plant that hits (.r-open.out:2 and the
   two lines after it). C10-23, the limiter's key, → roadmap line 684, *Microservices & Spring Cloud*, "Gateway in Depth"
-  (.r-open.out:6). C10-14 and C10-16e: the roadmap's `tls` lines are Course 10's own (.r-open.out:7) and no line names a
-  security scheme (.r-open.out:8) — Course 10 does not pay them and no later course on the roadmap names them yet.
-  The anchor README's sentences that hand two of them to this course (.r-open.out:10, .r-open.out:11)
-  stay as written; the dated paragraph at its end supersedes them (.r-open.out:13). rsocket and messaging: not declared in any
-  of the anchor's poms (.r-open.out:19).
+  (.r-open.out:7). C10-14 and C10-16e: the roadmap's `tls` lines are Course 10's own (.r-open.out:8) and no line names a
+  security scheme (.r-open.out:9) — Course 10 does not pay them and no later course on the roadmap names them yet.
+  The anchor README's sentences that hand two of them to this course (.r-open.out:11, .r-open.out:12)
+  stay as written; the dated paragraph at its end supersedes them (.r-open.out:14). rsocket and messaging: not declared in any
+  of the anchor's poms (.r-open.out:20).
 - **Hand-off:** *Testing Spring Apps* (Course 11) by name, roadmap line 470.
 
 ## Notes for the script writer
@@ -73,7 +73,7 @@ and bash 3.2 in a sealed sparse clone in a path with a space.
 - The readers: twelve read the root README; two read it live; three only check that it exists. Not "every reader was run".
 - Open rows: C10-23 → *Microservices & Spring Cloud*, "Gateway in Depth". C10-14 and C10-16e: "this course does not pay them, and no later
   course on the roadmap names them yet" — no course or unit title for them.
-- rsocket / messaging: "not on TiffinBox's build" (the poms, .r-open.out:19); the advisory's artifact is named only as unit
+- rsocket / messaging: "not on TiffinBox's build" (the poms, .r-open.out:20); the advisory's artifact is named only as unit
   42's dated read shows it.
 - The exercise RESEMBLES Course 9 unit 26's (pin a live read) and DIFFERS in its check: two trees.
 - No duration word; nothing unmeasured voiced.
@@ -96,18 +96,25 @@ allow-lines used, per file, from .r-scan.out:5; the plants each HIT and the empt
 
 ## Checks — `harness/chk44.py`
 
-.r-chk.out:52: every check green, each red on its own plant.
+.r-chk.out:55: every check green, each red on its own plant.
 
 ## Stale lines in the brief (found, not patched)
 
 - The brief names the current anchor tree `46ea239e…` (written at `16eab8b`); at this unit's base it is `4f4495b1…` = `c10-unit43/after`
   (unit 43's commit), and after this commit it moves again (README only, above).
-- The anchor README's lines the brief cites as `:553` and `:816` are now :561 and :824 (.r-open.out:10,
-  .r-open.out:11).
-- BLUE's "readers of the anchor README: 0 lines" was read at `16eab8b`; unit 43's receipt (committed after) reads it (.r-open.out:16).
+- The anchor README's lines the brief cites as `:553` and `:816` are now :561 and :824 (.r-open.out:11,
+  .r-open.out:12).
+- BLUE's "readers of the anchor README: 0 lines" was read at `16eab8b`; unit 43's receipt (committed after) reads it (.r-open.out:17).
 - BLOCK (1)'s "every capture md5 = receipts.md5's but the chk26 line": `readers` and `next` were not the published bytes before this unit
   (.r-pin.out:16); and chk26.py has a fourth read of the root README, `stale()` at its line 305, not in the brief's list — its capture is
   the published bytes at this commit (.r-pin.out:49 and the line after it); it is not pinned (outside the brief's edit set).
+- *Course 11 set-up (2026-12-10), the Course 10 repo fixes, one later commit:* (1) `harness/open44.sh`'s C10-14 grep could not fail (a dotted
+  pattern over nested YAML; its plant used another pattern; RED #1183): it now flattens the YAML to dotted keys and reads main Java too, and its
+  plant is the same check on a scratch copy with a nested client-TLS block and an `SslBundles` line (.r-open.out:2); a near
+  miss, server-side TLS, stays 0 (.r-open.out:5). (2) `stale()` is pinned to `31a9744` like its siblings, its capture unchanged
+  (.r-pin.out:49; .r-pin.out:35); `c9-unit26/README.md` gained one dated line, so the pin's numstat reads +9 / +4 −4
+  (.r-pin.out:2). (3) a dated line in `../c10-unit43/README.md`. The edit capture reads unit 44's own commit
+  `d67b024` and lists those later files apart (.r-edit.out:26 and the lines after it). No video line moves.
 
 ## UNMEASURED
 

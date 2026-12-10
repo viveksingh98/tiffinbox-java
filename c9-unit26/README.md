@@ -166,6 +166,9 @@ reads) and three lines of `harness/chk26.py` (the slice in `readers`, the file a
 `receipts.md5`'s `file harness/chk26.py` line is the pinned file's md5. The published captures that read the README give the same bytes
 as published (`../c10-unit44/`, `pin`).
 
+Course 11 set-up (2026-12-10): a fourth line of `harness/chk26.py` was pinned the same way, `stale()`'s read of the root README
+(`31a9744`); its output is byte-equal to the published one, and `receipts.md5`'s `file harness/chk26.py` line is that file's md5 again.
+
 ## The values the video may say
 
 Each value below is a print of this unit's captures, the same in the three runs of record; the hook's counts are the `writes` prints,

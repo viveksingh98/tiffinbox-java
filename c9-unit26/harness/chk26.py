@@ -303,7 +303,7 @@ def safety(dlive):
 
 def stale():
     for f in ("c8-unit28/README.md", "README.md"):
-        for i, l in enumerate(open(os.path.join(REPO, f), encoding="utf-8"), 1):
+        for i, l in enumerate((git("show", "31a9744:README.md") if f == "README.md" else rd(os.path.join(REPO, f))).split("\n"), 1):
             if re.search(r"cat \.\./README|read live|live read|pins this read|eight courses|all eight", l, re.I):
                 say("%s:%d %s" % (f, i, l.strip()[:120]))
     t = rd(os.path.join(REPO, "c8-unit28/README.md")); ok("Course 9, unit 26 (2026-11-29): the README read of part 6 was pinned to `7698e93`" in t, "c8-unit28/README.md carries the dated paragraph beside the sentence it tells")

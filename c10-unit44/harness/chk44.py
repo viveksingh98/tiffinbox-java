@@ -29,7 +29,8 @@ C = [
  ("promise-plant-fail", "promise", r"^CHECK PLANT a scratch registry copy, TITLES\['43'\] removed \(one line\): .* / got 43 · 7 · 'The Threat Model First' / FAIL$"),
  ("readers-root-12", "readers", r"^files searched \d+ \(.*\) · matching the H5\.2 regex \d+ · classed ROOT 12 · UNIT \d+ · OTHER \d+$"),
  ("readers-plant-13", "readers", r"\+ 1 PLANT\) · matching the H5\.2 regex \d+ · classed ROOT 13 "),
- ("pin-diff", "pin", r"^  6\t0\tc9-unit26/README\.md\n  3\t3\tc9-unit26/harness/chk26\.py\n  1\t1\tc9-unit26/receipts\.md5\n  1\t1\tc9-unit26/receipts\.sh$"),
+ ("pin-diff", "pin", r"^  9\t0\tc9-unit26/README\.md\n  4\t4\tc9-unit26/harness/chk26\.py\n  1\t1\tc9-unit26/receipts\.md5\n  1\t1\tc9-unit26/receipts\.sh$"),   # Course 11 set-up 2026-12-10: + stale()'s pin and its dated line
+ ("pin-stale-pinned", "pin", r"reads in stale\(\) of 31a9744:README\.md: 1 · open\(\) of the working README in stale\(\): 0$"),
  ("pin-md5-line", "pin", r"file line for harness/chk26\.py = the file's md5: yes · its other 29 lines = 31a9744's: yes$"),
  ("pin-a-8", "pin", r"^  \(a\) 31a9744's README \(control\): slice 8 lines "),
  ("pin-b-15-live", "pin", r"^  \(b\) the EDITED README, the line as published \(live\): slice 15 lines .* '## Course 10' in it: 1$"),
@@ -44,6 +45,8 @@ C = [
  ("pin-u26-next-same", "pin", r"^  next: b402642 = HEAD byte for byte: yes$"),
  ("pin-existence-3", "pin", r"c5-unit30/receipts\.sh:80: '\.\./README\.md' on the line: 1 · a test of presence .*: 1 · the root README present: yes\n.*c6-unit32/receipts\.sh:94: .*: 1 · .*: 1 · .*: yes\n.*c7-unit40/receipts\.sh:87: .*: 1 · .*: 1 · .*: yes$"),
  ("open-rows-unpaid", "open", r"C10-14 client TLS: .*: 0 · PLANT .*: [1-9]\d*\n  C10-16e the spec's scheme: .*: 0 · PLANT .*: [1-9]\d*\n  C10-23 the limiter's key: .*: 0 · PLANT .*: [1-9]\d*$"),
+ ("open-ctls-both-halves", "open", r"^  C10-14 client TLS: nested YAML keys flattened .*, yaml 0 \+ java 0, total: 0 · PLANT the same check on a scratch copy .*, yaml [1-9]\d* \+ java [1-9]\d*, total: [1-9]\d*$"),   # Course 11 set-up 2026-12-10, RED #1183
+ ("open-ctls-near-miss", "open", r"^  C10-14's near miss .*: yaml 0 \+ java 0, total: 0 · server\.ssl\.\* keys the flattener sees on the anchor \(nested\): [1-9]\d*$"),
  ("open-684", "open", r"^  :684 - 14 \*\*Gateway in Depth\*\* .* · its course: ### COURSE 16 — Microservices & Spring Cloud "),
  ("open-tls-course10-only", "open", r"^  lines naming tls \(grep -n -i tls\): [\d ]+ · each line's course: COURSE 10$"),
  ("open-no-scheme-line", "open", r"^  lines naming a security scheme .*  none$"),

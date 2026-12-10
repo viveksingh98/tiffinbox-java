@@ -38,7 +38,7 @@ and bash 3.2 in a sealed sparse clone in a path with a space.
   twelve named ({{readers|^  ROOT files:}}); PLANT, one temp file with a `git show HEAD:README.md` line → ROOT 13 ({{readers|\+ 1 PLANT}});
   the `exercise/` scripts that name the README, searched ({{readers|^-- the exercise/ scripts}}). Of the twelve, two read the WORKING-TREE README:
   Course 9 unit 26's receipt and checker; three only test that it exists ({{pin|^  c5-unit30/receipts\.sh:80}} and the two lines after it).
-- **The pin:** `c9-unit26/` against `31a9744` changes in four files ({{pin|^  6\t0\tc9-unit26/README\.md$}} and the three lines after it); the
+- **The pin:** `c9-unit26/` against `31a9744` changes in four files ({{pin|^  9\t0\tc9-unit26/README\.md$}} and the three lines after it); the
   receipt's awk line: (a) 31a9744's README, 8 lines ({{pin|^  \(a\) }}); (b) the EDITED README read by the line as published, 15 lines with the
   Course 10 section inside ({{pin|^  \(b\) }}); (c) the line as it now stands → 8 lines, = (a) ({{pin|^  \(c\) }}, {{pin|^  \(b\) = \(a\)}}). Unit 26's
   prose gate over its README (with the dated paragraph) and the pinned slice: refused 0 ({{pin|U26 \d+ families · refused: 0}}).
@@ -108,6 +108,13 @@ allow-lines used, per file, from {{scan|^allow-lines used in \.r-edit\.out}}; th
 - BLOCK (1)'s "every capture md5 = receipts.md5's but the chk26 line": `readers` and `next` were not the published bytes before this unit
   ({{pin|-- at b402642}}); and chk26.py has a fourth read of the root README, `stale()` at its line 305, not in the brief's list — its capture is
   the published bytes at this commit ({{pin|^== \(5\)}} and the line after it); it is not pinned (outside the brief's edit set).
+- *Course 11 set-up (2026-12-10), the Course 10 repo fixes, one later commit:* (1) `harness/open44.sh`'s C10-14 grep could not fail (a dotted
+  pattern over nested YAML; its plant used another pattern; RED #1183): it now flattens the YAML to dotted keys and reads main Java too, and its
+  plant is the same check on a scratch copy with a nested client-TLS block and an `SslBundles` line ({{open|^  C10-14 client TLS}}); a near
+  miss, server-side TLS, stays 0 ({{open|^  C10-14's near miss}}). (2) `stale()` is pinned to `31a9744` like its siblings, its capture unchanged
+  ({{pin|^== \(5\)}}; {{pin|^  stale: b402642 = HEAD}}); `c9-unit26/README.md` gained one dated line, so the pin's numstat reads +9 / +4 −4
+  ({{pin|^  9\t0\tc9-unit26/README\.md$}}). (3) a dated line in `../c10-unit43/README.md`. The edit capture reads unit 44's own commit
+  `d67b024` and lists those later files apart ({{edit|^AFTER unit 44's commit}} and the lines after it). No video line moves.
 
 ## UNMEASURED
 

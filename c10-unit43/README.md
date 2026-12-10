@@ -8,6 +8,9 @@ the line itself .r-build.out:10); `ResourceServerOpaqueTest`'s helper asks `GET 
 the anchor README gains one dated note (.r-build.out:5). No migration, no new file (.r-build.out:9).
 `before/` = unit 41's `after` (= `../c10-unit41/after` byte for byte, tree `46ea239e`) and `after/` = the edited `c10-tiffinbox` byte for byte
 (.r-build.out:1). No `Probe*` file under `after/` or `../c10-tiffinbox` (.r-build.out:2).
+*Course 11 set-up (2026-12-10): since `d67b024` (Course 10 unit 44, the anchor README's dated paragraph) a re-run of this receipt answers
+"no" on its line `after/ = c10-tiffinbox byte for byte`: the two trees differ in `README.md` only (`diff -rq`), no code or test line; the
+committed captures stay as they were made at `b402642`.*
 
 **The harness** (`harness/`, first line of its README: "HARNESS — receipt scripts and LABELLED copies; nothing here is TiffinBox") holds the
 receipt's scripts, the realm document (`realm43.py`), the LABELLED client probe test `ProbeS7BClientTest.java` (a probe's, never the anchor's)

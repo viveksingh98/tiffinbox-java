@@ -10,6 +10,8 @@
 # exercise (exercise/check.sh under bash AND zsh -f: broken, solution, the named wrong solution, a planted near-miss) · scan (harness/scan.sh,
 # NAMED allow-lines, its plants) · chk (harness/chk44.py: each check, each red on its own plant). No date, load or commit hash in a capture:
 # timing and load go to .r-<name>.run.
+# Course 11 set-up (2026-12-10): the edit capture reads unit 44's OWN commit (git diff b402642 d67b024; the generator against d67b024's
+# files) and then lists, apart, what changed after it (d67b024 -> the working tree: the Course 10 repo fixes of that set-up).
 set -u
 U=$(cd "$(dirname "$0")" && pwd); cd "$U"; R=$(cd .. && pwd); H="$U/harness"; LT="/Users/viveksingh/Downloads/Youtube Content/LearnProgrammingWithVivek"
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" LC_ALL=C
@@ -19,16 +21,19 @@ log() { echo "$(date '+%F %T %Z') · $(uptime | sed 's/.*load/load/') · $*" >> 
 rm -f "$U"/.r-*.run; log all "start · bash $BASH_VERSION"
 EF="README.md c9-unit26/receipts.sh c9-unit26/harness/chk26.py c9-unit26/receipts.md5 c9-unit26/README.md c10-tiffinbox/README.md"
 # ---- edit
-{ echo "THE EDIT SET against b402642 (unit 43's commit), the working tree: files changed outside c10-unit44/ (git diff --numstat)"
-  git -C "$R" diff --numstat b402642 -- . ':!c10-unit44' | sed 's/^/  /'
-  echo "  files changed outside c10-unit44/: $(git -C "$R" diff --name-only b402642 -- . ':!c10-unit44' | wc -l | tr -d ' ') · the edit set's six: $(for f in $EF; do git -C "$R" diff --quiet b402642 -- "$f" || echo x; done | wc -l | tr -d ' ') · any other path: $(git -C "$R" diff --name-only b402642 -- . ':!c10-unit44' | grep -vxF "$(printf '%s\n' $EF)" | wc -l | tr -d ' ')"
-  echo "  c10-tiffinbox/ changed outside its README.md: $(git -C "$R" diff --name-only b402642 -- c10-tiffinbox | grep -vxF c10-tiffinbox/README.md | wc -l | tr -d ' ') (no code, no test)"
+{ echo "THE EDIT SET against b402642 (unit 43's commit), at unit 44's commit d67b024: files changed outside c10-unit44/ (git diff --numstat b402642 d67b024)"
+  git -C "$R" diff --numstat b402642 d67b024 -- . ':!c10-unit44' | sed 's/^/  /'
+  echo "  files changed outside c10-unit44/: $(git -C "$R" diff --name-only b402642 d67b024 -- . ':!c10-unit44' | wc -l | tr -d ' ') · the edit set's six: $(for f in $EF; do git -C "$R" diff --quiet b402642 d67b024 -- "$f" || echo x; done | wc -l | tr -d ' ') · any other path: $(git -C "$R" diff --name-only b402642 d67b024 -- . ':!c10-unit44' | grep -vxF "$(printf '%s\n' $EF)" | wc -l | tr -d ' ')"
+  echo "  c10-tiffinbox/ changed outside its README.md: $(git -C "$R" diff --name-only b402642 d67b024 -- c10-tiffinbox | grep -vxF c10-tiffinbox/README.md | wc -l | tr -d ' ') (no code, no test)"
   bash "$H/derive44.sh" "$R" > "$P/dv.txt" 2> /dev/null
   S="$P/edit base"; git clone -q --shared --no-checkout "$R" "$S" && git -C "$S" checkout -q b402642 -- $EF
   python3 -I "$H/edit44.py" "$S" "$P/dv.txt" | sed -E 's/ · chk26\.py md5 [0-9a-f]{32}$//; s/^/  re-applied to b402642: /'
-  for f in $EF; do echo "  $f: the generator's output = the working file: $(cmp -s "$S/$f" "$R/$f" && echo yes || echo no)"; done
+  for f in $EF; do echo "  $f: the generator's output = the working file: $(git -C "$R" show "d67b024:$f" | cmp -s "$S/$f" - && echo yes || echo no)"; done
   echo "  the root README's new section (as filled):"; awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f { print "    | " $0 }' "$R/README.md"
-  echo "  the root README, git diff --numstat b402642: $(git -C "$R" diff --numstat b402642 -- README.md | awk '{print "+" $1 " -" $2}') · its lines removed: $(git -C "$R" diff b402642 -- README.md | grep -cE '^-[^-]') (the three top lines) · 'starts from' in the new section: $(awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f' "$R/README.md" | grep -c 'starts from')"
+  echo "  the root README, git diff --numstat b402642: $(git -C "$R" diff --numstat b402642 d67b024 -- README.md | awk '{print "+" $1 " -" $2}') · its lines removed: $(git -C "$R" diff b402642 d67b024 -- README.md | grep -cE '^-[^-]') (the three top lines) · 'starts from' in the new section: $(awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f' "$R/README.md" | grep -c 'starts from')"
+  echo "AFTER unit 44's commit (the Course 11 set-up's Course 10 repo fixes): files changed d67b024 -> the working tree outside c10-unit44/ (git diff --numstat d67b024)"
+  git -C "$R" diff --numstat d67b024 -- . ':!c10-unit44' | sed 's/^/  /'
+  echo "  c10-tiffinbox/ changed after d67b024: $(git -C "$R" diff --name-only d67b024 -- c10-tiffinbox | wc -l | tr -d ' ') · the root README changed after d67b024: $(git -C "$R" diff --name-only d67b024 -- README.md | wc -l | tr -d ' ')"
 } > "$P/edit.txt" 2>&1; pub "$P/edit.txt" edit; log edit end
 # ---- counts, promise, readers
 bash "$H/derive44.sh" "$R" > "$P/counts.txt" 2>> "$U/.r-counts.run"; pub "$P/counts.txt" counts; log counts end
