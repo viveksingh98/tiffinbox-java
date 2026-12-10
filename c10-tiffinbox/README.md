@@ -388,6 +388,14 @@ java -jar tiffinbox-web/target/tiffinbox-web-1.0.0.jar --spring.profiles.active=
 (new, 2 tests: https answers over HTTP/2; the sign-in's session cookie carries `Secure`) and `DefaultRunPlainTest` (new, 1 test: no
 profile, plain http, the cookie without `Secure`). No Java main line, no migration. `../c10-unit40/` gives the change, as its runs printed them.*
 
+*Course 10, unit 43 (2026-12-10): the API list closed. One token in `TiffinBoxSecurity`: `"/api/v1/customers"` joins the existing
+owner-only GET line (`hasAuthority("OWNER")`), so `GET /api/v1/customers` is the owner's - a signed-in non-owner (a password user, a
+provider account with no TiffinBox row, a machine token) is answered 403. Unit 35's note above ("`GET /api/v1/customers` stays open to any
+signed-in user") describes the tree before this unit: superseded here, left as written. `SecurityTestToolkitTest` gains one test,
+`signedInNonOwnerIsRefusedTheApiListAndTheOwnerReadsIt` (`user("ravi")` 403, the same request with OWNER 200), the test that pins the rule.
+`ResourceServerOpaqueTest`'s helper now asks `GET /api/v1/orders` (one line; both of its tests still tell an active token from an inactive
+one). No migration. `../c10-unit43/` gives the change, as its runs printed them.*
+
 ## Course 9 · unit 04 — Idempotency, Safety and Retries: Spring Boot 4.1.3 + Tomcat 11.0.29, the Idempotency-Key, the ITs on 21280-21284 (2026-11-24)
 
 Course 9's first change to this folder: `../c9-unit04/after`, whose `before/` is a frozen copy of this folder at the set-up commit

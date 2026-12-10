@@ -129,4 +129,13 @@ class SecurityTestToolkitTest {
         MockHttpServletResponse r = answer(mvc(), customers());
         assertThat(r.getStatus()).as("W2 GET /customers under @WithMockUser(authorities = OWNER)").isEqualTo(200);
     }
+
+    // Course 10, unit 43: the API list is the owner's - a signed-in non-owner is refused
+    @Test
+    void signedInNonOwnerIsRefusedTheApiListAndTheOwnerReadsIt() throws Exception {
+        MockHttpServletResponse r = answer(mvc(), get("/api/v1/customers").accept(MediaType.APPLICATION_JSON).with(user("ravi")));
+        assertThat(r.getStatus()).as("L1 GET /api/v1/customers as user(ravi)").isEqualTo(403);
+        MockHttpServletResponse o = answer(mvc(), get("/api/v1/customers").accept(MediaType.APPLICATION_JSON).with(user("asha").authorities(owner())));
+        assertThat(o.getStatus()).as("L2 GET /api/v1/customers as user(asha) with OWNER").isEqualTo(200);
+    }
 }

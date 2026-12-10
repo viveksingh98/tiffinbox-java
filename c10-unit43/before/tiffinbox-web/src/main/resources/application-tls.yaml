@@ -1,0 +1,23 @@
+# Course 10, unit 40: HTTPS on TiffinBox's own port, only under the profile "tls" (--spring.profiles.active=tls). The default run
+# reads none of this file and stays plain http.
+# The keystore: a PKCS12 file made on each machine with keytool (the line is in this project's README), ./tls/tiffinbox.p12 in the
+# folder TiffinBox starts in. Never committed: .gitignore names tls/.
+# Its password: the config tree's file secrets/spring/ssl/bundle/jks/tiffinbox/keystore/password (application.yaml's import of
+# ./secrets/), never this file. Without that file the start under "tls" stops; the default run never asks for it.
+# No session-cookie key here: over https Tomcat marks the session cookie Secure by itself (../c10-unit40/, the row that decided it).
+spring:
+  ssl:
+    bundle:
+      jks:
+        tiffinbox:
+          key:
+            alias: tiffinbox
+          keystore:
+            location: file:./tls/tiffinbox.p12
+            type: PKCS12
+server:
+  ssl:
+    bundle: tiffinbox
+  # HTTP/2 over TLS: a client that offers h2 gets it; one that asks for HTTP/1.1 still gets HTTP/1.1.
+  http2:
+    enabled: true

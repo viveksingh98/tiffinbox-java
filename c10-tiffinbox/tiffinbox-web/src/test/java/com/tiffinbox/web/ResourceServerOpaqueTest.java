@@ -48,7 +48,7 @@ class ResourceServerOpaqueTest {
 
     private java.net.http.HttpResponse<String> api(String bearer) throws Exception {
         var http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NEVER).build();
-        return http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/api/v1/customers"))
+        return http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + port + "/api/v1/orders"))
                 .header("Accept", "application/json").header("Authorization", "Bearer " + bearer).build(),
                 java.net.http.HttpResponse.BodyHandlers.ofString());
     }

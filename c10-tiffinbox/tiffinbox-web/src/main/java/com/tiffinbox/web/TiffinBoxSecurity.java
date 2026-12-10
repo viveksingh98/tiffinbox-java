@@ -91,7 +91,7 @@ class TiffinBoxSecurity {
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/customers/{name}").access(billOwner())
                 // Course 10, unit 35: adding customers, the old list and the billing runs are the owner's
                 .requestMatchers(HttpMethod.POST, "/customers", "/customers/import", "/api/v1/billing-runs").hasAuthority("OWNER")
-                .requestMatchers(HttpMethod.GET, "/customers", "/api/v1/billing-runs/{id}").hasAuthority("OWNER")
+                .requestMatchers(HttpMethod.GET, "/customers", "/api/v1/customers", "/api/v1/billing-runs/{id}").hasAuthority("OWNER")
                 .anyRequest().authenticated())
             // Course 10, unit 12: a missing FACTOR_TOTP sends the signed-in owner to the code page, not to a 403
             .exceptionHandling(e -> e.defaultDeniedHandlerForMissingAuthority(
