@@ -1,0 +1,1 @@
+SOLUTION: List Testcontainers' containers, read the leftover's session label with docker inspect, then remove that session's containers with docker rm -fv.
