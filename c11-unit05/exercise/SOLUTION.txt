@@ -1,0 +1,1 @@
+SOLUTION: monthlyBill is plain arithmetic on a record, so delete @TiffinBoxSpringTest: the same assertion runs as plain JUnit, with no context.

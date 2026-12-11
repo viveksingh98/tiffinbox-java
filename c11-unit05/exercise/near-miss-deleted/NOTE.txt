@@ -1,0 +1,2 @@
+A NEAR MISS (labelled): the test deleted. This folder holds no MonthlyBillTest.java on purpose - nothing runs, nothing is asked.
+exercise/check.sh refuses it by name (no report for MonthlyBillTest).
