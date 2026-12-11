@@ -1,5 +1,6 @@
 #!/bin/bash
-# scan.sh — Course 11 unit 02 (ev02 2026-12-10): Course 10 unit 43's scan.sh, its allow-lines re-written for this unit's captures. Its history: scan43.sh (ev43's FIXED scan + RED #1152 closed) with its broad whole-line ALLOW word list
+# scan.sh — Course 11 unit 02 (ev02 2026-12-10; repo fix 2026-12-11: the scratch-path test also knows a path inside this receipt's own
+# mktemp folder, as unit 01's copy does — plant2 exited 0 before). Course 10 unit 43's scan.sh, its allow-lines re-written for this unit's captures. Its history: scan43.sh (ev43's FIXED scan + RED #1152 closed) with its broad whole-line ALLOW word list
 # ('md5|tree|digest|...' let ANY run on a line holding such a word through) REPLACED by NAMED allow-lines, one per shape, each with its reason.
 # An allow-line removes only the RUN that matches its own pattern (never the whole line); every other 32+ hex run or 24+ char base64-shaped run
 # (>= 2 digits, >= 2 upper, >= 2 lower) left on the line is a HIT. ALLOWS=1 prints, per file, how many runs each allow-line removed.
@@ -28,7 +29,7 @@ echo "generated values to look for: $( [ -s "$vals" ] && echo "this run's (its c
 hits=0
 for f in "$@"; do
   n=$(grep -cFf "$vals" "$f" 2>/dev/null); [ -s "$vals" ] || n=0
-  p=$(grep -cE "/privat[e]/tmp/|tm[p]/claude-[0-9]" "$f" 2>/dev/null)
+  p=$(grep -cE "/privat[e]/tmp/|tm[p]/claude-[0-9]|/tm[p]/c11u[0-9]{2}\.[A-Za-z0-9]{6}/" "$f" 2>/dev/null)   # repo fix 2026-12-11 (unit 01's form): + a path INSIDE this receipt's own mktemp folder, which plant2 writes and the shipped pattern missed
   j=$(grep -cE 'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.' "$f" 2>/dev/null); a=$(grep -ciE 'Authorization: (Basic|Bearer) [A-Za-z0-9+/=._-]{8,}' "$f" 2>/dev/null)
   bn=$(basename "$f"); case "$bn" in README.md) sc=README;; receipts.md5) sc=receipts.md5;; *) sc=none;; esac
   sedx=$(echo "$AL" | awk -F' ;; ' -v sc="$sc" '$3=="any" || $3==sc {printf "s#%s#<allowed:%s>#g;", $2, $1}')

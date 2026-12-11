@@ -85,3 +85,7 @@ Course 11.
 `bash c11-unit02/receipts.sh` (bash 3.2 or 5; JDK 25; the seed `testing-spring-apps/_research/m2-seed-c11-s1`; Docker on OrbStack with the
 images present). Captures: build `db92d069387bfcdf635266e73ac81185` · core `c59f914d0d086bfaf25b325a0f39b543` · verify `59310ecf989347c493713e046446ac01` · seven `9c818b03f1075f2a11137eb919ff04b7` · stale `18902fe0b21714c58dde446d50a76aba` ·
 exercise `0b3b43acbbc30673be42bb2b9a74a29b`. `scan` and `chk` read this README, so their md5s are in `receipts.md5` only.
+
+*Repo fix (2026-12-11): the scan's scratch-path test missed a path inside this receipt's own mktemp folder, so its plant 2 exited 0 in the
+runs filed at `f29b77f`, and `chk02.py`'s `scan-plants` let any line stand between plant 1 and plant 10;
+both now take unit 01's form (each plant read alone, plant 2 HITs). No code or test line moves.*

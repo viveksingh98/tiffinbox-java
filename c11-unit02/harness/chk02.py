@@ -16,6 +16,10 @@ for r in ("baseline", "control-tag", "contaminated", "p1-classes", "p2-props", "
           "p8-mockleader", "p9-webenv", "p10-hier", "natural", "natural-off", "m-dirty", "lru-default", "lru-max1", "pause-default",
           "pause-never", "pause-always", "threshold"):
     F["row:" + r] = row(r)
+# repo fix 2026-12-11 (unit 01's chk01 form): scan-plants reads plant1..plant10 one line each, in order - each exit 1 AND its own HIT field
+# non-zero (plant2 = the scratch path) - and plant0 exit 0 CLEAN; the shipped regex let any line stand between plant1 and plant10.
+SCANF = {1: "values", 2: "scratch path", 3: "auth header", 4: "values", 5: "values", 6: "32-hex not allow-listed", 7: "base64-24 not allow-listed",
+         8: "32-hex not allow-listed", 9: "32-hex not allow-listed", 10: "32-hex not allow-listed"}
 TWIN2 = r"census: FeedTwinTest · ctx#2 NEW beans \d+ \(\d+ TiffinBox's\) · cache size 2 misses 2\n(?:.*\n)*?  context cache: 2 contexts loaded in this test JVM, 2 held, last by FeedTwinTest"
 C = [
  # build
@@ -72,7 +76,7 @@ C = [
  ("ex-solution", "exercise", r"^solution: rc 0 · .*witness 1 · twin theTwinSeesTheFeed-ok · FeedTest ok · PASS: ", None),
  ("ex-near-miss", "exercise", r"^near-miss-no-test: rc 1 · .*FAIL: REFUSED: no test", None),
  ("scan-clean", "scan", r"^files scanned: \d+ · CLEAN ", None),
- ("scan-plants", "scan", r"^plant1 -> exit 1 (?:.*\n)+plant10 -> exit 1 .*\nplant0 -> exit 0 ", None),
+ ("scan-plants", "scan", r"^" + r"".join(f"plant{i} -> exit 1 · HIT <plant file>: .*{SCANF[i]} [1-9].*\n" for i in range(1, 11)) + r"plant0 -> exit 0 · files scanned: 1 · CLEAN ", None),
  ("secrets-gates", "scan", r"^secrets gate v3 \(\d+ patterns\): \d+ files · lines hit 0 · CLEAN\nsecrets gate v3 PLANT[^\n]*REFUSED\nsecrets gate v4 \(\d+ patterns\): \d+ files · lines hit 0 · CLEAN\nsecrets gate v4 PLANT[^\n]*REFUSED$", None),
  # README
  ("readme-newer-ga", "README", r"Spring Boot 4\.2\.0 is GA \(2026-11-19\)", None),
@@ -104,6 +108,22 @@ for name, cap, rx, neg in C:
             nt = t + sample; nm = re.search(rx, nt, re.M); nok = bool(nm) and not re.search(neg, nt, re.M)
             nplant = " · distinguish plant: " + ("red" if not nok else "STILL GREEN")
             broken += nok
+    if name == "scan-plants":  # its own plants: each plant line in turn made CLEAN (exit 0), its own field zeroed, plant0 made a HIT; a near miss stays green
+        CLEAN = " · files scanned: 1 · CLEAN (0 generated values, 0 scratch paths, 0 JWTs, 0 auth headers, 0 32-hex / base64-24 runs outside the named allow-lines) "
+        own = []
+        for i in range(0, 11):
+            lm = re.search(rf"^plant{i} -> .*$", t, re.M)
+            if not lm: own.append(True); continue
+            if i == 0: variants = [f"plant0 -> exit 1 · HIT <plant file>: values 0 · scratch path 1 · jwt 0 · auth header 0 · 32-hex not allow-listed 0 · base64-24 not allow-listed 0 files scanned: 1 · HITS "]
+            else: variants = [f"plant{i} -> exit 0{CLEAN}", re.sub(rf"{re.escape(SCANF[i])} \d+", f"{SCANF[i]} 0", lm.group(0))]
+            for v in variants:
+                vt = t[:lm.start()] + v + t[lm.end():]
+                own.append(bool(re.search(rx, vt, re.M)))
+        nm = re.search(r"^plant2 -> .*$", t, re.M)
+        near = t[:nm.start()] + nm.group(0).replace("values 0", "values 1") + t[nm.end():] if nm else ""
+        nok = bool(re.search(rx, near, re.M))
+        nplant = f" · own plants (each plant line CLEAN or its field 0, plant0 a HIT): {sum(not g for g in own)} of {len(own)} red · near miss (plant2 also hits a value): {'green' if nok else 'RED'}"
+        broken += any(own) + (not nok)
     print(f"CHECK {name} [{cap}]: {'PASS' if ok else 'FAIL'} · plant: {'red' if not pok else 'STILL GREEN (BROKEN)'}{nplant}")
     bad += not ok; broken += pok
 print(f"checks {len(C)} · failing {bad} · broken (green on their plant) {broken}")
