@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -22,7 +21,7 @@ import org.springframework.web.context.WebApplicationContext;
  * Ravi is refused. A role check ({@code hasRole("OWNER")}) asks for {@code ROLE_OWNER}, which no one here holds - with it on the owner
  * line Asha's assertion below turns red.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class AuthorityNamesTest {
 
     @Autowired

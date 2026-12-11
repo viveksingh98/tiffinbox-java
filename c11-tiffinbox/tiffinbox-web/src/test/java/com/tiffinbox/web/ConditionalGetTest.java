@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,7 +29,7 @@ import org.springframework.web.context.WebApplicationContext;
  * ({@code chrome}), PostgreSQL's UPDATE ({@code ifmatch}), the statements each answer costs, and the window between the check and
  * the write (named in CustomerPatches, not closed).
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class ConditionalGetTest {
 
     private static final String MERGE = "application/merge-patch+json";

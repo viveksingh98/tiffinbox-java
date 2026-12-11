@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -30,7 +29,7 @@ import java.nio.charset.StandardCharsets;
  * by hand - {@code GET /v3/api-docs}, {@code servers} removed, written by Python's {@code json.dump(indent=2, ensure_ascii=False)}
  * with a final newline.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class OpenApiSpecTest {
 
     @Autowired WebApplicationContext ctx;

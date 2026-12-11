@@ -12,7 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.restdocs.RestDocumentationContextProvider;
 import org.springframework.restdocs.RestDocumentationExtension;
 import org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders;
@@ -33,7 +32,7 @@ import org.springframework.web.context.WebApplicationContext;
  * sent (none here, MockMvc's default), and nothing about a route no test drives.
  */
 @ExtendWith(RestDocumentationExtension.class)
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class TiffinBoxRestDocsTest {
 
     @Autowired WebApplicationContext ctx;

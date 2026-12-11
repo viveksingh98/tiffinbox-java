@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.tiffinbox.CustomerRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.RequestBuilder;
@@ -39,7 +38,7 @@ import java.util.Map;
  * <p>What it does NOT catch: the wire's Location host and bytes (accept, poll); a restart (restart); the served document against the
  * wire (specwire); PostgreSQL (verify runs the anchor's ITs there).
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class BillingRunsTest {
 
     @Autowired WebApplicationContext ctx;

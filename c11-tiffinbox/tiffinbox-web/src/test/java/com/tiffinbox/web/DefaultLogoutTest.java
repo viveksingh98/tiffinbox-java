@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -16,7 +15,7 @@ import org.springframework.web.context.WebApplicationContext;
 /** Course 10, unit 23: the default run (no registration) keeps Spring Security's own logout - a page request (Accept: text/html) gets
  *  302 to /login?logout, no provider named. (Without that header the default answers 204: HTTP Basic is on, so a non-page client gets a
  *  status, not a redirect.) */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class DefaultLogoutTest {
     @Autowired WebApplicationContext ctx;
 

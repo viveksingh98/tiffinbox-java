@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -19,7 +18,7 @@ import org.springframework.web.context.WebApplicationContext;
  * owner line ({@code requestMatchers("/**").authenticated()}) would answer Ravi first and let him in - these tests turn red on that line.
  * Ravi (CUSTOMER) is refused each owner route; Asha (OWNER) reads each one.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class OwnerRoutesTest {
 
     @Autowired

@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -29,7 +28,7 @@ import java.nio.charset.StandardCharsets;
  * <p>What it does NOT catch: who still calls the old address (the counter on a running server counts that, and only what reached
  * it); how Tomcat frames the header on a socket (the receipts read it with curl); a name that is not one path segment.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class RetiredRouteTest {
 
     private static final String SUCCESSOR = "successor-version";

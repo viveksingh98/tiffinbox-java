@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -29,7 +28,7 @@ import org.springframework.web.context.WebApplicationContext;
  * {@code jwt()} and {@code oidcLogin()} place an authentication in the test's security context: the default run has no JwtDecoder bean
  * (NoResourceServerByDefaultTest) and no client registration, and neither is asked here.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class SecurityTestToolkitTest {
 
     @Autowired

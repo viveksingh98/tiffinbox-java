@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -29,7 +28,7 @@ import java.nio.charset.StandardCharsets;
  * <p>What it does NOT catch: the wire's host and bytes (hal, accept); the forwarded headers (forwarded); the served document against the
  * wire (specwire); PostgreSQL (verify runs the anchor's ITs there).
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class OrderResourcesTest {
 
     @Autowired WebApplicationContext ctx;

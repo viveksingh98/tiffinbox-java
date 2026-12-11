@@ -1,0 +1,407 @@
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/ApiVersionTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/ApiVersionTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/ApiVersionTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/ApiVersionTest.java	2026-12-11 14:19:53
+@@ -6,7 +6,6 @@
+ import org.junit.jupiter.api.Test;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MvcResult;
+ import org.springframework.test.web.servlet.MockMvc;
+@@ -34,7 +33,7 @@
+  * <p>What it does NOT catch: everything else - the other routes, the other spellings and carriers, the seven and the old surface.
+  * Unit 12's receipts ({@code choose}, {@code moved}) send those over a real socket.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class ApiVersionTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/AuthorityNamesTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/AuthorityNamesTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/AuthorityNamesTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/AuthorityNamesTest.java	2026-12-11 14:19:53
+@@ -8,7 +8,6 @@
+ import java.util.List;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.security.core.GrantedAuthority;
+ import org.springframework.security.core.userdetails.UserDetailsService;
+@@ -22,7 +21,7 @@
+  * Ravi is refused. A role check ({@code hasRole("OWNER")}) asks for {@code ROLE_OWNER}, which no one here holds - with it on the owner
+  * line Asha's assertion below turns red.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class AuthorityNamesTest {
+ 
+     @Autowired
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/BillingRunsTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/BillingRunsTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/BillingRunsTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/BillingRunsTest.java	2026-12-11 14:19:53
+@@ -7,7 +7,6 @@
+ import com.tiffinbox.CustomerRepository;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.RequestBuilder;
+@@ -39,7 +38,7 @@
+  * <p>What it does NOT catch: the wire's Location host and bytes (accept, poll); a restart (restart); the served document against the
+  * wire (specwire); PostgreSQL (verify runs the anchor's ITs there).
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class BillingRunsTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/ConditionalGetTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/ConditionalGetTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/ConditionalGetTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/ConditionalGetTest.java	2026-12-11 14:19:53
+@@ -7,7 +7,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.boot.web.servlet.FilterRegistrationBean;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+@@ -30,7 +29,7 @@
+  * ({@code chrome}), PostgreSQL's UPDATE ({@code ifmatch}), the statements each answer costs, and the window between the check and
+  * the write (named in CustomerPatches, not closed).
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class ConditionalGetTest {
+ 
+     private static final String MERGE = "application/merge-patch+json";
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java	2026-12-11 14:19:53
+@@ -5,7 +5,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -29,7 +28,7 @@
+  * <p>What it does NOT catch: the wire's compression and what a client hands back (the receipts' floor, grown and clients captures, on
+  * a socket); PostgreSQL (verify runs the anchor's ITs there).
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class CustomerFieldsTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/DefaultLogoutTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/DefaultLogoutTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/DefaultLogoutTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/DefaultLogoutTest.java	2026-12-11 14:19:53
+@@ -8,7 +8,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+ import org.springframework.web.context.WebApplicationContext;
+@@ -16,7 +15,7 @@
+ /** Course 10, unit 23: the default run (no registration) keeps Spring Security's own logout - a page request (Accept: text/html) gets
+  *  302 to /login?logout, no provider named. (Without that header the default answers 204: HTTP Basic is on, so a non-page client gets a
+  *  status, not a redirect.) */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class DefaultLogoutTest {
+     @Autowired WebApplicationContext ctx;
+ 
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/InputHardeningTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/InputHardeningTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/InputHardeningTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/InputHardeningTest.java	2026-12-11 14:19:53
+@@ -7,7 +7,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -29,7 +28,7 @@
+  * <p>What it does NOT catch: the harness's entity-bound route and its overwrite (no shipped route reads a body onto an entity - the
+  * receipts' {@code bind}), PostgreSQL ({@code bind}, {@code strict}), and a member the record has but a client should not send.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class InputHardeningTest {
+ 
+     private static final String MERGE = "application/merge-patch+json";
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/KitchenHierarchyTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/KitchenHierarchyTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/KitchenHierarchyTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/KitchenHierarchyTest.java	2026-12-11 14:19:53
+@@ -7,7 +7,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -19,7 +18,7 @@
+  * reaches the kitchen only through the RoleHierarchy bean {@code OWNER > KITCHEN} - without the bean, or with the bean written in the
+  * prefixed builder form, ashaReadsTheKitchen turns red. Kiran is refused the owner's routes; Ravi (CUSTOMER) is refused the kitchen.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class KitchenHierarchyTest {
+ 
+     @Autowired
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/MethodSecurityTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/MethodSecurityTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/MethodSecurityTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/MethodSecurityTest.java	2026-12-11 14:19:54
+@@ -8,7 +8,6 @@
+ import org.junit.jupiter.api.AfterEach;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+ import org.springframework.security.core.authority.AuthorityUtils;
+ import org.springframework.security.core.context.SecurityContextHolder;
+@@ -21,7 +20,7 @@
+  * without {@code @EnableMethodSecurity}, Ravi's assertion turns red (he gets every row); with the method returning the cached list itself, the
+  * cached list's assertion turns red (it is cut down to Ravi).
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class MethodSecurityTest {
+ 
+     @Autowired
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/OAuth2AccountLinkTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/OAuth2AccountLinkTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/OAuth2AccountLinkTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/OAuth2AccountLinkTest.java	2026-12-11 14:19:54
+@@ -11,7 +11,6 @@
+ import java.util.Set;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.security.core.GrantedAuthority;
+ import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+@@ -29,7 +28,7 @@
+ /** Course 10, unit 22: the provider's user linked to TiffinBox's own. The OIDC user service Spring Security's oauth2Login() takes from the
+  *  context (TiffinBox's bean) is handed what the provider would hand it - an ID token naming the user - and the user it returns asks for the
+  *  owner's dashboard. No provider is dialled: the registration below has no userinfo address, so the service reads the ID token only. */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class OAuth2AccountLinkTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/OpenApiSpecTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/OpenApiSpecTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/OpenApiSpecTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/OpenApiSpecTest.java	2026-12-11 14:19:54
+@@ -5,7 +5,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+ import org.springframework.web.context.WebApplicationContext;
+@@ -30,7 +29,7 @@
+  * by hand - {@code GET /v3/api-docs}, {@code servers} removed, written by Python's {@code json.dump(indent=2, ensure_ascii=False)}
+  * with a final newline.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class OpenApiSpecTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderPagesTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderPagesTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderPagesTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderPagesTest.java	2026-12-11 14:19:54
+@@ -5,7 +5,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -30,7 +29,7 @@
+  * <p>What it does NOT catch: PostgreSQL (unit 13's receipts send the same requests to a second database, and verify runs the Flyway
+  * ITs there); rows that arrive between two pages (the receipts' walk, on the harness's insert); a restart.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class OrderPagesTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderResourcesTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderResourcesTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderResourcesTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/OrderResourcesTest.java	2026-12-11 14:19:54
+@@ -5,7 +5,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -29,7 +28,7 @@
+  * <p>What it does NOT catch: the wire's host and bytes (hal, accept); the forwarded headers (forwarded); the served document against the
+  * wire (specwire); PostgreSQL (verify runs the anchor's ITs there).
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class OrderResourcesTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnerRoutesTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnerRoutesTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnerRoutesTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnerRoutesTest.java	2026-12-11 14:19:54
+@@ -7,7 +7,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -19,7 +18,7 @@
+  * owner line ({@code requestMatchers("/**").authenticated()}) would answer Ravi first and let him in - these tests turn red on that line.
+  * Ravi (CUSTOMER) is refused each owner route; Asha (OWNER) reads each one.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class OwnerRoutesTest {
+ 
+     @Autowired
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnershipTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnershipTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnershipTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/OwnershipTest.java	2026-12-11 14:19:54
+@@ -8,7 +8,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.MvcResult;
+@@ -24,7 +23,7 @@
+  * Meera's. The signed download is not ruled per name - a link minted by the ruled mint is its own proof - so a link Asha minted for
+  * Meera opens for Ravi too. No test counts rows (other tests in the same context add customers).
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class OwnershipTest {
+ 
+     private static final String FIRST_LINE = "day,customer,meals,price per meal,amount";
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/RetiredRouteTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/RetiredRouteTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/RetiredRouteTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/RetiredRouteTest.java	2026-12-11 14:19:54
+@@ -6,7 +6,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.HttpHeaders;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.http.MediaType;
+@@ -29,7 +28,7 @@
+  * <p>What it does NOT catch: who still calls the old address (the counter on a running server counts that, and only what reached
+  * it); how Tomcat frames the header on a socket (the receipts read it with curl); a name that is not one path segment.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class RetiredRouteTest {
+ 
+     private static final String SUCCESSOR = "successor-version";
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/RouteCoverageTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/RouteCoverageTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/RouteCoverageTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/RouteCoverageTest.java	2026-12-11 14:19:54
+@@ -6,7 +6,6 @@
+ import java.nio.charset.StandardCharsets;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -17,7 +16,7 @@
+  * one MockMvc request over the whole application context (H2 in memory, no socket). What this does NOT catch: the routes' real framing
+  * on a port (the unit's receipts read that), and any store other than H2.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class RouteCoverageTest {
+ 
+     static final String PAUSE_NOBODY_HAS = "/api/v1/customers/Nobody/pauses/1";
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/SecurityTestToolkitTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/SecurityTestToolkitTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/SecurityTestToolkitTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/SecurityTestToolkitTest.java	2026-12-11 14:19:54
+@@ -11,7 +11,6 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.security.core.authority.SimpleGrantedAuthority;
+@@ -29,7 +28,7 @@
+  * {@code jwt()} and {@code oidcLogin()} place an authentication in the test's security context: the default run has no JwtDecoder bean
+  * (NoResourceServerByDefaultTest) and no client registration, and neither is asked here.
+  */
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class SecurityTestToolkitTest {
+ 
+     @Autowired
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxRestDocsTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxRestDocsTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxRestDocsTest.java	2026-12-10 20:08:05
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxRestDocsTest.java	2026-12-11 14:19:54
+@@ -12,7 +12,6 @@
+ import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.api.extension.ExtendWith;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.restdocs.RestDocumentationContextProvider;
+ import org.springframework.restdocs.RestDocumentationExtension;
+ import org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders;
+@@ -33,7 +32,7 @@
+  * sent (none here, MockMvc's default), and nothing about a route no test drives.
+  */
+ @ExtendWith(RestDocumentationExtension.class)
+-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@TiffinBoxSpringTest
+ class TiffinBoxRestDocsTest {
+ 
+     @Autowired WebApplicationContext ctx;
+diff -ruN base/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxSpringTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxSpringTest.java
+--- base/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxSpringTest.java	1970-01-01 01:00:00
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/TiffinBoxSpringTest.java	2026-12-11 14:19:53
+@@ -0,0 +1,23 @@
++package com.tiffinbox.web;
++
++import java.lang.annotation.Documented;
++import java.lang.annotation.ElementType;
++import java.lang.annotation.Retention;
++import java.lang.annotation.RetentionPolicy;
++import java.lang.annotation.Target;
++
++import org.springframework.boot.test.context.SpringBootTest;
++
++/**
++ * Course 11, unit 04: the suite's shared full-context configuration, named once. A test class that carries this annotation gets
++ * exactly what the plain line gave it - the whole application (TiffinBoxApp), a mock servlet environment, and the tests' token
++ * literal - so its context's key does not change and it keeps sharing one context with every class that uses the same line (Spring
++ * reads @SpringBootTest through a meta-annotation as if it sat on the class). It holds no bean and no override: a class that needs one
++ * declares it itself, and that class then gets a context of its own.
++ */
++@Target(ElementType.TYPE)
++@Retention(RetentionPolicy.RUNTIME)
++@Documented
++@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
++@interface TiffinBoxSpringTest {
++}

@@ -1,0 +1,7 @@
+# HARNESS (Course 11 unit 04, LABELLED): a profile-named test resource - read only when the "test" profile is active.
+# EV04b: the token is its own value (the draft reused the probe.testyaml marker, which the rows print - the mask could not be tested); same shape, 26 chars [a-z-]+.
+tiffinbox:
+  shutdown-token: harness-only-profile-token
+  cooks: 2
+probe:
+  testyaml: from-application-test-yaml

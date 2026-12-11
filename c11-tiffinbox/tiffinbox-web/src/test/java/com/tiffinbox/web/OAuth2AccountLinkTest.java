@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
@@ -29,7 +28,7 @@ import org.springframework.web.context.WebApplicationContext;
 /** Course 10, unit 22: the provider's user linked to TiffinBox's own. The OIDC user service Spring Security's oauth2Login() takes from the
  *  context (TiffinBox's bean) is handed what the provider would hand it - an ID token naming the user - and the user it returns asks for the
  *  owner's dashboard. No provider is dialled: the registration below has no userinfo address, so the service reads the ID token only. */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class OAuth2AccountLinkTest {
 
     @Autowired WebApplicationContext ctx;

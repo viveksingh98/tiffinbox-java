@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MockMvc;
@@ -34,7 +33,7 @@ import java.nio.charset.StandardCharsets;
  * <p>What it does NOT catch: everything else - the other routes, the other spellings and carriers, the seven and the old surface.
  * Unit 12's receipts ({@code choose}, {@code moved}) send those over a real socket.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class ApiVersionTest {
 
     @Autowired WebApplicationContext ctx;

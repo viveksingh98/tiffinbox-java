@@ -1,0 +1,5 @@
+# PLANT (Course 11 unit 04, LABELLED): a developer's local file in the module folder - application.yaml imports optional:file:./tiffinbox-local.yaml
+tiffinbox:
+  cooks: 1
+probe:
+  local: planted-local-yaml

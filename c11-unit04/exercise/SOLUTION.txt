@@ -1,0 +1,1 @@
+Swap @MockitoBean for @MockitoSpyBean: the spy wraps the real repository, so the cache proxy stays in front and the second call is cached.

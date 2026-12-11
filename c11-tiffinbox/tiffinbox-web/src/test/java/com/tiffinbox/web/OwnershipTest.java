@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -24,7 +23,7 @@ import java.util.regex.Pattern;
  * Meera's. The signed download is not ruled per name - a link minted by the ruled mint is its own proof - so a link Asha minted for
  * Meera opens for Ravi too. No test counts rows (other tests in the same context add customers).
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class OwnershipTest {
 
     private static final String FIRST_LINE = "day,customer,meals,price per meal,amount";

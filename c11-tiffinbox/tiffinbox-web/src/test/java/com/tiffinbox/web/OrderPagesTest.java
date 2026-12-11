@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -30,7 +29,7 @@ import java.util.List;
  * <p>What it does NOT catch: PostgreSQL (unit 13's receipts send the same requests to a second database, and verify runs the Flyway
  * ITs there); rows that arrive between two pages (the receipts' walk, on the harness's insert); a restart.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class OrderPagesTest {
 
     @Autowired WebApplicationContext ctx;

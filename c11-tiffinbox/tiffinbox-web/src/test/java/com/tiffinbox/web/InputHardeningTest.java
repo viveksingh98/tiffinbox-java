@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -29,7 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>What it does NOT catch: the harness's entity-bound route and its overwrite (no shipped route reads a body onto an entity - the
  * receipts' {@code bind}), PostgreSQL ({@code bind}, {@code strict}), and a member the record has but a client should not send.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class InputHardeningTest {
 
     private static final String MERGE = "application/merge-patch+json";

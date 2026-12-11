@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -19,7 +18,7 @@ import org.springframework.web.context.WebApplicationContext;
  * reaches the kitchen only through the RoleHierarchy bean {@code OWNER > KITCHEN} - without the bean, or with the bean written in the
  * prefixed builder form, ashaReadsTheKitchen turns red. Kiran is refused the owner's routes; Ravi (CUSTOMER) is refused the kitchen.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class KitchenHierarchyTest {
 
     @Autowired

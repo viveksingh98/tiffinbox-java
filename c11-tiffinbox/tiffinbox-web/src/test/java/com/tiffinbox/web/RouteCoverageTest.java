@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -17,7 +16,7 @@ import org.springframework.web.context.WebApplicationContext;
  * one MockMvc request over the whole application context (H2 in memory, no socket). What this does NOT catch: the routes' real framing
  * on a port (the unit's receipts read that), and any store other than H2.
  */
-@SpringBootTest(classes = TiffinBoxApp.class, properties = "tiffinbox.shutdown-token=not-the-real-token")
+@TiffinBoxSpringTest
 class RouteCoverageTest {
 
     static final String PAUSE_NOBODY_HAS = "/api/v1/customers/Nobody/pauses/1";
