@@ -1,0 +1,2 @@
+Course 11 unit 03 - the exercise "Make this @JsonTest load." (exercise/CustomerJsonTest.java, shipped BROKEN; exercise/check.sh judges an answer)
+SOLUTION: Give the slice the token its settings record asks for: @JsonTest(properties = "tiffinbox.shutdown-token=not-the-real-token").

@@ -1,0 +1,82 @@
+# c11-unit03 — Every Slice, Compared (Course 11, Testing Spring Apps · unit 03)
+
+A harness unit: **no anchor change**. `before/` = `after/` = `../c11-unit02/after` (Course 11's frozen-tree scheme for a no-change unit,
+S11.8; no copy is kept here), and `c11-tiffinbox` is not edited. The probe classes live only in a scratch copy's `src/test`, in package
+`probe03`, outside `com.tiffinbox` (S11.21). Every number below is printed by `receipts.sh` into a `.r-*.out` capture and filled into this
+README by `harness/readme03.py` (never typed); `receipts.md5` holds the captures' md5s.
+
+**A slice** — a test annotation that loads one part of the application.
+
+## The trees (`.r-tree.out`)
+
+`../c11-unit02/after` and `../c11-tiffinbox`: content hash (md5 of the sorted per-file md5 list) `{{hash_after}}` for both, byte for byte
+equal: {{tiffin_eq}}; git tree id at HEAD `{{git_tree}}` for both. Harness files in either tree: {{harness_in_anchor}}.
+
+## Block 1 — "the bare slice annotation on this class path" (`.r-core.out`, no container)
+
+ONE census definition for every row of this block and the next — {{census_def}}. Two LABELLED runs on fresh copies of `../c11-unit02/after`
++ the census: tiffinbox-web (offline, `clean`, en-US; the fork's JVM arguments contain the POM's `argLine` as one run: {{argline}}) and
+tiffinbox-client. One harness class per slice, no extra `@Import`, no container; each probe's class annotations are printed in the capture.
+
+{{table1}}
+
+- The reference rows equal unit 01's: the S11.21 bean check against `_builders/s1checks11.py` `U02_CENSUS` reads `{{bean_check}}`; the MOCK
+  probe is unit 01's class (unit 01's capture: 702 / 50, no web server).
+- `@WebMvcTest` bare cannot load on this tree — its refusal IS the row; the 250 is the tree's own `TiffinBoxWebTest` ({{twt_src}}), with
+  its five mocks in place of the beans the bare slice could not find.
+- `@DataRedisTest` with no Redis: listeners on the stand-in port 22129 before the call (lsof): {{redis_listen}}; the context started, and
+  the first call threw `{{redis_threw}}` — the failure receipt.
+- `@JsonTest`, the `Customer` round trip both ways: read `{{json_read}}`; wrote `{{json_wrote}}`; {{json_rt}}.
+- `@RestClientTest`: {{rc_line}}.
+- `@DataMongoTest` / `@DataElasticsearchTest` bare: refused — the refusals name `MongoTemplate` and `elasticsearchTemplate`, beans of the
+  auto-configurations the main `application.yaml` (read by every slice) excludes: {{yaml_excl}}. The tree's own ITs carry the profile
+  "dev", whose file clears the list ({{dev_excl}}).
+
+**The `.imports` reads (BLOCK item 3).** Per `@AutoConfigure…` annotation a slice carries, the capture lists each jar that holds its
+`META-INF/spring/<annotation>.imports` (from the fork's own class loader) and the file's entry count by `unzip -p` on that jar in the seed —
+one annotation's file sits in several jars (e.g. the tree's own web row: {{web_files}}), so a per-file count is not the slice's total. The
+union of the files against what the KEY lists, for the tree's own web row: {{web_imports_same}} (the other rows: `.r-core.out`).
+
+## Block 2 — "the tree's own slice tests" (`.r-b2.out`, CONTAINERS ON) — {{b2_state}}
+
+Each IT with its own `@Import` / `@ServiceConnection` / profile — a different definition of the row from Block 1's bare slice: never
+compared as one slice's two numbers. An `@Import`ed TiffinBox class is in the key's imports and is counted apart below.
+
+{{table2}}
+
+Containers: {{b2_containers}}.
+
+## What moved against the S1 brief's pre-boundary figures (`.r-stale.out`)
+
+{{moved}}
+
+## The exercise (`exercise/`)
+
+"Make this @JsonTest load." — `exercise/CustomerJsonTest.java` is shipped BROKEN (`@JsonTest` from `WebSlice`, no token property).
+`exercise/check.sh` reads Surefire's XML AND both round-trip lines, byte for byte — never the exit alone (`.r-exercise.out`):
+broken → {{ex_broken}}; `solution/` → **{{ex_solution}}**; `near-miss-short-token/` → {{ex_short}}; `near-miss-no-round-trip/` → {{ex_nort}}.
+The solution in one sentence ({{ex_words}} words): "{{ex_sentence}}"
+
+## Notes for the script writer
+
+- Gloss once: "a slice: a test annotation that loads one part of the application".
+- Say the census definition on the table (one per block). A cell is measured or says "not measured"; never "every slice".
+- The `@WebMvcTest` row: bare it is refused on this tree (read the refusal); the 250 beans are the tree's own TiffinBoxWebTest's, with five
+  mocks — label it "the tree's own", never "bare".
+- `@DataMongoTest` / `@DataElasticsearchTest` bare are refused here: the missing beans belong to auto-configurations this tree's
+  `application.yaml` excludes — this tree's refusals, read with their exception text, not Boot's generic behaviour.
+- `@RestClientTest`'s TiffinBox count under this definition excludes the generated ApiApi's JDK proxy (printed apart in the capture).
+- Block 2's rows carry their own imports and containers — never set beside Block 1's as the same slice's two numbers.
+- Course 6 unit 28's live line is Course 6's tree (Boot 4.1.1, no security), said only as Course 6's: "{{c6_94}}".
+- No duration word and no word that rates a run (no timing measured). Ports are `<port>` / the stand-in 22129; `not-the-real-token` is
+  named, never masked.
+
+## Not measured here
+
+Any timing. `@WebFluxTest`, `@GraphQlTest`, `@DataLdapTest` (not on this tree / not run).
+
+## Reproduce
+
+`bash c11-unit03/receipts.sh` (bash 3.2 or 5; JDK 25; the seed `testing-spring-apps/_research/m2-seed-c11-s1`; Docker only for the b2
+part; `B2=0` leaves it out). Captures: tree `{{md5_tree}}` · core `{{md5_core}}` · {{md5_b2_or_not}}exercise `{{md5_exercise}}` · stale
+`{{md5_stale}}`. `scan` and `chk` read this README, so their md5s are in `receipts.md5` only.
