@@ -1,0 +1,2 @@
+QUESTION: The second class cannot reach its database. Fix it without a second container.
+FILES: PostgresBase.java (the shared base class), FirstIT.java, SecondIT.java - package ev07x, run in Surefire's container-tests execution.

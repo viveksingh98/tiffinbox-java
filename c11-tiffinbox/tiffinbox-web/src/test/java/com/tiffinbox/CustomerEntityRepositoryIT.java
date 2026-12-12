@@ -2,24 +2,18 @@ package com.tiffinbox;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.github.dockerjava.api.model.ExposedPort;
-import com.github.dockerjava.api.model.PortBinding;
-import com.github.dockerjava.api.model.Ports;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.data.domain.ScrollPosition;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
+import slice.SharedPostgres;
 import slice.DataSlice;
 
 import java.util.ArrayList;
@@ -50,23 +44,25 @@ import java.util.TreeSet;
  *
  * <p>Course 11, unit 02: published on 127.0.0.1 with a host port Docker picks - no fixed port left in src/test (Course 10's fixed IT port is gone);
  * the port is read off Docker's record and masked wherever it is printed.
+ *
+ * <p>Course 11, unit 07: the container is slice.SharedPostgres, imported - one PostgreSQL for this class and CustomerAggregatesIT, started
+ * with the first context that imports it and stopped when the contexts close; printBindings runs once, before the first test,
+ * because an imported container is started with the context, after a static @BeforeAll would have run.
  */@DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @ContextConfiguration(classes = DataSlice.class)
-@Testcontainers
+@ImportTestcontainers(SharedPostgres.class)
 class CustomerEntityRepositoryIT {
 
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer(
-            DockerImageName.parse("postgres@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"))
-            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), new ExposedPort(5432))));
 
     /** Course 8, unit 27: this IT's own container, each exposed port with its host address and port, off Docker's own record. */
-    @BeforeAll
-    static void printBindings() {
+    private static boolean printed;
+
+    @BeforeEach
+    void printBindings() {
+        if (printed) return;
+        printed = true;
         var out = new TreeSet<String>();
-        postgres.getContainerInfo().getNetworkSettings().getPorts().getBindings().forEach((p, bs) -> { if (bs != null) for (var b : bs) out.add(p + " -> " + b.getHostIp() + ":" + b.getHostPortSpec()); });
+        SharedPostgres.postgres.getContainerInfo().getNetworkSettings().getPorts().getBindings().forEach((p, bs) -> { if (bs != null) for (var b : bs) out.add(p + " -> " + b.getHostIp() + ":" + b.getHostPortSpec()); });
         System.out.println("IT BINDINGS CustomerEntityRepositoryIT " + out);
     }
 

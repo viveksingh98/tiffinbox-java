@@ -2,10 +2,7 @@ package com.tiffinbox.jdbc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.github.dockerjava.api.model.ExposedPort;
-import com.github.dockerjava.api.model.PortBinding;
-import com.github.dockerjava.api.model.Ports;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -13,16 +10,13 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.ApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.transaction.TestTransaction;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.DockerImageName;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
+import slice.SharedPostgres;
 import slice.JdbcSlice;
 
 import java.util.List;
@@ -52,25 +46,27 @@ import java.util.TreeSet;
  *
  * <p>Course 11, unit 02: published on 127.0.0.1 with a host port Docker picks - no fixed port left in src/test (Course 10's fixed IT port is gone);
  * the port is read off Docker's record and masked wherever it is printed.
+ *
+ * <p>Course 11, unit 07: the container is slice.SharedPostgres, imported - one PostgreSQL for this class and CustomerEntityRepositoryIT, started
+ * with the first context that imports it and stopped when the contexts close; printBindings runs once, before the first test,
+ * because an imported container is started with the context, after a static @BeforeAll would have run.
  */@DataJdbcTest
 @ContextConfiguration(classes = JdbcSlice.class)
-@Testcontainers
+@ImportTestcontainers(SharedPostgres.class)
 @Sql(statements = "insert into customer (name, meals_per_day, price_per_meal, meal_type) values ('Kavya', 2, 110, 'VEG')")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class CustomerAggregatesIT {
 
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer(
-            DockerImageName.parse("postgres@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873").asCompatibleSubstituteFor("postgres"))
-            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withPortBindings(
-                    new PortBinding(Ports.Binding.bindIp("127.0.0.1"), new ExposedPort(5432))));
 
     /** Course 8, unit 27: this IT's own container, each exposed port with its host address and port, off Docker's own record. */
-    @BeforeAll
-    static void printBindings() {
+    private static boolean printed;
+
+    @BeforeEach
+    void printBindings() {
+        if (printed) return;
+        printed = true;
         var out = new TreeSet<String>();
-        postgres.getContainerInfo().getNetworkSettings().getPorts().getBindings().forEach((p, bs) -> { if (bs != null) for (var b : bs) out.add(p + " -> " + b.getHostIp() + ":" + b.getHostPortSpec()); });
+        SharedPostgres.postgres.getContainerInfo().getNetworkSettings().getPorts().getBindings().forEach((p, bs) -> { if (bs != null) for (var b : bs) out.add(p + " -> " + b.getHostIp() + ":" + b.getHostPortSpec()); });
         System.out.println("IT BINDINGS CustomerAggregatesIT " + out);
     }
 
@@ -84,6 +80,7 @@ class CustomerAggregatesIT {
             var md = c.getMetaData();
             String url = md.getURL().replaceAll("localhost:[0-9]+/", "localhost:<port>/").replaceAll("jdbc:h2:mem:[0-9a-f-]+", "jdbc:h2:mem:<uuid>");
             System.out.println("JDBC IT " + test + " the database: " + url + " · " + md.getDatabaseProductName() + " " + md.getDatabaseProductVersion());
+            assertThat(md.getDatabaseProductName()).isEqualTo("PostgreSQL");   // Course 11, unit 07 (S11.31): printed AND asserted - a slice that fell back to an embedded database fails here
         }
         int all = jdbc.queryForObject("select count(*) from customer", Integer.class);
         int kavya = jdbc.queryForObject("select count(*) from customer where name = 'Kavya'", Integer.class);

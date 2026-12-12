@@ -1,0 +1,1 @@
+SOLUTION: In the base class, drop @Testcontainers and @Container, then start the container once: static { postgres.start(); }
