@@ -1,0 +1,2 @@
+SOLUTION: Add nulls last to the query, then read the database line of both runs.
+FILE: solution/NewestCustomerExerciseIT.java (ORDER_BY = "c.createdAt desc nulls last"; one line differs from the shipped file).

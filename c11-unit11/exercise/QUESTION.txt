@@ -1,0 +1,3 @@
+QUESTION: Make the newest-customer test honest on both databases.
+BOTH DATABASES: plain H2 (jdbc:h2:mem, no MODE) and PostgreSQL (the anchor's image by digest). Not H2 in MODE=PostgreSQL, not the three-flag H2 URL.
+START: NewestCustomerExerciseIT.java as shipped here (ORDER_BY = "c.createdAt desc"): green on plain H2, red on PostgreSQL.
