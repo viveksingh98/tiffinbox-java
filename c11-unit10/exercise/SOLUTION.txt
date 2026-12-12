@@ -1,0 +1,1 @@
+SOLUTION: Set TESTCONTAINERS_REUSE_ENABLE to true for both runs, and the second run attaches to the first run's container.
