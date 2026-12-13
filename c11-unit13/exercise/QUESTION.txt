@@ -1,0 +1,8 @@
+QUESTION: This test passes though the API changed mealsPerDay to a string. Make it fail.
+SHIPPED: MealsPerDayTest.java - MockMvc, jsonPath("$[0].mealsPerDay").value("2"): the value(Object) overload converts what it reads to the expected's type before comparing, so the check is green on the number 2 AND on the string "2".
+CHANGED: the API's change is made for a run by ONE JVM system property in the test JVM, -Dspring.jackson.json.write.write-numbers-as-strings=true (Boot's JSON mapper then writes every number as a string: "mealsPerDay":"2"; in the scratch copy only, never an anchor edit). Each run prints the JSON it served (EV13 K0).
+SOLUTION: Assert with MockMvcTester and the number itself: extractingPath of mealsPerDay is equal to 2.
+FILE: solution/MealsPerDayTest.java - MockMvcTester, extractingPath("$[0].mealsPerDay").isEqualTo(2).
+ALSO ACCEPTED (measured SOLVED, one thing changed from the shipped test): also-solved-value-is-2 - MockMvc kept, the value(Matcher) overload: value(is(2)).
+SOLVED means: green on the number, RED on the string, each run's printed JSON showing the shape it served. Read off the printed lines and Surefire's per-class result, never an exit alone.
+NEAR MISSES (each ONE thing changed): near-miss-value-2 (value(2): the same value(Object) overload) · near-miss-value-2.0 (value(2.0)) · near-miss-tester-string (the solution with isEqualTo("2"): red on the number).

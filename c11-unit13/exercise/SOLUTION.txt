@@ -1,0 +1,2 @@
+SOLUTION: Assert with MockMvcTester and the number itself: extractingPath of mealsPerDay is equal to 2.
+FILE: solution/MealsPerDayTest.java
