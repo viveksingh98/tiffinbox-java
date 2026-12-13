@@ -1,0 +1,2 @@
+SOLUTION: Assert the class both sides throw, ResourceAccessException, instead of the mock's own words.
+FILE: solution/TransportFailureTest.java
