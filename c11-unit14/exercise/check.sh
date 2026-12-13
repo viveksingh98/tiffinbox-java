@@ -18,6 +18,6 @@ else: print("green")' "$EXXML/$1/TEST-ev14x.$pk.CustomerRenameTest.xml"; }
 t=$(res taken); f=$(res free)
 out="$name (package ev14x.$pk) · [taken: Meera] $t · [free: Nobody] $f"
 why=""
-case "$t" in green) ;; red-by-error*) why="$why red by ERROR on the taken name (not an assertion: red for ever, catches nothing);";; none) why="$why [taken] did not run;";; *) why="$why red on the taken name (${t#red-by-assertion });";; esac
+case "$t" in green) ;; red-by-error*) why="$why red by ERROR on the taken name (not asserted: red while the name is taken);";; none) why="$why [taken] did not run;";; *) why="$why red on the taken name (${t#red-by-assertion });";; esac
 case "$f" in red-by-assertion*) ;; green) why="$why green on the free name: the check cannot fail;";; red-by-error*) why="$why red by ERROR on the free name;";; none) why="$why [free] did not run;";; esac
 [ -z "$why" ] && echo "$out -> SOLVED" || echo "$out -> NOT SOLVED:$why"

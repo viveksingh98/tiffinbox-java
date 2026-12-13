@@ -141,7 +141,7 @@ def c_sql(T):
 EX = {"shipped": r"\[taken: Meera\] green · \[free: Nobody\] green -> NOT SOLVED: green on the free name: the check cannot fail;",
       "solution": r"\[taken: Meera\] green · \[free: Nobody\] red-by-assertion AssertionError -> SOLVED",
       "also-solved-save-and-flush": r"\[taken: Meera\] green · \[free: Nobody\] red-by-assertion AssertionError -> SOLVED",
-      "near-miss-flush-outside": r"\[taken: Meera\] red-by-error org\.hibernate\.exception\.ConstraintViolationException · \[free: Nobody\] green -> NOT SOLVED: red by ERROR on the taken name \(not an assertion: red for ever, catches nothing\); green on the free name: the check cannot fail;",
+      "near-miss-flush-outside": r"\[taken: Meera\] red-by-error org\.hibernate\.exception\.ConstraintViolationException · \[free: Nobody\] green -> NOT SOLVED: red by ERROR on the taken name \(not asserted: red while the name is taken\); green on the free name: the check cannot fail;",
       "near-miss-save-and-flush-hibernate-type": r"\[taken: Meera\] red-by-assertion AssertionError · \[free: Nobody\] red-by-assertion AssertionError -> NOT SOLVED: red on the taken name \(AssertionError\);",
       "near-miss-clear-in-the-assertion": r"\[taken: Meera\] red-by-assertion AssertionError · \[free: Nobody\] red-by-assertion AssertionError -> NOT SOLVED: red on the taken name \(AssertionError\);",
       "near-miss-clear-no-flush": r"\[taken: Meera\] green · \[free: Nobody\] green -> NOT SOLVED: green on the free name: the check cannot fail;"}
@@ -151,6 +151,12 @@ def c_exercise(T):
     for n, rx in EX.items():
         if not has(rf"^{re.escape(n)} \(package ev14x\.\w+\) · {rx}$", t): return False
     return len(re.findall(r"-> SOLVED$", t, re.M)) == 2
+# ---- RED-U14 #194: the flush-outside verdict said truly (red by ERROR while the name is taken, green on a free one), the old words refused
+OLDWORDS = ("for ever", "catches nothing", "does not catch anything", "it catches nothing")
+def c_flushtruly(T):
+    t, r = T["exercise"], T["readme"]
+    return (has(r"^near-miss-flush-outside .* -> NOT SOLVED: red by ERROR on the taken name \(not asserted: red while the name is taken\);", t)
+            and not any(w in t or w in r for w in OLDWORDS))
 def c_extype(T):               # the flush answer's red message is AssertJ's 'Expecting code to raise a throwable.' on the free name (read, not typed)
     t = T["exercise"]
     return (has(r"^\[free\] ev14x\.solution\.CustomerRenameTest\.renameRaviToATakenName FAILURE java\.lang\.AssertionError: Expecting code to raise a throwable\.", t)
@@ -207,6 +213,7 @@ CHECKS = [
     ("port-masked", c_unmasked, lambda T: sub(T, "harness", "port shape <port>", "port shape 54321")),
     ("sql-x4", c_sql, lambda T: sub(T, "harness", "s3MethodMerge (MERGE) inside: [Sql Class, Sql Method]", "s3MethodMerge (MERGE) inside: [Sql Method]")),
     ("exercise", c_exercise, lambda T: subrx(T, "exercise", r"^(near-miss-flush-outside .*)-> NOT SOLVED:.*$", r"\1-> SOLVED")),
+    ("flush-outside-said-truly", c_flushtruly, lambda T: sub(T, "exercise", "(not asserted: red while the name is taken)", "(not an assertion: red for ever, catches nothing)")),
     ("exercise-types-read", c_extype, lambda T: sub(T, "exercise", "Expecting code to raise a throwable.", "Expecting something else.", -1)),
     ("b1-full-scope", c_b1, lambda T: sub(T, "b1", "B1FULL tally: green 30 / red 0 of 30", "B1FULL tally: green 29 / red 1 of 30")),
     ("stale-readers", c_stale, lambda T: sub(T, "stale", "30-n-plus-1-measured.md:147: 1", "30-n-plus-1-measured.md:147: 0")),

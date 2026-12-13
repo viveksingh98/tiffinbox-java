@@ -138,14 +138,15 @@ database. NOT measured, NOT shown (carried): the JDBC-side count (datasource-pro
     shipped (package ev14x.broken) · [taken: Meera] green · [free: Nobody] green -> NOT SOLVED: green on the free name: the check cannot fail;
     solution (package ev14x.solution) · [taken: Meera] green · [free: Nobody] red-by-assertion AssertionError -> SOLVED
     also-solved-save-and-flush (package ev14x.alsosolvedsaveandflush) · [taken: Meera] green · [free: Nobody] red-by-assertion AssertionError -> SOLVED
-    near-miss-flush-outside (package ev14x.nearmissflushoutside) · [taken: Meera] red-by-error org.hibernate.exception.ConstraintViolationException · [free: Nobody] green -> NOT SOLVED: red by ERROR on the taken name (not an assertion: red for ever, catches nothing); green on the free name: the check cannot fail;
+    near-miss-flush-outside (package ev14x.nearmissflushoutside) · [taken: Meera] red-by-error org.hibernate.exception.ConstraintViolationException · [free: Nobody] green -> NOT SOLVED: red by ERROR on the taken name (not asserted: red while the name is taken); green on the free name: the check cannot fail;
     near-miss-save-and-flush-hibernate-type (package ev14x.nearmisssaveandflushhibernatetype) · [taken: Meera] red-by-assertion AssertionError · [free: Nobody] red-by-assertion AssertionError -> NOT SOLVED: red on the taken name (AssertionError);
     near-miss-clear-in-the-assertion (package ev14x.nearmissclearintheassertion) · [taken: Meera] red-by-assertion AssertionError · [free: Nobody] red-by-assertion AssertionError -> NOT SOLVED: red on the taken name (AssertionError);
     near-miss-clear-no-flush (package ev14x.nearmissclearnoflush) · [taken: Meera] green · [free: Nobody] green -> NOT SOLVED: green on the free name: the check cannot fail;
 
 Two accepted answers, said honestly: `em.flush()` inside `assertThatThrownBy(...)` with Hibernate's exception
 (`PersistenceException`; the class measured is `org.hibernate.exception.ConstraintViolationException`), and `saveAndFlush` with Spring's
-`DataIntegrityViolationException`. `em.flush()` outside any assertion turns the test red by an ERROR, not an assertion: it catches nothing.
+`DataIntegrityViolationException`. `em.flush()` outside any assertion turns the test red by an ERROR, not an assertion: the exception
+escapes the test, red while the name is taken and green on a free one, where a solved test PASSES because the taken name is refused.
 
 ## S11.5's batch, full scope (`.r-b1.out`)
 

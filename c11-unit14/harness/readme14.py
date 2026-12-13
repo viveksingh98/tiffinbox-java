@@ -61,7 +61,8 @@ database. NOT measured, NOT shown (carried): the JDBC-side count (datasource-pro
 
 Two accepted answers, said honestly: `em.flush()` inside `assertThatThrownBy(...)` with Hibernate's exception
 (`PersistenceException`; the class measured is `org.hibernate.exception.ConstraintViolationException`), and `saveAndFlush` with Spring's
-`DataIntegrityViolationException`. `em.flush()` outside any assertion turns the test red by an ERROR, not an assertion: it catches nothing.
+`DataIntegrityViolationException`. `em.flush()` outside any assertion turns the test red by an ERROR, not an assertion: the exception
+escapes the test, red while the name is taken and green on a free one, where a solved test PASSES because the taken name is refused.
 
 ## S11.5's batch, full scope (`.r-b1.out`)
 
