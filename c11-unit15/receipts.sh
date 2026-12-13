@@ -39,8 +39,8 @@ PARTS="tree table proxy fake w c3 exercise stale scan chk"
 cmd5() { m=$(md5 -q "$1"); echo "${m:0:8}…"; }
 SRCS="ev15h/MockFakeTest.java ev15h/FakeCustomers.java ev15h/FakeDivergencesTest.java plants/p1-swap.diff plants/p2-nosort.diff plants/p3-noevict.diff"
 srcs_md5() { for f in $SRCS; do cat "$H/$f"; done | md5 -q | cut -c1-16; }
-classes() { echo "CLASS md5 (first 8) $(for f in $SRCS; do printf '%s %s · ' "$(basename "$f")" "$(cmd5 "$H/$f")"; done)the same files as EV15a's runs: $([ "$(srcs_md5)" = "$EV15A" ] && echo yes || echo no)"; }
-EV15A=34d9e0371d50da12   # first 16 hex of md5(the six harness sources, concatenated in SRCS order) as EV15a ran them
+classes() { echo "CLASS md5 (first 8) $(for f in $SRCS; do printf '%s %s · ' "$(basename "$f")" "$(cmd5 "$H/$f")"; done)the same files as EV15c's runs (EV15a's + the RED-U15 #205 rename and one println): $([ "$(srcs_md5)" = "$EV15C" ] && echo yes || echo no)"; }
+EV15C=9b8063cbe7443602   # first 16 hex of md5(the six harness sources, concatenated in SRCS order) as EV15c ran them (EV15a's: 34d9e0371d50da12)
 ALLSRC() { cat "$H"/ev15h/*.java exercise/SwapTest.java exercise/*/SwapTest.java; }
 # ---- tree
 log tree start
@@ -70,7 +70,7 @@ for c in $COLS; do sed -E 's/^ROW [a-z0-9-]+-1 /ROW /' "$P/$c-1.rows" > "$P/$c.r
   [ $same = yes ] || for k in $(seq 1 $N); do sed "s/^/run-varying $c-$k: /" "$P/$c-$k.rows" >> "$U/.r-table.run"; done; done
 log runs end
 cell() { /usr/bin/grep -E "^ROW $1-1 ev15h\.MockFakeTest#$2 " "$P/$1.rows" | sed -nE 's/.*\] (GREEN|RED).*/\1/p' | head -1; }
-METHODS="t1MockVerifyAny t1MockCaptor t1Fake t2MockStrictStub t2Fake t3Mock t3Fake t4PlainNewFake t4ContextFake"
+METHODS="t1MockVerifyAny t1MockCaptor t1Fake t2MockSortedStub t2Fake t3Mock t3Fake t4PlainNewFake t4ContextFake"
 { bash "$H/guard15.sh"; classes
   echo "TABLE — 4 columns (clean, P1 swap, P2 no Sort, P3 no @CacheEvict) x $(echo $METHODS | wc -w | tr -d ' ') tests of ev15h.MockFakeTest, $N runs per column; every cell read per METHOD from Surefire's XML (rows15.py); the $N runs of each column give the same rows: $(for c in $COLS; do printf '%s %s · ' $c "$(cat "$P/$c.same")"; done)"
   cat "$P/planted.txt" | sed 's/^/  /'
@@ -83,6 +83,7 @@ METHODS="t1MockVerifyAny t1MockCaptor t1Fake t2MockStrictStub t2Fake t3Mock t3Fa
   echo "the reds, each its own failure line (DETAIL: AssertJ's multi-line message joined by ' | ', from the XML):"
   for c in $COLS; do /usr/bin/grep -E "^ROW $c-1 ev15h\.MockFakeTest#" "$P/$c.rows" | /usr/bin/grep '\] RED ' | while read -r l; do m=$(echo "$l" | sed -E 's/^ROW [^ ]+ ev15h\.MockFakeTest#([A-Za-z0-9]+) .*/\1/')
       echo "  RED $c · $(style $m) · $m :: $(echo "$l" | sed -E 's/.*\] RED [A-Z]+ ([^ ]+) :: /\1 :: /')"; done; done
+  echo "  WHY p2-nosort · t2MockSortedStub is red, as the test printed it (P2 run 1): $(/usr/bin/grep -E '^EV15 T2 mock: ' "$P/p2-nosort-1.body" | head -1)"
   echo "maven exit / Downloading from per run: $(for c in $COLS; do k=1; while [ $k -le $N ]; do printf '%s-%s %s/%s · ' $c $k "$(sed -n 's/^MAVEN-EXIT //p' "$P/logs/$c-$k.log")" "$(/usr/bin/grep -c 'Downloading from' "$P/logs/$c-$k.log")"; k=$((k + 1)); done; done)"
 } > "$P/table.txt" 2>&1; pub "$P/table.txt" table
 # ---- proxy: the bean's class in the context and in plain new (clean run 1 and P3 run 1), the cache manager, and the source lines
@@ -100,6 +101,7 @@ METHODS="t1MockVerifyAny t1MockCaptor t1Fake t2MockStrictStub t2Fake t3Mock t3Fa
   echo "FAKE — harness/ev15h/FakeCustomers.java: the divergences, each DONE to the fake and its answer printed (FakeDivergencesTest, clean run 1); the $N clean runs agree: $(cat "$P/clean.same")"
   /usr/bin/grep -E '^EV15 FAKE ' "$P/clean-1.body" | sed 's/^/  /'
   echo "  the test's own result: $(/usr/bin/grep -E '^ROW clean-1 ev15h\.FakeDivergencesTest#' "$P/clean.rows" | sed -E 's/.*\] (GREEN|RED.*)/\1/')"
+  echo "  ORDER the T2 fake test cannot fail on order: it adds the names in name order (grep -n in MockFakeTest.java, t2Fake: $(awk '/void t2Fake\(/{f=1} f&&/repo\.add\(/{sub(/^[ \t]+/,""); print NR":"$0} f&&/^    }$/{exit}' "$H/ev15h/MockFakeTest.java" | paste -sd'|' -)) and the fake keeps insertion order (grep -n in FakeCustomers.java: $(/usr/bin/grep -nE 'rows\.add\(e\);|case "findAll" ->' "$H/ev15h/FakeCustomers.java" | sed -E 's/^([0-9]+):[[:space:]]*/\1:/' | paste -sd'|' -))"
   echo "  the methods the fake answers (grep -n 'case \"' in FakeCustomers.java): $(/usr/bin/grep -nE 'case "[A-Za-z]+" ->' "$H/ev15h/FakeCustomers.java" | sed -E 's/^([0-9]+):[[:space:]]*case "([A-Za-z]+)".*/\1:\2/' | paste -sd' ' -) · default: $(/usr/bin/grep -nE 'default -> throw new UnsupportedOperationException' "$H/ev15h/FakeCustomers.java" | cut -d: -f1)"
 } > "$P/fake.txt" 2>&1; pub "$P/fake.txt" fake
 # ---- w: the Mockito self-attach warning, per run; the POMs read
@@ -116,9 +118,9 @@ C3B="/Users/viveksingh/Downloads/Youtube Content/LearnProgrammingWithVivek/build
 { echo "C3 — Course 3 U15 *Mockito's Sharp Edges* (LIVE), the line byte-exact (grep -nF):"
   /usr/bin/grep -nF '> "A mock can only tell you the code does what you think. A fake can tell you it works."' "$C3B" | sed 's/^/  build-and-test\/scripts-and-decks\/15-mockito-sharp-edges.md:/'
   p1v=$(cell p1-swap t1MockVerifyAny); p1f=$(cell p1-swap t1Fake); p1c=$(cell p1-swap t1MockCaptor)
-  p2f=$(cell p2-nosort t2Fake); p2m=$(cell p2-nosort t2MockStrictStub); p3p=$(cell p3-noevict t4PlainNewFake); p3c=$(cell p3-noevict t4ContextFake)
+  p2f=$(cell p2-nosort t2Fake); p2m=$(cell p2-nosort t2MockSortedStub); p3p=$(cell p3-noevict t4PlainNewFake); p3c=$(cell p3-noevict t4ContextFake)
   echo "P1 swap: mock verify(save(any())) $p1v · fake read back $p1f · mock ArgumentCaptor $p1c -> $([ "$p1v $p1f" = 'GREEN RED' ] && echo 'AGREES with the line (the mock that checks only the call is green; the fake is red); scope: a mock that checks the argument (the captor) is red too' || echo 'DOES NOT match the planned cells')"
-  echo "P2 no Sort: fake $p2f · mock strict stub $p2m -> $([ "$p2f $p2m" = 'GREEN RED' ] && echo 'NEEDS A SCOPED SENTENCE: here the fake misses the bug and the mock catches it, because this fake ignores Sort (its divergence D1): A fake that does not keep a rule cannot catch its breach.' || echo 'DOES NOT match the planned cells')"
+  echo "P2 no Sort: fake $p2f · mock sorted stub $p2m -> $([ "$p2f $p2m" = 'GREEN RED' ] && echo 'NEEDS A SCOPED SENTENCE: here the fake misses the bug and the mock catches it, because this fake ignores Sort (its divergence D1): A fake that does not keep a rule cannot catch its breach.' || echo 'DOES NOT match the planned cells')"
   echo "P3 no @CacheEvict: plain new + fake $p3p · Spring context + fake $p3c -> $([ "$p3p $p3c" = 'GREEN RED' ] && echo 'NEEDS A SCOPED SENTENCE: neither double sees it outside Spring; only the context, where the cache proxy wraps CustomerRepository, goes red' || echo 'DOES NOT match the planned cells')"
 } > "$P/c3.txt" 2>&1; pub "$P/c3.txt" c3
 # ---- exercise

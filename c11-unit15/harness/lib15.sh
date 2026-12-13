@@ -33,6 +33,6 @@ body() { local log="$P/logs/$1.log"
 # style METHOD — one plain name per test style (the table's column label)
 style() { case "$1" in
   t1MockVerifyAny) echo "T1 mock, verify(save(any()))";; t1MockCaptor) echo "T1 mock, ArgumentCaptor";; t1Fake) echo "T1 fake, read back";;
-  t2MockStrictStub) echo "T2 mock, strict stub of findAll(Sort.by(name))";; t2Fake) echo "T2 fake, findAll";;
+  t2MockSortedStub) echo "T2 mock, stub of findAll(Sort.by(name)) only";; t2Fake) echo "T2 fake, findAll";;
   t3Mock) echo "T3 mock, willThrow 23505";; t3Fake) echo "T3 fake, unique name";;
   t4PlainNewFake) echo "T4 plain new + fake (no Spring)";; t4ContextFake) echo "T4 Spring context + fake";; *) echo "?";; esac; }

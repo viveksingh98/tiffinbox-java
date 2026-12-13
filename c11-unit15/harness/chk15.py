@@ -24,13 +24,13 @@ def rsub(T, k, rx, b):
     T = dict(T); T[k] = re.sub(rx, b, T[k], flags=re.M); return T
 COLS = ("clean", "p1-swap", "p2-nosort", "p3-noevict")
 STYLE = {"t1MockVerifyAny": "T1 mock, verify(save(any()))", "t1MockCaptor": "T1 mock, ArgumentCaptor", "t1Fake": "T1 fake, read back",
-         "t2MockStrictStub": "T2 mock, strict stub of findAll(Sort.by(name))", "t2Fake": "T2 fake, findAll", "t3Mock": "T3 mock, willThrow 23505",
+         "t2MockSortedStub": "T2 mock, stub of findAll(Sort.by(name)) only", "t2Fake": "T2 fake, findAll", "t3Mock": "T3 mock, willThrow 23505",
          "t3Fake": "T3 fake, unique name", "t4PlainNewFake": "T4 plain new + fake (no Spring)", "t4ContextFake": "T4 Spring context + fake"}
 # the cells as measured (EV15a; BLUE's u15-*.key.txt the same): every cell GREEN but these
-REDS = {("p1-swap", "t1MockCaptor"), ("p1-swap", "t1Fake"), ("p2-nosort", "t2MockStrictStub"), ("p3-noevict", "t4ContextFake")}
+REDS = {("p1-swap", "t1MockCaptor"), ("p1-swap", "t1Fake"), ("p2-nosort", "t2MockSortedStub"), ("p3-noevict", "t4ContextFake")}
 REDLINE = {("p1-swap", "t1MockCaptor"): "[T1 captor mealsPerDay] | expected: 2 |  but was: 120",
            ("p1-swap", "t1Fake"): "[T1 fake read back] | Expecting actual: |   Optional[Customer[name=Asha, mealsPerDay=120, pricePerMeal=2, mealType=VEG]] | to contain: |   Customer[name=Asha, mealsPerDay=2, pricePerMeal=120, mealType=VEG]",
-           ("p2-nosort", "t2MockStrictStub"): '[T2 mock] | Expecting actual: |   [] | to contain exactly (and in same order): |   ["Meera", "Ravi"]',
+           ("p2-nosort", "t2MockSortedStub"): '[T2 mock] | Expecting actual: |   [] | to contain exactly (and in same order): |   ["Meera", "Ravi"]',
            ("p3-noevict", "t4ContextFake"): '[T4 context + fake] | Expecting ArrayList: |   [] | to contain: |   ["Asha"]'}
 def cells(t):
     out = {}
@@ -51,7 +51,7 @@ def c_plants(T):
     for c, d in (("clean", "0"), ("p1-swap", "2"), ("p2-nosort", "2"), ("p3-noevict", "1")):
         if len(re.findall(rf"^  PLANTED {c} run \d+: CustomerRepository\.java vs the anchor's: {d} lines differ$", t, re.M)) != int(n): return False
     return "PUT BACK after the last run: CustomerRepository.java = the anchor's: yes" in t and "PLANT-FAIL" not in t
-def c_same(T): return "the same files as EV15a's runs: yes" in T["table"]
+def c_same(T): return "the same files as EV15c's runs (EV15a's + the RED-U15 #205 rename and one println): yes" in T["table"]
 def c_runs(T):
     m = re.search(r"give the same rows: clean (\w+) · p1-swap (\w+) · p2-nosort (\w+) · p3-noevict (\w+)", T["table"])
     return m is not None and all(x == "yes" for x in m.groups())
@@ -110,7 +110,7 @@ def c_c3(T): return ("  " + C3LINE + "\n") in T["c3"]
 def c_c3cells(T):
     t = T["c3"]
     return (re.search(r"^P1 swap: mock verify\(save\(any\(\)\)\) GREEN · fake read back RED · mock ArgumentCaptor RED -> AGREES", t, re.M) is not None
-            and re.search(r"^P2 no Sort: fake GREEN · mock strict stub RED -> NEEDS A SCOPED SENTENCE: .*A fake that does not keep a rule cannot catch its breach\.", t, re.M) is not None
+            and re.search(r"^P2 no Sort: fake GREEN · mock sorted stub RED -> NEEDS A SCOPED SENTENCE: .*A fake that does not keep a rule cannot catch its breach\.", t, re.M) is not None
             and re.search(r"^P3 no @CacheEvict: plain new \+ fake GREEN · Spring context \+ fake RED -> NEEDS A SCOPED SENTENCE", t, re.M) is not None)
 def exl(t, name):
     m = re.search(rf"^{re.escape(name)} \(package ev15x\.\w+\) · \[clean\] (green|red|none)(?: \([^\n]*?\))? · \[p1-swap\] (green|red|none)(?: \(.*\))? -> (SOLVED|NOT SOLVED)", t, re.M)
@@ -145,6 +145,17 @@ def c_stale(T):
     return ('   228:> "A mock can only tell you the code does what you think. A fake can tell you it works."' in s and
             '   388:> "A fake catches what a mock cannot.' in s and re.search(r'^   140:"In the next lesson, Mocks vs Fakes in Service Tests\.$', s, re.M) is not None)
 BADR = ["a fake always", "fakes catch everything", "the mock is wrong", "Course 3 was wrong", "-javaagent fixes", "with -javaagent the warning"]
+# RED-U15 #205: Mockito's "strict stubs" (Course 3 :298/:388) is another mechanism; the T2 mock is a stub of the sorted call only. The words
+# may stand only inside a quoted Course 3 line (line:> "…", as .r-stale.out lists them and README quotes :388). WHY/ORDER read off the lines.
+QUOTED = re.compile(r'\d+:> "[^`\n]*')
+OLDNAME = re.compile(r"strict[ -]?stub", re.I)
+def c_name(T):
+    texts = [T[k] for k in CAPS + ("readme", "src", "question")]
+    if any(OLDNAME.search(QUOTED.sub("", t)) for t in texts): return False
+    if "  CELL T2 mock, stub of findAll(Sort.by(name)) only " not in T["table"]: return False
+    if not re.search(r"^  WHY p2-nosort · t2MockSortedStub is red, as the test printed it \(P2 run 1\): EV15 T2 mock: findAll\(\) with no Sort is not stubbed; it answers \[\] \(Mockito's default answer\)$", T["table"], re.M): return False
+    if not re.search(r'^  ORDER the T2 fake test cannot fail on order: it adds the names in name order \(grep -n in MockFakeTest\.java, t2Fake: \d+:repo\.add\(new Customer\("Meera"[^|]*\|\d+:repo\.add\(new Customer\("Ravi"[^)]*\)\);\) and the fake keeps insertion order \(grep -n in FakeCustomers\.java: \d+:rows\.add\(e\);\|\d+:case "findAll" -> List\.copyOf\(rows\);\)$', T["fake"], re.M): return False
+    return "The T2 fake test cannot fail on order" in T["readme"] and "Why the P2 mock cell is red" in T["readme"]
 def c_readme(T):
     r = T["readme"]
     return (len(r) > 800 and not any(b.lower() in r.lower() for b in BADR) and "A fake that does not keep a rule cannot catch its breach." in r
@@ -153,12 +164,12 @@ CHECKS = [
     ("tree = the anchor (unit 14's after)", c_tree, lambda T: sub(T, "tree", "equal: yes", "equal: no"), "the tree ids differ"),
     ("S11.39 no harness class under com.tiffinbox", c_s1139, lambda T: dict(T, src=T["src"] + "\n=== planted\npackage com.tiffinbox.web;\n@Configuration\nclass FakeRepoConfig {}\n"), "a harness @Configuration class in com.tiffinbox.web"),
     ("plants applied, put back", c_plants, lambda T: sub(T, "table", "= the anchor's: yes", "= the anchor's: no"), "the file not put back"),
-    ("the same harness files", c_same, lambda T: sub(T, "table", "the same files as EV15a's runs: yes", "the same files as EV15a's runs: no"), "a harness file changed after EV15a"),
+    ("the same harness files", c_same, lambda T: sub(T, "table", "println): yes", "println): no"), "a harness file changed after EV15c"),
     ("runs agree per column", c_runs, lambda T: sub(T, "table", "p2-nosort yes ·", "p2-nosort no ·"), "P2's runs differ"),
     ("cells: plant + test style", c_cells, lambda T: rsub(T, "table", r"^(  CELL T1 fake, read back +\| clean GREEN \| P1 swap )RED ", r"\1GREEN "), "P1's fake red credited GREEN"),
-    ("cells: plant + test style", c_cells, lambda T: sub(T, "table", "| t2Fake\n", "| t2MockStrictStub\n"), "a cell credited to the wrong test style"),
+    ("cells: plant + test style", c_cells, lambda T: sub(T, "table", "| t2Fake\n", "| t2MockSortedStub\n"), "a cell credited to the wrong test style"),
     ("clean column 9/9", c_clean, lambda T: rsub(T, "table", r"^(  CELL T3 mock, willThrow 23505 +\| clean )GREEN", r"\1RED  "), "a red cell in the clean column"),
-    ("green cell has a red sibling", c_sibling, lambda T: rsub(T, "table", r"^(  CELL T2 mock, strict stub of findAll\(Sort\.by\(name\)\) +\| clean GREEN \| P1 swap GREEN \| P2 no Sort )RED ", r"\1GREEN"), "P2's row with no red cell"),
+    ("green cell has a red sibling", c_sibling, lambda T: rsub(T, "table", r"^(  CELL T2 mock, stub of findAll\(Sort\.by\(name\)\) only +\| clean GREEN \| P1 swap GREEN \| P2 no Sort )RED ", r"\1GREEN"), "P2's row with no red cell"),
     ("red lines per plant + method", c_redlines, lambda T: sub(T, "table", "  RED p2-nosort · T2 mock", "  RED p1-swap · T2 mock"), "P2's red credited to P1"),
     ("red lines per plant + method", c_redlines, lambda T: sub(T, "table", "expected: 2 |  but was: 120", "expected: 2 |  but was: 12"), "a red line one character off"),
     ("Surefire's attribution hazard", c_hazard, lambda T: sub(T, "table", "classname ev15h.MockFakeTest 8 ·", "classname ev15h.MockFakeTest 9 ·"), "the XML attribution changed"),
@@ -170,7 +181,7 @@ CHECKS = [
     ("W: the warning + the POMs", c_warn, lambda T: sub(T, "w", "javaagent lines in the POMs: 0", "javaagent lines in the POMs: 1"), "an agent in the POMs"),
     ("W: the warning + the POMs", c_warn, lambda T: rsub(T, "w", r"(per run \(grep -c\): clean-1 )1", r"\g<1>2"), "the warning twice in a run"),
     ("C3: Course 3's line byte-exact", c_c3, lambda T: sub(T, "c3", "A fake can tell you it works.\"", "A fake can tell you that it works.\""), "a word added to the LIVE line"),
-    ("C3: each cell against the line", c_c3cells, lambda T: rsub(T, "c3", r"^(P2 no Sort: fake GREEN · mock strict stub RED -> )NEEDS A SCOPED SENTENCE", r"\1AGREES"), "P2 said to agree unscoped"),
+    ("C3: each cell against the line", c_c3cells, lambda T: rsub(T, "c3", r"^(P2 no Sort: fake GREEN · mock sorted stub RED -> )NEEDS A SCOPED SENTENCE", r"\1AGREES"), "P2 said to agree unscoped"),
     ("X1: each answer's two runs vs QUESTION.txt", c_ex, lambda T: sub(T, "question", "NEAR MISS [clean green · swap green] near-miss-any-entity-class", "NEAR MISS [clean green · swap red] near-miss-any-entity-class"), "a verdict untrue to its swap line"),
     ("X1: each answer's two runs vs QUESTION.txt", c_ex, lambda T: rsub(T, "exercise", r"^(near-miss-captor-name-only .*) -> NOT SOLVED.*$", r"\1 -> SOLVED"), "a near miss read as SOLVED"),
     ("X1: both runs read", c_exboth, lambda T: rsub(T, "exercise", r"^(shipped \(package ev15x\.broken\) · \[clean\] green) · \[p1-swap\] green", r"\1"), "one exit read alone"),
@@ -182,6 +193,9 @@ CHECKS = [
     ("offline", c_offline, lambda T: rsub(T, "table", r"(clean-1 \d+/)0", r"\g<1>3"), "a download"),
     ("scan + secrets", c_scan, lambda T: sub(T, "scan", "secrets15u exit 0", "secrets15u exit 1"), "secrets exit 1"),
     ("stale hunt", c_stale, lambda T: rsub(T, "stale", r"^   388:[^\n]*\n", ""), "Course 3's :388 not listed"),
+    ("RED-U15 #205/#206: the sorted stub named truly, why red, order", c_name, lambda T: sub(T, "table", "stub of findAll(Sort.by(name)) only", "strict stub of findAll(Sort.by(name))"), "the RED-U15 #205 name back in the table"),
+    ("RED-U15 #205/#206: the sorted stub named truly, why red, order", c_name, lambda T: sub(T, "readme", "mock sorted stub RED", "mock strict stub RED"), "the RED-U15 #205 name back in the README"),
+    ("RED-U15 #205/#206: the sorted stub named truly, why red, order", c_name, lambda T: rsub(T, "fake", r"^  ORDER [^\n]*\n", ""), "the order line missing"),
     ("README", c_readme, lambda T: dict(T, readme=T["readme"].replace("A fake that does not keep a rule cannot catch its breach.", "A fake catches what a mock cannot.")), "P2's scoped sentence replaced by an unscoped one"),
 ]
 ok = 0

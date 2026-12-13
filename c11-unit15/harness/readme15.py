@@ -17,6 +17,8 @@ con_in = need("table", r"^  (CONSOLE Tests run: 9, .* -- in ev15h\.MockFakeTest\
 cellrows = allm("table", r"^  CELL (.+?) +\| clean (\w+) +\| P1 swap (\w+) +\| P2 no Sort (\w+) +\| P3 no evict (\w+) +\| (\w+)$")
 cols = allm("table", r"^  COLUMN ([a-z0-9-]+): (green \d+ · red \d+)")
 reds = allm("table", r"^  RED ([a-z0-9-]+) · (.+?) · (\w+) :: \S+ :: (.*)$")
+why = need("table", r"^  WHY p2-nosort · t2MockSortedStub is red, as the test printed it \(P2 run 1\): (EV15 T2 mock: .*)$")
+order = need("fake", r"^  ORDER (the T2 fake test cannot fail on order: .*)$")
 ctx = need("proxy", r"^  EV15 T4 context: bean class (\S+) ·"); plain = need("proxy", r"^  EV15 T4 plain new: bean class (\S+ · AOP proxy \w+)")
 adv = need("proxy", r"^  EV15 T4 context: the proxy's advisors (.*)$"); cm = need("proxy", r"^  EV15 T4 context: cache manager (.*)$")
 src = need("proxy", r"^source: CustomerRepository\.java in \.\./c11-unit14/after \(grep -n\): (.*)$")
@@ -41,12 +43,14 @@ out = ["# Course 11 · Unit 15 — Mocks vs Fakes in Service Tests (a harness un
  f"- Read per METHOD from Surefire's XML. The hazard: Surefire's console line says `{con_in}` (and 0 in the outer class); the XML: {xmlat}.",
  "", "| test style | clean | P1 swap | P2 no Sort | P3 no @CacheEvict |", "|---|---|---|---|---|"] + \
  [f"| {s} | {a} | {b} | {c} | {d} |" for s, a, b, c, d, _ in cellrows] + [""] + [f"- column {c}: {v}" for c, v in cols] + \
- ["- The reds, each its own line:"] + [f"  - {c} · {s}: `{l[:220]}`" for c, s, _, l in reds] + ["",
+ ["- The reds, each its own line:"] + [f"  - {c} · {s}: `{l[:220]}`" for c, s, _, l in reds] + [
+ f"- Why the P2 mock cell is red, as the test printed it in P2 run 1: `{why}` — the mock is stubbed for `findAll(Sort.by(\"name\"))` only; with the Sort removed the code calls the unstubbed `findAll()` and the plain assertion fails.", "",
  "## P3 — the cache proxy, measured",
  f"- In the harness's Spring context the bean's class is `{ctx}`; its advisors: {adv}; the cache manager: {cm} (the harness context's own, `MockFakeTest.java`: {hcfg} — not TiffinBoxApp's, whose `@EnableCaching` is at `TiffinBoxApp.java:{app}`; the app's own cache manager is not measured here).",
  f"- With plain `new`: `{plain}` — no proxy printed, and the P3 column's plain-new cell is green with the eviction removed; the same fake in the context goes red.",
  f"- What is proxied and by which annotation, read from `CustomerRepository.java`: {src}.", "",
- "## The fake's divergences (S11.43), each done to the fake and printed by the harness"] + [f"- {d}" for d in fake] + ["",
+ "## The fake's divergences (S11.43), each done to the fake and printed by the harness"] + [f"- {d}" for d in fake] + [
+ f"- {order[0].upper() + order[1:]} — so it says nothing about order (P2's green fake cell).", "",
  "## W — the Mockito self-attach warning",
  f"- As it prints now: `{warn[:200]}` — per run: {per}.",
  f"- The POMs: {pom}; `javaagent` lines: {ja}. `-javaagent` in `argLine` is NOT MEASURED (a POM change; the quoting for a path with a space is unproven) — CARRIED, not shown.", "",

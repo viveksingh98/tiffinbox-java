@@ -78,11 +78,12 @@ class MockFakeTest {
 
     // ---- T2: every customer, by name
     @Test
-    void t2MockStrictStub() throws Exception {
+    void t2MockSortedStub() throws Exception {
         var customers = mock(CustomerEntityRepository.class);
         given(customers.findAll(Sort.by("name"))).willReturn(List.of(new CustomerEntity("Meera", 1, 100, MealType.VEG), new CustomerEntity("Ravi", 2, 120, MealType.VEG)));
+        System.out.println("EV15 T2 mock: findAll() with no Sort is not stubbed; it answers " + customers.findAll() + " (Mockito's default answer)");
         assertThat(new CustomerRepository(customers, EVENTS).findAll()).extracting(Customer::name).as("T2 mock").containsExactly("Meera", "Ravi");
-        System.out.println("EV15 T2 mock strict stub findAll(Sort.by(\"name\")) GREEN");
+        System.out.println("EV15 T2 mock, stub of findAll(Sort.by(\"name\")) only GREEN");
     }
 
     @Test
