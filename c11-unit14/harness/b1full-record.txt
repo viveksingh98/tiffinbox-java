@@ -1,0 +1,33 @@
+# B1 FULL SCOPE record (EV14b 2026-12-13, ORCHESTRATOR RULING 1): harness b1full_14.sh, scratch tree = c11-tiffinbox at d4730f6 + CustomerQueryCountTest (the frozen edit set, harness/edit/u14-edit-set.diff), offline seed clone, Docker off, Surefire default-test, -Dtest = the 20 classes on the guard's context key (every @TiffinBoxSpringTest class, none with a key-changing annotation; census: 1 context per run). Runs overlapped other scratch Maven runs (load ~8): the batch was run under load.
+EXPECT b1full: 30 runs of 20 classes [ApiVersionTest,AuthorityNamesTest,BillingRunsTest,ConditionalGetTest,CustomerFieldsTest,CustomerQueryCountTest,DefaultLogoutTest,InputHardeningTest,KitchenHierarchyTest,MethodSecurityTest,OAuth2AccountLinkTest,OpenApiSpecTest,OrderPagesTest,OrderResourcesTest,OwnerRoutesTest,OwnershipTest,RetiredRouteTest,RouteCoverageTest,SecurityTestToolkitTest,TiffinBoxRestDocsTest] · each run maven 0 · every class 0 F 0 E · guard line prepareStatementCount 1 · census 1 context
+b1full run 1: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 2: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 3: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 4: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 5: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 6: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 7: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 8: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 9: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 10: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 11: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 12: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 13: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 14: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 15: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 16: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 17: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 18: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 19: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 20: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 21: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 22: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 23: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 24: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 25: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 26: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 27: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 28: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 29: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 30: green · maven 0 · classes 20 · tests 80 · F 0 · E 0 · prepareStatementCount 1 · context cache: 1 contexts loaded · Downloading from 0
+B1FULL tally: green 30 / red 0 of 30 · classes 20 · machine time (run-varying, never in a capture) 845 s

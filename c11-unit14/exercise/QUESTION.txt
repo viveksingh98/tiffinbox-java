@@ -1,0 +1,4 @@
+QUESTION: This test renames Ravi to Meera and passes. Make it catch the taken name.
+SHIPPED: CustomerRenameTest.java - @DataJpaTest on the data slice; it renames Ravi to Meera (a name Flyway's seed already holds; customer names are unique) and asserts nothing. The UPDATE waits in the persistence context until a flush, and the test's transaction rolls back before any flush, so the database never sees it: green, and it cannot fail.
+CHANGED: the free run sets ONE JVM system property in the test JVM, -Dev14x.to=Nobody (a name nobody holds; scratch only). Each answer class is copied as package ev14x.<answer> and run twice: taken (as written) and free.
+SOLVED means: GREEN on the taken name AND RED BY AN ASSERTION FAILURE on the free name (the check can fail), read per method from Surefire's XML (tests / failures / errors), never an exit alone.

@@ -1,0 +1,10 @@
+# Course 10, unit 26: the profile "opaque" - TiffinBox's API asks the LOCAL provider's realm "tiffinbox" about every bearer token
+# (RFC 7662 introspection) instead of checking a signature. The client-id is the realm's introspection client; its secret comes from the
+# config tree (secrets/spring/security/oauth2/resourceserver/opaquetoken/client-secret), never from this file.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        opaquetoken:
+          introspection-uri: http://127.0.0.1:18885/realms/tiffinbox/protocol/openid-connect/token/introspect
+          client-id: tiffinbox-rs
