@@ -1,0 +1,11 @@
+--- a/CustomerRepository.java
++++ b/CustomerRepository.java
+@@ -101,7 +101,7 @@
+      */
+     @Cacheable(cacheNames = "customers", sync = true)
+     public List<Customer> findAll() throws SQLException {
+-        return customers.findAll(Sort.by("name")).stream().map(CustomerRepository::toRecord)
++        return customers.findAll().stream().map(CustomerRepository::toRecord)
+                 .collect(Collectors.toCollection(ArrayList::new));
+     }
+ 

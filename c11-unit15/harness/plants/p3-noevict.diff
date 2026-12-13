@@ -1,0 +1,10 @@
+--- a/CustomerRepository.java
++++ b/CustomerRepository.java
+@@ -156,7 +156,6 @@
+      * <p>Course 8, unit 08: every entry of the "customers" cache is removed once add returns (allEntries: the list's key is not
+      * add's argument), so the next findAll reads the table again, the new row in it.
+      */
+-    @CacheEvict(cacheNames = "customers", allEntries = true)
+     @Transactional(rollbackFor = SQLException.class)
+     public void add(Customer customer) throws SQLException {
+         try {

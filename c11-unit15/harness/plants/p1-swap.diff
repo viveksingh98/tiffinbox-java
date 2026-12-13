@@ -1,0 +1,11 @@
+--- a/CustomerRepository.java
++++ b/CustomerRepository.java
+@@ -160,7 +160,7 @@
+     @Transactional(rollbackFor = SQLException.class)
+     public void add(Customer customer) throws SQLException {
+         try {
+-            customers.save(new CustomerEntity(customer.name(), customer.mealsPerDay(), customer.pricePerMeal(),
++            customers.save(new CustomerEntity(customer.name(), customer.pricePerMeal(), customer.mealsPerDay(),
+                     MealType.valueOf(customer.mealType())));
+             events.publishEvent(new CustomerAdded(customer));
+         } catch (DataIntegrityViolationException e) {

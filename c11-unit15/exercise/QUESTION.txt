@@ -1,0 +1,11 @@
+QUESTION: The swap ships green. Make the mock test catch it.
+SHIPPED: SwapTest.java - a Mockito mock of CustomerEntityRepository, then verify(customers).save(any()): it checks THAT save was called, not WHAT was saved, so it is green on the clean code AND green with price and meals swapped.
+THE SWAP: harness/plants/p1-swap.diff - in CustomerRepository.add, the CustomerEntity is built with pricePerMeal where mealsPerDay goes and mealsPerDay where pricePerMeal goes (one line; applied to a scratch copy only, never the anchor).
+SOLUTION: Capture the saved entity with an ArgumentCaptor and assert meals 2 and price 120.
+FILE: solution/SwapTest.java - ArgumentCaptor<CustomerEntity>, then getMealsPerDay() is 2 and getPricePerMeal() is 120.
+ALSO ACCEPTED [clean green · swap red] also-arg-that - verify(customers).save(argThat(e -> e.getMealsPerDay() == 2 && e.getPricePerMeal() == 120)): Mockito's matcher form, one line.
+SOLVED means: green on the clean code AND red on the swap, each read per method from Surefire's XML. Read both runs, never an exit alone.
+NEAR MISS [clean red · swap red] near-miss-entity-equals - verify(customers).save(new CustomerEntity("Asha", 2, 120, VEG)): red on the swap, but red on the clean code too: CustomerEntity declares no equals (grep count 0), so Mockito's equality check compares the test's object with the one the code saved by identity, and in both runs they are two objects.
+NEAR MISS [clean green · swap green] near-miss-captor-name-only - the solution's captor, asserting only the name "Asha": the name is not what the swap changes, so it is green in both runs.
+NEAR MISS [clean green · swap green] near-miss-any-entity-class - verify(customers).save(any(CustomerEntity.class)): a type check, green in both runs.
+NEAR MISS [clean green · swap green] near-miss-no-more-interactions - the shipped test plus verifyNoMoreInteractions(customers): it checks no other call was made, green in both runs.

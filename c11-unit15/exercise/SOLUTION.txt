@@ -1,0 +1,2 @@
+SOLUTION: Capture the saved entity with an ArgumentCaptor and assert meals 2 and price 120.
+FILE: solution/SwapTest.java
