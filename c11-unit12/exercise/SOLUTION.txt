@@ -1,0 +1,4 @@
+SOLUTION: Start the app on a random port, send the request with the JDK's HttpClient, keep the same assertion.
+FILE: solution/SessionCookieSameSiteTest.java - RANDOM_PORT, java.net.http.HttpClient to /dashboard, the assertion line unchanged.
+SOLVED means: green as shipped, with a Set-Cookie header that holds SameSite=Lax printed; RED with the attribute removed, its Set-Cookie printed without SameSite. Read off the printed lines and Surefire's per-class result, never an exit alone.
+NEAR MISSES (each ONE thing changed): near-miss-weakened (the socket test, the assertion weakened to "a cookie exists": isNotEmpty) · near-miss-httponly (the socket test asserting HttpOnly only) · near-miss-mockmvc-exists (MockMvc kept, the assertion "a cookie exists": isNotEmpty).
