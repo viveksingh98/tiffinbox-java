@@ -32,7 +32,8 @@ class Ev18hNoFiltersTest {
         int rows = -1;
         try { rows = directory.visibleCustomers().size(); } catch (Throwable e) { t = e; }
         System.out.println("U18 FILTERS addFilters = false: CustomerDirectory.visibleCustomers() (its @PostFilter) with nobody signed in: "
-                + (t == null ? "returned " + rows + " rows" : "threw " + t.getClass().getName() + ": " + t.getMessage()));
+                + (t == null ? "returned " + rows + " rows" : "threw " + t.getClass().getName() + ": " + t.getMessage()
+                + " · its cause " + (t.getCause() == null ? "none" : t.getCause().getClass().getName())));
         assertThat(t).as("the @PostFilter still evaluated").isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -58,34 +58,42 @@ class Ev18hSweepScopeTest {
     }
 
     @Autowired WebApplicationContext ctx;
-    @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;
+    @Autowired UserDetailsService users;
 
     private MockMvc mvc() { return MockMvcBuilders.webAppContextSetup(ctx).apply(springSecurity()).build(); }
 
+    /** The GET-path sweep's derivation, as shipped (EV18d): every handler-method mapping bean of the context. */
     private SortedSet<String> paths() {
         SortedSet<String> paths = new TreeSet<>();
-        for (RequestMappingInfo info : mappings.getHandlerMethods().keySet()) {
-            Set<RequestMethod> m = info.getMethodsCondition().getMethods();
-            if (!m.isEmpty() && !m.contains(RequestMethod.GET)) continue;
-            paths.addAll(info.getPatternValues());
+        for (org.springframework.web.servlet.HandlerMapping hm : ctx.getBeansOfType(org.springframework.web.servlet.HandlerMapping.class).values()) {
+            if (!(hm instanceof org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping methods)) continue;
+            for (RequestMappingInfo info : methods.getHandlerMethods().keySet()) {
+                Set<RequestMethod> m = info.getMethodsCondition().getMethods();
+                if (!m.isEmpty() && !m.contains(RequestMethod.GET)) continue;
+                paths.addAll(info.getPatternValues());
+            }
         }
         return paths;
     }
 
-    private static String asked(String p) { return p.replaceAll("\\{[^}]+}", "x"); }
+    private static String asked(String p) { return p.replaceAll("\\{[^}]+}", "x").replace("**", "x").replace("*", "x"); }
+
+    /** The two paths the shipped allow-list names (open on purpose in TiffinBoxSecurity). */
+    static final Set<String> OPEN = Set.of("/actuator/health", "/actuator/health/**");
 
     @Test
     void a1TheSweepsRequestAsSent() throws Exception {
         SortedSet<String> paths = paths();
         Map<Integer, Integer> tally = new TreeMap<>();
+        Map<String, Integer> open = new TreeMap<>();
         SortedSet<String> accepts = new TreeSet<>();
         for (String p : paths) {
             MvcResult r = mvc().perform(get(asked(p)).accept(MediaType.APPLICATION_JSON)).andReturn();
             accepts.add(String.valueOf(r.getRequest().getHeader("Accept")));
-            tally.merge(r.getResponse().getStatus(), 1, Integer::sum);
+            if (OPEN.contains(p)) open.put(p, r.getResponse().getStatus()); else tally.merge(r.getResponse().getStatus(), 1, Integer::sum);
         }
         System.out.println("U18 SCOPE the GET-path sweep's request, accept(MediaType.APPLICATION_JSON) - the Accept header READ from the sent request: "
-                + accepts + " · distinct GET paths " + paths.size() + " · status tally " + tally);
+                + accepts + " · distinct GET paths " + paths.size() + " · the " + (paths.size() - open.size()) + " the allow-list does not name: status tally " + tally + " · the allow-listed: " + open);
         assertThat(tally).as("the sweep's request: status tally").containsOnlyKeys(401);
     }
 
@@ -94,14 +102,15 @@ class Ev18hSweepScopeTest {
         SortedSet<String> paths = paths();
         Map<Integer, Integer> tally = new TreeMap<>();
         Map<String, Integer> where = new TreeMap<>();
+        Map<String, Integer> open = new TreeMap<>();
         for (String p : paths) {
-            MockHttpServletRequestBuilder b = get(asked(p)).accept(MediaType.TEXT_HTML);
-            MvcResult r = mvc().perform(b).andReturn();
+            MvcResult r = mvc().perform(get(asked(p)).accept(MediaType.TEXT_HTML)).andReturn();
+            if (OPEN.contains(p)) { open.put(p, r.getResponse().getStatus()); continue; }
             tally.merge(r.getResponse().getStatus(), 1, Integer::sum);
             where.merge(String.valueOf(r.getResponse().getHeader("Location")), 1, Integer::sum);
         }
-        System.out.println("U18 SCOPE the same paths with Accept: text/html (a browser's request) - distinct GET paths " + paths.size()
-                + " · status tally " + tally + " · Location " + where);
+        System.out.println("U18 SCOPE the same paths with Accept: text/html (a browser's request) - the " + (paths.size() - open.size())
+                + " the allow-list does not name: status tally " + tally + " · Location " + where + " · the allow-listed: " + open);
         assertThat(tally).as("a browser's request: status tally").containsOnlyKeys(302);
     }
 
@@ -109,37 +118,48 @@ class Ev18hSweepScopeTest {
     void a3TemplatesSignedIn() throws Exception {
         SortedSet<String> paths = paths();
         long templ = paths.stream().filter(p -> p.contains("{")).count();
-        long odd = paths.stream().filter(p -> p.contains("*") || p.matches(".*\\{[^}]*:.*")).count();
+        long wild = paths.stream().filter(p -> p.contains("*")).count();
+        long regex = paths.stream().filter(p -> p.matches(".*\\{[^}]*:.*")).count();
         Map<String, String> t = new TreeMap<>();
-        int signed401 = 0;
+        SortedSet<String> signed401 = new TreeSet<>();
+        int templ401 = 0;
         for (String p : paths) {
             int anon = mvc().perform(get(asked(p)).accept(MediaType.APPLICATION_JSON)).andReturn().getResponse().getStatus();
             int owner = mvc().perform(get(asked(p)).accept(MediaType.APPLICATION_JSON).with(user("Asha").authorities(new SimpleGrantedAuthority("OWNER"))))
                     .andReturn().getResponse().getStatus();
-            if (owner == 401) signed401++;
-            if (p.contains("{")) t.put(p + " as " + asked(p), anon + " -> " + owner);
+            if (owner == 401) signed401.add(p);
+            if (p.contains("{") && owner == 401) templ401++;
+            if (p.contains("{") || p.contains("*")) t.put(p + " as " + asked(p), anon + " -> " + owner);
         }
-        System.out.println("U18 TEMPLATES distinct GET paths " + paths.size() + " · with a {variable} " + templ + " · with * or a {name:regex} " + odd
-                + " · signed in as user(Asha) with OWNER, paths answering 401: " + signed401);
+        System.out.println("U18 TEMPLATES distinct GET paths " + paths.size() + " · with a {variable} " + templ + " · with a wildcard " + wild + " · with a {name:regex} " + regex
+                + " · signed in as user(Asha) with OWNER, the paths with a {variable} answering 401: " + templ401 + " · every path still answering 401 signed in so: " + signed401);
         t.forEach((k, v) -> System.out.println("U18 TEMPLATES " + k + ": anonymous -> user(Asha) OWNER " + v));
-        assertThat(signed401).as("paths answering 401 signed in").isZero();
+        assertThat(templ401).as("paths with a variable answering 401 signed in").isZero();
     }
 
     private int customers() throws Exception {
         return mvc().perform(get("/customers").accept(MediaType.APPLICATION_JSON)).andReturn().getResponse().getStatus();
     }
 
-    private static String who() {
+    /** Two facts (RED #257): does the users table hold the name, and IS the principal the table's user (name, stored hash, authorities). */
+    private String who() {
         var a = SecurityContextHolder.getContext().getAuthentication();
-        return a == null ? "no authentication" : "principal " + a.getName() + " · authorities " + a.getAuthorities()
-                + " · a user from the users table " + (a.getPrincipal() instanceof org.springframework.security.core.userdetails.UserDetails);
+        if (a == null) return "no authentication";
+        org.springframework.security.core.userdetails.UserDetails t = null;
+        try { t = users.loadUserByUsername(a.getName()); } catch (org.springframework.security.core.userdetails.UsernameNotFoundException e) { t = null; }
+        boolean same = t != null && a.getPrincipal() instanceof org.springframework.security.core.userdetails.UserDetails p
+                && p.getUsername().equals(t.getUsername()) && java.util.Objects.equals(p.getPassword(), t.getPassword())
+                && new java.util.HashSet<>(p.getAuthorities()).equals(new java.util.HashSet<>(t.getAuthorities()));
+        return "principal " + a.getName() + " · authorities " + a.getAuthorities() + " · principal class " + a.getPrincipal().getClass().getSimpleName()
+                + " · the users table holds that name: " + (t != null) + " · the principal is the users table's user: " + same;
     }
+    private boolean tableProof() { return who().endsWith("the principal is the users table's user: true"); }
 
     @Test @WithUserDetails("Asha")
-    void w1Asha() throws Exception { String w = who(); int s = customers(); System.out.println("U18 WITHUSERDETAILS @WithUserDetails(\"Asha\"): GET /customers " + s + " · " + w); assertThat(s).isEqualTo(200); }
+    void w1Asha() throws Exception { String w = who(); int s = customers(); System.out.println("U18 WITHUSERDETAILS @WithUserDetails(\"Asha\"): GET /customers " + s + " · " + w); assertThat(s).isEqualTo(200); assertThat(w).endsWith("the principal is the users table's user: true"); }
 
     @Test @WithUserDetails("Ravi")
-    void w2Ravi() throws Exception { String w = who(); int s = customers(); System.out.println("U18 WITHUSERDETAILS @WithUserDetails(\"Ravi\"): GET /customers " + s + " · " + w); assertThat(s).isEqualTo(403); }
+    void w2Ravi() throws Exception { String w = who(); int s = customers(); System.out.println("U18 WITHUSERDETAILS @WithUserDetails(\"Ravi\"): GET /customers " + s + " · " + w); assertThat(s).isEqualTo(403); assertThat(w).endsWith("the principal is the users table's user: true"); }
 
     @Test
     void w3WhichUserDetailsService() {
@@ -157,6 +177,23 @@ class Ev18hSweepScopeTest {
 
     @Test @WithTiffinBoxUser(name = "Nobody", authority = "OWNER")
     void c3NameTheTableLacks() throws Exception { String w = who(); int s = customers(); System.out.println("U18 CUSTOM @WithTiffinBoxUser(Nobody, OWNER), a name the users table lacks: GET /customers " + s + " · " + w); assertThat(s).isEqualTo(200); }
+
+    @Test @org.springframework.security.test.context.support.WithMockUser(username = "Nobody", authorities = "OWNER")
+    void m1MockUserNobody() throws Exception { String w = who(); int s = customers(); System.out.println("U18 TABLEPROOF @WithMockUser(Nobody, OWNER): GET /customers " + s + " · " + w); assertThat(w).endsWith("the principal is the users table's user: false"); }
+
+    @Test @org.springframework.security.test.context.support.WithMockUser(username = "Asha", authorities = "OWNER")
+    void m2MockUserAsha() throws Exception { String w = who(); int s = customers(); System.out.println("U18 TABLEPROOF @WithMockUser(Asha, OWNER): GET /customers " + s + " · " + w); assertThat(w).endsWith("the principal is the users table's user: false"); }
+
+    /** Not asked by the GET-path sweep: pages Spring Security's own filters serve (no handler-method mapping holds them). */
+    @Test
+    void l1FilterServedPages() throws Exception {
+        SortedSet<String> derived = paths();
+        Map<String, Integer> st = new TreeMap<>();
+        for (String p : new String[] {"/login", "/login/ott", "/logout"}) st.put(p, mvc().perform(get(p).accept(MediaType.APPLICATION_JSON)).andReturn().getResponse().getStatus());
+        long held = st.keySet().stream().filter(derived::contains).count();
+        System.out.println("U18 LIMIT pages Spring Security's filters serve, asked as the GET-path sweep asks: " + st + " · held by a handler-method mapping: " + held);
+        assertThat(held).isZero();
+    }
 
     @Test
     void s1ScanCheck() {

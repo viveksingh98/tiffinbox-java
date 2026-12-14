@@ -3,8 +3,8 @@
 # @TiffinBoxSpringTest key: census +0) + every class on that key (read off the test sources: @TiffinBoxSpringTest with no key-changing
 # annotation = 22 incl. the sweep). Package runner (Surefire default-test), N = 30, Docker off, offline.
 S="${S:?the scratch folder holding the tree b1f/ (= after/, no target/), the seed m2/, logs/ and b1f-classes.txt}"; H="$(cd "$(dirname "$0")" && pwd)"; CL=$(cat "$S/b1f-classes.txt"); n=$(echo "$CL" | tr ',' '\n' | wc -l | tr -d ' ')
-SW='^U18 SWEEP GET or no-method-condition mapping x pattern pairs 23 · distinct paths 21 · asked anonymously 21 · 401 x21 · other \{\} · allow-list \{\}$'
-echo "EXPECT b1full: 30 runs of $n classes [$CL] · each run maven 0 · every class 0 F 0 E · the U18 SWEEP line 'pairs 23 · distinct paths 21 · asked anonymously 21 · 401 x21 · other {} · allow-list {}' · U17 committed/transactional/rollback lines 1/1/1 · census 1 context"
+SW='^U18 SWEEP GET or no-method-condition mapping x pattern pairs 27 · distinct paths 25 · asked anonymously 25 · 401 x23 · other \{/actuator/health=200, /actuator/health/\*\*=404\} · allow-list \{/actuator/health=.*/actuator/health/\*\*=.*\}$'
+echo "EXPECT b1full: 30 runs of $n classes [$CL] · each run maven 0 · every class 0 F 0 E · the U18 SWEEP line 'pairs 27 · distinct paths 25 · asked anonymously 25 · 401 x23 · other {/actuator/health=200, /actuator/health/**=404} · allow-list {the two, with reasons}' · U17 committed/transactional/rollback lines 1/1/1 · census 1 context"
 g=0; r=0; t0=$(date +%s)
 for i in $(seq 1 30); do
   "$H/b1mvn18.sh" b1f b1f-$i off -pl tiffinbox-web -am test -Dtest="$CL" -Dsurefire.failIfNoSpecifiedTests=false "-DargLine=-Duser.language=en -Duser.country=US" >/dev/null 2>&1; rc=$?

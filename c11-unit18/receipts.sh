@@ -40,12 +40,34 @@ SW=tiffinbox-web/src/test/java/com/tiffinbox/web/GetPathSweepTest.java; SEC=tiff
 cpt after h; mkdir -p "$P/h/tiffinbox-web/src/test/java/ev18h"; cp "$H"/ev18h/*.java "$P/h/tiffinbox-web/src/test/java/ev18h/"
 # the PLANTS (each a copy of after/ or h, ONE kind of change; a check that CAN fail). s1-s6 + sa: the shipped GET-path sweep; sm, ss: the harness.
 cpt after s1; perl -0pi -e 's/(\n(\s*)\.requestMatchers\("\/revenue", "\/dashboard"\)\.hasAuthority\("OWNER"\))/\n$2.requestMatchers("\/revenue").permitAll()   \/\/ ev18 PLANT s1: one GET path opened$1/' "$P/s1/$SEC"
-cpt after s2; perl -pi -e 's/static final Map<String, String> ALLOWED = Map\.of\(\);/static final Map<String, String> ALLOWED = Map.of("\/revenue", "ev18 PLANT s2: an entry for a path that answers 401");/' "$P/s2/$SW"
+ALW() { perl -pi -e 's/^(            )("\/actuator\/health", "open on purpose)/$1"'"$2"'", "'"$3"'",\n$1$2/' "$1"; }
+cpt after s2; ALW "$P/s2/$SW" "\/revenue" "ev18 PLANT s2: an entry for a path that answers 401"
 cpt after s3; perl -pi -e 's/for \(String pattern : info\.getPatternValues\(\)\) \{/for (String pattern : java.util.Set.<String>of()) {   \/\/ ev18 PLANT s3: nothing derived/' "$P/s3/$SW"
 cpt after s4; perl -pi -e 's/if \(status != 401\) other\.put/if (status != 403) other.put/' "$P/s4/$SW"
-cpt after s5; cp "$P/s1/$SEC" "$P/s5/$SEC"; perl -pi -e 's/static final Map<String, String> ALLOWED = Map\.of\(\);/static final Map<String, String> ALLOWED = Map.of("\/revenue", "ev18 CONTROL s5: opened on purpose");/' "$P/s5/$SW"
-cpt after s6; perl -pi -e 's/static final Map<String, String> ALLOWED = Map\.of\(\);/static final Map<String, String> ALLOWED = Map.of("\/revenu", "ev18 PLANT s6: a path no mapping has");/' "$P/s6/$SW"
-cpt after sa; perl -pi -e 's/\.accept\(MediaType\.APPLICATION_JSON\)\)$/.accept(MediaType.TEXT_HTML))   \/\/ ev18 PLANT sa: a browser'"'"'s Accept header/' "$P/sa/$SW"
+cpt after s5; cp "$P/s1/$SEC" "$P/s5/$SEC"; ALW "$P/s5/$SW" "\/revenue" "ev18 CONTROL s5: opened on purpose"
+cpt after s6; ALW "$P/s6/$SW" "\/revenu" "ev18 PLANT s6: a path no mapping has"
+INS() { LINE="$2" perl -0pi -e 's/(\n\s*\.dispatcherTypeMatchers\(DispatcherType\.ERROR\)\.permitAll\(\))/$1\n                $ENV{LINE}   \/\/ ev18 PLANT/' "$1"; }
+cpt after s7; INS "$P/s7/$SEC" '.requestMatchers("/actuator/**").permitAll()'
+cpt after s8; perl -0pi -e 's/,\n\s*"\/actuator\/health\/\*\*", "open on purpose: [^"]*"\);/);   \/\/ ev18 PLANT s8: an open path left off the allow-list/' "$P/s8/$SW"
+cpt after sa; perl -pi -e 's/\.accept\(MediaType\.APPLICATION_JSON\)\)\.andReturn\(\)/.accept(MediaType.TEXT_HTML)).andReturn()/ && s/$/   \/\/ ev18 PLANT sa: a browser'"'"'s Accept header/' "$P/sa/$SW"
+# the LIMITS (ruling 11): RED's surviving plants, re-run here - each opens a GET path the GET-path sweep does not ask; the sweep stays GREEN
+cpt "$P/h" l1; INS "$P/l1/$SEC" '.requestMatchers("/api/v1/customers/Asha").permitAll()'
+cpt "$P/h" l2; INS "$P/l2/$SEC" '.requestMatchers("/api/v1/orders/{id:[0-9]+}").permitAll()'
+cpt "$P/h" l3; INS "$P/l3/$SEC" '.requestMatchers("/swagger-ui/**").permitAll()'
+cpt "$P/h" l4; INS "$P/l4/$SEC" '.requestMatchers("/ev18-open").permitAll()'; cat > "$P/l4/tiffinbox-web/src/main/java/com/tiffinbox/web/LimitOpenRoute.java" <<'JAVA'
+package com.tiffinbox.web;
+
+/** ev18 LIMIT l4, scratch only: a GET route added as a functional route (no handler-method mapping), and opened. */
+@org.springframework.context.annotation.Configuration(proxyBeanMethods = false)
+class LimitOpenRoute {
+    @org.springframework.context.annotation.Bean
+    org.springframework.web.servlet.function.RouterFunction<org.springframework.web.servlet.function.ServerResponse> limitOpen() {
+        return org.springframework.web.servlet.function.RouterFunctions.route()
+                .GET("/ev18-open", r -> org.springframework.web.servlet.function.ServerResponse.ok().body("open")).build();
+    }
+}
+JAVA
+cpt "$P/h" l5; INS "$P/l5/$SEC" '.requestMatchers(HttpMethod.POST, "/customers").permitAll()' 
 cpt "$P/h" sm; perl -ni -e 'print unless /^\@org\.springframework\.security\.config\.annotation\.method\.configuration\.EnableMethodSecurity$/' "$P/sm/$SEC"
 cpt "$P/h" ss; cat > "$P/ss/tiffinbox-web/src/test/java/com/tiffinbox/web/ScannedTiffinBoxUserFactory.java" <<'JAVA'
 package com.tiffinbox.web;
@@ -56,11 +78,11 @@ class ScannedTiffinBoxUserFactory {
 }
 JAVA
 # the exercise copy x: after/ + the answers as ev18x.<k>
-EXA=". solution near-miss-mock-user near-miss-roles-by-hand near-miss-custom-annotation near-miss-weakened-expectation"
+EXA=". solution also-value-attribute also-bean-name near-miss-mock-user near-miss-roles-by-hand near-miss-custom-annotation near-miss-mock-user-plus-unused near-miss-weakened-expectation"
 cpt after x; TJ="$P/x/tiffinbox-web/src/test/java"
 for a in $EXA; do [ $a = . ] && k=broken || k=$(echo $a | tr -d '.-'); mkdir -p "$TJ/ev18x/$k"
   sed "s/^package ev18x;$/package ev18x.$k;/" "exercise/$a/OwnerListTest.java" > "$TJ/ev18x/$k/OwnerListTest.java"; done
-PARTS="tree p0 sweep plants census exercise stale b1 scan chk"
+PARTS="tree p0 sweep plants limits census exercise stale b1 scan chk"
 # ---- tree
 log tree start
 tree_md5() { (cd "$1" && find . -type f ! -path '*/target/*' | LC_ALL=C sort | while read -r f; do echo "$(md5 -q "$f")  $f"; done | md5 -q); }
@@ -81,7 +103,7 @@ B4=../c11-unit17/after
   for f in tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxSecurity.java tiffinbox-web/src/main/java/com/tiffinbox/web/TiffinBoxApp.java tiffinbox-web/src/test/java/com/tiffinbox/web/FeedTest.java tiffinbox-web/src/test/java/slice/DataSlice.java tiffinbox-web/src/test/java/slice/FixedClockDataSlice.java tiffinbox-web/src/test/java/com/tiffinbox/FixedClockStampsTest.java tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerAddedEventsTest.java; do
     n=$(basename $f .java); printf " %s %s = %s ·" "$n" "$(blob $B4/$f)" "$(blob after/$f)"; done; echo
   echo "  $(basename $SW) (after/): annotation lines before its class: $(awk '/^(public )?(final )?class /{exit} /^@/{printf "%s ", $1}' "after/$SW")· @Configuration / @TestConfiguration / @Component / @Bean lines: $(/usr/bin/grep -cE '^[[:space:]]*@((Test)?Configuration|Component|Bean)\b' "after/$SW") · package $(sed -n 's/^package \(.*\);$/\1/p' "after/$SW") · the dated Javadoc 'Course 11, unit 18 (2026-12-14)' $(/usr/bin/grep -c 'Course 11, unit 18 (2026-12-14)' "after/$SW")"
-  echo "  the GET-path sweep's allow-list as shipped: $(/usr/bin/grep -E 'static final Map<String, String> ALLOWED' "after/$SW" | sed -E 's/^ *//') · the request it sends: $(/usr/bin/grep -oE '\.accept\(MediaType\.[A-Z_]+\)' "after/$SW" | paste -sd' ' -) · typed path literals asserted: $(/usr/bin/grep -cE 'containsExactly|hasSize\([0-9]|isEqualTo\([0-9]' "after/$SW")"
+  echo "  the GET-path sweep's allow-list as shipped: entries $(/usr/bin/grep -cE '^ *"/[^"]*", "open on purpose: ' "after/$SW") ($(/usr/bin/grep -oE '^ *"/[^"]*", "open on purpose: ' "after/$SW" | sed -E 's/^ *"([^"]*)".*/\1/' | paste -sd' ' -)), each with its reason · the Javadoc's 'What the GET-path sweep does not ask' list: $(/usr/bin/grep -c 'What the GET-path sweep does not ask' "after/$SW") · the request it sends: $(/usr/bin/grep -oE '\.accept\(MediaType\.[A-Z_]+\)' "after/$SW" | paste -sd' ' -) · typed path literals asserted: $(/usr/bin/grep -cE 'containsExactly|hasSize\([0-9]|isEqualTo\([0-9]' "after/$SW")"
   wts() { echo "await calls $(cat "$@" | /usr/bin/grep -c 'await(') · atMost calls $(cat "$@" | /usr/bin/grep -c 'atMost(') · Thread.sleep calls $(cat "$@" | /usr/bin/grep -c 'Thread\.sleep(') · ConditionTimeoutException $(cat "$@" | /usr/bin/grep -c 'ConditionTimeoutException')"; }
   echo "WAITS in this unit's shipped anchor file (after/, every line): $(wts after/$SW) - no shipped anchor test waits"
   mkdir -p "$P/pw"; sed 's/^\(        \)MockMvc mvc = /\1Thread.sleep(1); MockMvc mvc = /' "after/$SW" > "$P/pw/$(basename $SW)"
@@ -92,8 +114,8 @@ B4=../c11-unit17/after
   echo "harness packages: ev18h $(cat "$H"/ev18h/*.java | /usr/bin/grep -cx 'package ev18h;') of $(ls "$H"/ev18h/*.java | wc -l | tr -d ' ') files · exercise 'package ev18x;' $(cat exercise/OwnerListTest.java exercise/*/OwnerListTest.java | /usr/bin/grep -cx 'package ev18x;') of $(ls exercise/OwnerListTest.java exercise/*/OwnerListTest.java | wc -l | tr -d ' ')"
   echo "harness files under after/ and ../c11-tiffinbox (ev18h/, ev18x/): $(find after ../c11-tiffinbox -path '*/ev18[hx]*' | wc -l | tr -d ' ')"
   echo "the LABELLED copy h vs after/: $(diff -rq --exclude=target after "$P/h" | sed -E "s#$P/h/##; s#after/##" | sed -E 's/^Only in ([^:]+): (.*)$/+ \1\/\2/' | LC_ALL=C sort | paste -sd' ' -)"
-  for p in s1 s2 s3 s4 s5 s6 sa; do echo "plant copy $p vs after/: $(diff -r --exclude=target after "$P/$p" | /usr/bin/grep -E '^[<>]|^Only in' | sed -E "s#$P/##g" | paste -sd'|' -)"; done
-  for p in sm ss; do echo "plant copy $p vs h: $(diff -r --exclude=target "$P/h" "$P/$p" | /usr/bin/grep -E '^[<>]|^Only in' | sed -E "s#$P/##g" | sed -E 's/^Only in ([^:]+): (.*)$/+ \1\/\2/' | paste -sd'|' -)"; done
+  for p in s1 s2 s3 s4 s5 s6 s7 s8 sa; do echo "plant copy $p vs after/: $(diff -r --exclude=target after "$P/$p" | /usr/bin/grep -E '^[<>]|^Only in' | sed -E "s#$P/##g" | paste -sd'|' -)"; done
+  for p in sm ss l1 l2 l3 l4 l5; do echo "plant copy $p vs h: $(diff -r --exclude=target "$P/h" "$P/$p" | /usr/bin/grep -E '^[<>]|^Only in' | sed -E "s#$P/##g" | sed -E 's/^Only in ([^:]+): (.*)$/+ \1\/\2/' | paste -sd'|' -)"; done
   echo "a unit 09 folder named by this unit's files: $(cat receipts.sh harness/*.sh harness/*.py exercise/*.txt 2>/dev/null | /usr/bin/grep -c 'c11-unit0[9]')"
   echo "dur11 (testing-spring-apps/_builders/dur11.py, read-only) over the edit set and the exercise sources: comment lines with a duration word $(python3 -I -B "$H/dur18.py" comments after/$SW exercise/OwnerListTest.java exercise/*/OwnerListTest.java) · code lines $(python3 -I -B "$H/dur18.py" code after/$SW exercise/OwnerListTest.java exercise/*/OwnerListTest.java)"
 } > "$P/tree.txt" 2>&1; mask < "$P/tree.txt" > "$P/tree.m"; shape < "$P/tree.m" >> "$P/tree.m"; pub "$P/tree.m" tree; log tree end
@@ -116,7 +138,7 @@ echo "CENSUS contexts before $b -> after $a (+$(( ${a:-0} - ${b:-0} ))): the GET
 shape < "$P/p0.txt" > "$P/p0.shape"; cat "$P/p0.shape" >> "$P/p0.txt"; pub "$P/p0.txt" p0; log p0 end
 # ---- sweep: the shipped GET-path sweep + the labelled harness, three runs, each line equal
 log sweep start
-for r in 1 2 3; do m18 h sw-$r off test -Dtest='GetPathSweepTest,ev18h.**' -Dsurefire.failIfNoSpecifiedTests=false '-DargLine=-Duser.language=en -Duser.country=US'; xmlsave sw-$r h; done
+for r in 1 2 3; do m18 h sw-$r off test -Dtest='GetPathSweepTest,ev18h.Ev18hSweepScopeTest,ev18h.Ev18hFiltersTest*,ev18h.Ev18hNoFiltersTest' -Dsurefire.failIfNoSpecifiedTests=false '-DargLine=-Duser.language=en -Duser.country=US'; xmlsave sw-$r h; done
 { echo "EXPECT (EV18a, rulings 1-7): pairs 23 · distinct paths 21 · asked anonymously 21 · 401 x21 · other {} · allow-list {} · the sweep's request Accept [application/json] 401 x21 · the same paths text/html 302 x21 to /login · templates 8, signed in 0 answer 401 · @WithUserDetails Asha 200 [OWNER], Ravi 403 [CUSTOMER], the bean tiffinBoxUsers · the custom annotation OWNER 200, CUSTOMER 403, Nobody (no row) 200 · addFilters = false top-level 200, the default 401, the nested test class 401 in the enclosing class's context · the @PostFilter still evaluated · scan 0"
   for r in 1 2 3; do echo "[sw-$r] maven exit $(sed -n 's/^MAVEN-EXIT //p' "$P/logs/sw-$r.log") · Downloading from $(/usr/bin/grep -c 'Downloading from' "$P/logs/sw-$r.log") · $(/usr/bin/grep -oE 'context cache: [0-9]+ contexts loaded' "$P/logs/sw-$r.log" | tail -1)"
     /usr/bin/grep -E '^U18 ' "$P/logs/sw-$r.log" | mask | LC_ALL=C sort > "$P/sw-$r.u18"; sed "s/^/[sw-$r] /" "$P/sw-$r.u18"
@@ -126,15 +148,29 @@ for r in 1 2 3; do m18 h sw-$r off test -Dtest='GetPathSweepTest,ev18h.**' -Dsur
 } > "$P/sweep.txt" 2>&1; shape < "$P/sweep.txt" > "$P/sweep.shape"; cat "$P/sweep.shape" >> "$P/sweep.txt"; pub "$P/sweep.txt" sweep; log sweep end
 # ---- plants
 log plants start
-for p in s1 s2 s3 s4 s5 s6 sa; do m18 $p plant-$p off test -Dtest='GetPathSweepTest' -Dsurefire.failIfNoSpecifiedTests=false '-DargLine=-Duser.language=en -Duser.country=US'; xmlsave plant-$p $p; done
+for p in s1 s2 s3 s4 s5 s6 s7 s8 sa; do m18 $p plant-$p off test -Dtest='GetPathSweepTest' -Dsurefire.failIfNoSpecifiedTests=false '-DargLine=-Duser.language=en -Duser.country=US'; xmlsave plant-$p $p; done
 m18 sm plant-sm off test -Dtest='Ev18hNoFiltersTest' -Dsurefire.failIfNoSpecifiedTests=false '-DargLine=-Duser.language=en -Duser.country=US'; xmlsave plant-sm sm
 m18 ss plant-ss off test -Dtest='Ev18hSweepScopeTest' -Dsurefire.failIfNoSpecifiedTests=false '-DargLine=-Duser.language=en -Duser.country=US'; xmlsave plant-ss ss
-{ echo "EXPECT: s1 permitAll on /revenue -> the sweep RED on 'GET paths that answer a stranger with something other than 401' {\"/revenue\"=200} · s2 a stale allow-list entry -> RED on 'allow-list entries …' · s3 nothing derived -> RED on 'GET paths derived from the handler mappings' · s4 the status compared with 403 -> RED, all 21 listed =401 · s5 CONTROL s1 + the allow-list naming /revenue -> GREEN · s6 an allow-list entry no mapping has -> RED on 'allow-list entries …' · sa the sweep's request with a browser's Accept -> RED, 21 x 302 · sm @EnableMethodSecurity removed -> the method-security check RED, the call returns rows · ss a component inside TiffinBoxApp's scan -> the scan check RED"
-  for p in s1 s2 s3 s4 s5 s6 sa sm ss; do echo "plant-$p: maven exit $(sed -n 's/^MAVEN-EXIT //p' "$P/logs/plant-$p.log") · Downloading from $(/usr/bin/grep -c 'Downloading from' "$P/logs/plant-$p.log")"
+{ echo "EXPECT: s1 permitAll on /revenue -> the sweep RED on 'GET paths that answer a stranger with something other than 401' {\"/revenue\"=200} · s2 a stale allow-list entry -> RED on 'allow-list entries …' · s3 nothing derived -> RED on 'GET paths derived from the handler mappings' · s4 the status compared with 403 -> RED, all 21 listed =401 · s5 CONTROL s1 + the allow-list naming /revenue -> GREEN · s6 an allow-list entry no mapping has -> RED on 'allow-list entries …' · s7 permitAll on /actuator/** (RED a1: GREEN before EV18d) -> RED, /actuator and /actuator/prometheus named · s8 an open path left off the allow-list (/actuator/health/**) -> RED on 'GET paths that answer …' · sa the sweep's request with a browser's Accept -> RED, 21 x 302 · sm @EnableMethodSecurity removed -> the method-security check RED, the call returns rows · ss a component inside TiffinBoxApp's scan -> the scan check RED"
+  for p in s1 s2 s3 s4 s5 s6 s7 s8 sa sm ss; do echo "plant-$p: maven exit $(sed -n 's/^MAVEN-EXIT //p' "$P/logs/plant-$p.log") · Downloading from $(/usr/bin/grep -c 'Downloading from' "$P/logs/plant-$p.log")"
     /usr/bin/grep -E '^U18 (SWEEP GET|FILTERS addFilters = false: |SCAN )' "$P/logs/plant-$p.log" | mask | sed "s/^/[plant-$p] /"
     python3 -I -B "$H/rows18.py" "$P/xml/plant-$p" com.tiffinbox.web.GetPathSweepTest ev18h.Ev18hNoFiltersTest ev18h.Ev18hSweepScopeTest | mask | sed "s/^/[plant-$p] /"
     /usr/bin/grep -A2 -E '^java\.lang\.AssertionError: ?$' "$P/logs/plant-$p.log" | head -3 | tr '\n' ' ' | sed -E 's/  +/ /g' | cut -c1-300 | mask | sed -E "s/^(.+)$/[plant-$p] ASSERTION \1/"; echo; done | awk 'NF'
 } > "$P/plants.txt" 2>&1; shape < "$P/plants.txt" > "$P/plants.shape"; cat "$P/plants.shape" >> "$P/plants.txt"; pub "$P/plants.txt" plants; log plants end
+# ---- limits (ruling 11): what the GET-path sweep does not ask - RED's surviving plants, re-run; each opens a path, the sweep stays GREEN
+log limits start
+lim() { local p=$1 probe=$2; m18 $p limit-$p off test -Dtest='GetPathSweepTest,Ev18hStrangerProbeTest' -Dsurefire.failIfNoSpecifiedTests=false "-DargLine=-Duser.language=en -Duser.country=US -Dev18.probe=$probe"; xmlsave limit-$p $p; }
+lim l1 /api/v1/customers/Asha; lim l2 /api/v1/orders/1; lim l3 /swagger-ui/index.html; lim l4 /ev18-open; lim l5 POST:/customers
+{ echo "EXPECT (RED #253 a3 a9 a5 a12 a2, re-run): each plant opens a path to a stranger and the GET-path sweep stays GREEN - a measured limit, not a defect"
+  for p in l1 l2 l3 l4 l5; do
+    pl=$(diff -r --exclude=target "$P/h" "$P/$p" | /usr/bin/grep -E '^>' | head -1 | sed -E 's/^> *//; s/ *\/\/ ev18 PLANT$//')
+    pr=$(/usr/bin/grep -E '^U18 PROBE ' "$P/logs/limit-$p.log" | sed -E 's/^U18 PROBE //')
+    sw=$(python3 -I -B "$H/rows18.py" "$P/xml/limit-$p" com.tiffinbox.web.GetPathSweepTest | awk '{print $3}')
+    echo "LIMIT $p: maven exit $(sed -n 's/^MAVEN-EXIT //p' "$P/logs/limit-$p.log") · Downloading from $(/usr/bin/grep -c 'Downloading from' "$P/logs/limit-$p.log") · the plant: $pl$([ $p = l4 ] && echo ' + a functional route (RouterFunction) GET /ev18-open') · $pr · the GET-path sweep: ${sw:-NO RESULT}"; done
+  echo "LIMIT pages Spring Security's filters serve (.r-sweep.out, harness): $(/usr/bin/grep -h '^\[sw-1\] U18 LIMIT ' .r-sweep.out | sed -E 's/^\[sw-1\] U18 LIMIT pages Spring Security.s filters serve, asked as the GET-path sweep asks: //')"
+  echo "LIMIT a browser's Accept (.r-sweep.out, harness): $(/usr/bin/grep -h "^\[sw-1\] U18 SCOPE the same paths with Accept: text/html" .r-sweep.out | sed -E 's/^\[sw-1\] U18 SCOPE the same paths with Accept: text\/html \(a browser.s request\) - //')"
+  echo "LIMIT profiles other than the default: the GET-path sweep runs on the default profile only (@TiffinBoxSpringTest); src/main classes with @Profile(\"dev\"): $(/usr/bin/grep -rlE '^@Profile\("dev"\)' --include=*.java after/*/src/main | wc -l | tr -d ' ') ($(/usr/bin/grep -rlE '^@Profile\("dev"\)' --include=*.java after/*/src/main | sed -E 's#.*/##' | LC_ALL=C sort | paste -sd' ' -)) - not asked"
+} > "$P/limits.txt" 2>&1; shape < "$P/limits.txt" > "$P/limits.shape"; cat "$P/limits.shape" >> "$P/limits.txt"; pub "$P/limits.txt" limits; log limits end
 # ---- census: the security-test annotations on the anchor (lesson 28: grep -F, no \b before @; the harness counts as the plant - it has them)
 { echo "the command: grep -rlF -e <A> after/ (every mention, an annotation line or not; lesson 28) - the plant: the same over harness/ev18h + exercise/ (they hold them)"
   for A in '@WithUserDetails' '@WithSecurityContext' 'addFilters' '@AutoConfigureMockMvc' '@WithMockUser' 'springSecurity()'; do

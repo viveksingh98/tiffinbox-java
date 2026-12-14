@@ -19,7 +19,7 @@ set -u; : "${P:?}"
 #AL H9-jar-md5 ;; ^ *(p0-(before|after): |J1 (before|after) build [23]: .*)jar md5 [0-9a-f]{32} ;; any ;; J1's own lines only (p0-before/after, J1 builds 2-3): the md5 of the built tiffinbox-web jar (a build output, no value); a bare 'jar md5' elsewhere stays a HIT (plant8)
 #AL H11-b1-record-md5 ;; record harness/b1full-record\.txt md5 [0-9a-f]{32} ;; any ;; the md5 of the B1 record shipped in harness/
 #AL B9-unit18-harness-name ;; Ev18h[A-Za-z]+Test ;; any ;; unit 18's harness class names (Ev18hSweepScopeTest): a name, no value
-#AL B10-unit18-method-name ;; everyGetPathAnswersAStranger401 ;; any ;; the shipped GET-path sweep's test method name (three digits in a camel-case name): a name, no value
+#AL B10-unit18-method-name ;; everyDerivedGetPathAnswersAStranger401 ;; any ;; the shipped GET-path sweep's test method name (three digits in a camel-case name): a name, no value
 #AL B3-seed-path ;; Content/LearnProgrammingWithVivek/testing-spring-apps/_research/m2-seed-c11-s1 ;; any ;; the offline Maven seed folder's path, named by the scripts that use it (a folder name, no value)
 AL=$(sed -n 's/^#AL //p' "$0")   # the allow-lines are the '#AL ' comment lines above (read from this file: no here-document inside $(), which bash 3.2 misparses)
 vals=$(mktemp "$P/scanvals.XXXX"); chmod 600 "$vals"

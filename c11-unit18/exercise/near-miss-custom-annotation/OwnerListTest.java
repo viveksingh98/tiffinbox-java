@@ -48,6 +48,16 @@ class OwnerListTest {
         try { users.loadUserByUsername(name); return true; } catch (UsernameNotFoundException e) { return false; }
     }
 
+    /** RED #264: the principal IS the users table's user - same name, same stored hash, same authorities - not only a name the table holds. */
+    private boolean isTheTablesUser(Authentication who) {
+        try {
+            org.springframework.security.core.userdetails.UserDetails t = users.loadUserByUsername(who.getName());
+            return who.getPrincipal() instanceof org.springframework.security.core.userdetails.UserDetails p && p.getUsername().equals(t.getUsername())
+                    && java.util.Objects.equals(p.getPassword(), t.getPassword())
+                    && new java.util.HashSet<>(p.getAuthorities()).equals(new java.util.HashSet<>(t.getAuthorities()));
+        } catch (UsernameNotFoundException e) { return false; }
+    }
+
     @Test
     @WithTiffinBoxUser(name = "asha", authority = "OWNER")
     void theOwnerReadsTheCustomerList() throws Exception {
@@ -55,7 +65,7 @@ class OwnerListTest {
         int status = MockMvcBuilders.webAppContextSetup(ctx).apply(springSecurity()).build()
                 .perform(get("/customers").accept(MediaType.APPLICATION_JSON)).andReturn().getResponse().getStatus();
         System.out.println("EV18X " + getClass().getPackageName() + ": GET /customers " + status + " · signed in as " + who.getName()
-                + " " + who.getAuthorities() + " · the users table holds that name: " + theTableHolds(who.getName()));
+                + " " + who.getAuthorities() + " · the users table holds that name: " + theTableHolds(who.getName()) + " · the principal is the users table's user: " + isTheTablesUser(who));
         assertThat(status).isEqualTo(200);
     }
 }

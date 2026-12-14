@@ -5,7 +5,7 @@ import os, re, sys
 u = sys.argv[1]
 def rd(n):
     p = os.path.join(u, n); return open(p, encoding="utf-8").read() if os.path.exists(p) else ""
-C = {k: rd(f".r-{k}.out") for k in ("tree", "p0", "sweep", "plants", "census", "exercise", "stale", "b1")}
+C = {k: rd(f".r-{k}.out") for k in ("tree", "p0", "sweep", "plants", "limits", "census", "exercise", "stale", "b1")}
 def line(k, rx, strip=r"^\[[a-z0-9-]+\] "):
     m = re.search(rx, C[k], re.M)
     return re.sub(strip, "", m.group(0)) if m else "MISSING"
@@ -17,8 +17,10 @@ A = L.append
 A("# c11-unit18 — Security Tests in Depth")
 A("")
 A("An anchor change, test code only: one new test class in `c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/`, "
-  "`GetPathSweepTest` — **the GET-path sweep**. It asks every GET path that TiffinBox's handler mappings declare, as an API client "
-  "(`Accept: application/json`) with nobody signed in, and asserts 401 for each one the allow-list does not name. The allow-list ships empty. "
+  "`GetPathSweepTest` — **the GET-path sweep**. It derives the GET paths of every handler-method mapping in the application context "
+  "(TiffinBox's controllers, Boot's error page, springdoc's and Actuator's endpoints — see *What the GET-path sweep does not ask*), asks each "
+  "one as an API client (`Accept: application/json`) with nobody signed in, and asserts 401 for each one the allow-list does not name. The "
+  "allow-list holds the two Actuator health paths that TiffinBoxSecurity opens on purpose, each with its reason. "
   "It is GET only: POST, PUT, PATCH and DELETE routes are not asked. No main source line and no POM line change; the jar is the same. "
   "Everything else in this folder is a LABELLED harness run on a scratch copy: `@WithUserDetails` on TiffinBox's own users, a custom "
   "`@WithSecurityContext` annotation, `addFilters = false` (top-level and on the nested test class), and the exercise.")
@@ -39,7 +41,8 @@ A("")
 A("## The GET-path sweep (three runs, each line equal)")
 A("- " + q(sw1(r"U18 SWEEP GET .*$")))
 A("- " + q(sw1(r"U18 SWEEP paths asked .*$")))
-A("- Nothing is excluded by name: Boot's error page and the API docs are among the twenty-one, and each answered 401.")
+A("- " + q(sw1(r"U18 SWEEP handler mappings read.*$")))
+A("- Nothing is excluded by name. The two paths that do not answer 401 are the two the allow-list names, open on purpose (TiffinBoxSecurity's permitAll line).")
 A("- " + q(line("sweep", r"^the three runs' U18 lines \(sorted\) equal: .*$")))
 A("")
 A("### Its scope: asked as an API client")
@@ -58,9 +61,11 @@ A("## Which assert each plant reddens")
 A("Each plant is ONE change in a scratch copy; the line is the shipped test's own output.")
 rows = [("s1", "`.requestMatchers(\"/revenue\").permitAll()` in TiffinBoxSecurity (scratch)", "GET paths that answer a stranger with something other than 401"),
         ("s2", "the allow-list names `/revenue`, which answers 401 (a stale entry)", "allow-list entries that are not a derived GET path answering something other than 401"),
-        ("s3", "nothing derived (the patterns replaced by an empty set)", "GET paths derived from the handler mappings"),
+        ("s3", "nothing derived (the patterns replaced by an empty set)", "GET paths derived from the handler-method mappings"),
         ("s4", "the status compared with 403 instead of 401", "GET paths that answer a stranger with something other than 401"),
         ("s6", "the allow-list names `/revenu`, a path no mapping has", "allow-list entries that are not a derived GET path answering something other than 401"),
+        ("s7", "`.requestMatchers(\"/actuator/**\").permitAll()` in TiffinBoxSecurity (scratch; RED's a1, green before Actuator's mapping was read)", "GET paths that answer a stranger with something other than 401"),
+        ("s8", "an open path left off the allow-list (`/actuator/health/**` removed from it)", "GET paths that answer a stranger with something other than 401"),
         ("sa", "the GET-path sweep's request sent with a browser's `Accept: text/html`", "GET paths that answer a stranger with something other than 401")]
 A("| plant | the change | the assert it reddens | the GET-path sweep's line under it |")
 A("|---|---|---|---|")
@@ -72,10 +77,16 @@ A("- The harness's own checks: sm (`@EnableMethodSecurity` removed, scratch) →
   + "; ss (a `@Component` inside TiffinBoxApp's scan) → " + q(pl("ss", r"U18 SCAN .*$")) + ".")
 A("- " + q(line("tree", r"^WAITS the same count with a sleep put in .*$")))
 A("")
+A("## What the GET-path sweep does not ask")
+A("Each line below is a plant (scratch) that opens a path to a stranger while the GET-path sweep stays GREEN — a measured limit, not a defect; or a part of the application the GET-path sweep never reads.")
+for m in re.finditer(r"^(LIMIT .*)$", C["limits"], re.M): A("- " + q(m.group(1)))
+A("")
 A("## The labelled harness: three tools")
 A("### `@WithUserDetails` on TiffinBox's users (the user loaded from the users table)")
-for rx in (r"U18 WITHUSERDETAILS @WithUserDetails\(\"Asha\"\).*$", r"U18 WITHUSERDETAILS @WithUserDetails\(\"Ravi\"\).*$", r"U18 WITHUSERDETAILS UserDetailsService beans.*$"):
+for rx in (r"U18 WITHUSERDETAILS @WithUserDetails\(\"Asha\"\).*$", r"U18 WITHUSERDETAILS @WithUserDetails\(\"Ravi\"\).*$", r"U18 WITHUSERDETAILS UserDetailsService beans.*$",
+           r"U18 TABLEPROOF @WithMockUser\(Nobody, OWNER\).*$", r"U18 TABLEPROOF @WithMockUser\(Asha, OWNER\).*$"):
     A("- " + q(sw1(rx)))
+A("- Two facts per line: whether the users table holds the name, and whether the principal IS the table's user (same name, stored hash and authorities). A mock user with the same name is not.")
 A("- A name the table does not hold — `\"asha\"` in lower case — and the test never starts: see the exercise.")
 A("### A custom `@WithSecurityContext` annotation (`@WithTiffinBoxUser`, the custom annotation)")
 for rx in (r"U18 CUSTOM @WithTiffinBoxUser\(Asha.*$", r"U18 CUSTOM @WithTiffinBoxUser\(Ravi.*$", r"U18 CUSTOM @WithTiffinBoxUser\(Nobody.*$"):
@@ -86,12 +97,12 @@ for rx in (r"U18 FILTERS @AutoConfigureMockMvc \(the default\).*$", r"U18 FILTER
            r"U18 FILTERS addFilters = false on the nested test class.*$", r"U18 FILTERS addFilters = false: CustomerDirectory.*$"):
     A("- " + q(sw1(rx)))
 A("- " + q(line("sweep", r"^the nested test class's line, 401, in the three runs: .*$")) + " — on this tree, in these runs; not a rule of Spring.")
-A("- Method security is not a servlet filter: with the filters off, the `@PostFilter` is still evaluated.")
+A("- Method security is not a servlet filter: with the filters off, the one `@PostFilter` call measured is still evaluated — and fails: with the filters off there is no caller in the context for its rule to read. An error, not a refusal.")
 A("")
 A("## Exercise")
 A("- " + q(line("exercise", r"^EXERCISE — .*$")))
 A("- " + q(line("exercise", r"^the solution, in one sentence: .*$")))
-for m in re.finditer(r"^(shipped|solution|near-miss-[a-z-]+) \[result\].*$", C["exercise"], re.M): A("  - " + q(m.group(0)))
+for m in re.finditer(r"^(shipped|solution|also-[a-z-]+|near-miss-[a-z-]+) \[result\].*$", C["exercise"], re.M): A("  - " + q(m.group(0)))
 A("- " + q(line("exercise", r"^the three runs' verdict lines equal: .*$")))
 A("")
 A("## Census (lesson 28: every mention counted)")

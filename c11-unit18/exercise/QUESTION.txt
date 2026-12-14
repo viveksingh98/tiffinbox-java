@@ -1,2 +1,2 @@
-QUESTION: This test signs in as asha, and it never starts. Fix the test.
+QUESTION: This test signs in as asha, spelled in lower case, and it never starts. Fix the test.
 The shipped test: exercise/OwnerListTest.java (@WithUserDetails("asha"): the owner reads the customer list as TiffinBox's own user, loaded from the users table).

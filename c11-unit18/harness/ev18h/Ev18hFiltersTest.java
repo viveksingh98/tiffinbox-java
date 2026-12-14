@@ -40,6 +40,8 @@ class Ev18hFiltersTest {
             int s = mvc.perform(get("/customers").accept(MediaType.APPLICATION_JSON)).andReturn().getResponse().getStatus();
             System.out.println("U18 FILTERS addFilters = false on the nested test class inside a filtered class: anonymous GET /customers " + s
                     + " · the same application context as the enclosing class: " + (enclosing == null ? "the enclosing class did not run first" : String.valueOf(ctx == enclosing)));
+            assertThat(s).as("the nested test class, addFilters = false: anonymous GET /customers").isEqualTo(401);   // RED #259: the measurement asserted
+            assertThat(ctx).as("the nested test class's context").isSameAs(enclosing);
         }
     }
 }
