@@ -1,0 +1,2 @@
+QUESTION: This test waits for the listener, and the listener never hears the event. Fix the test, not the wait.
+The shipped test: exercise/ListenerWaitTest.java (it carries @Transactional; the listener is the test's own after-commit listener).
