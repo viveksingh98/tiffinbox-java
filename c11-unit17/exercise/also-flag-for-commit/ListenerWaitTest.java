@@ -47,9 +47,9 @@ class ListenerWaitTest {
     void theListenerHearsTheNewCustomer() throws Exception {
         int start = HEARD.get();
         repo.add(new Customer(NAME, 1, 100, "VEG"));
-        System.out.println("EV17X " + NAME + ": recorded " + events.stream(CustomerAdded.class).count() + " · heard since this test began " + (HEARD.get() - start));
         TestTransaction.flagForCommit();
         TestTransaction.end();
+        System.out.println("EV17X " + NAME + ": recorded " + events.stream(CustomerAdded.class).count() + " · heard since this test began " + (HEARD.get() - start));
         try {
             await().atMost(Duration.ofSeconds(1)).until(() -> HEARD.get() - start == 1);
         } finally {

@@ -1,17 +1,14 @@
 package com.tiffinbox.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.awaitility.Awaitility.await;
 
-import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.tiffinbox.Customer;
 import com.tiffinbox.CustomerAdded;
 import com.tiffinbox.CustomerEntityRepository;
 import com.tiffinbox.CustomerRepository;
-import org.awaitility.core.ConditionTimeoutException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,10 +34,14 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * removed in {@code @AfterAll} - not a bean and not a configuration, so no scan finds it and the context keeps the suite's shared
  * key. Its phase is AFTER_COMMIT, the same as CustomerFeed's.
  *
- * <p>The committed test: add commits, the listener hears it; its wait meets a condition that is already true. The transactional
- * test: the test's own transaction holds add's, nothing commits while the test runs, so the event is recorded and the listener never
- * hears it - the wait ends at its limit with Awaitility's ConditionTimeoutException, and after the test's rollback it still heard
- * nothing. The committed test writes a customer to the shared database, so it removes it and checks the count is back.
+ * <p>The committed test: add commits before it returns, and the listener has heard it by then, on the test's own thread - so the
+ * test asserts it with no wait. The transactional test: the test's own transaction holds add's, nothing commits
+ * while the test runs, so the event is recorded and the listener has heard nothing; after the test's rollback it still heard
+ * nothing. Neither test waits out a limit. The committed test writes a customer to the shared database, so it removes it and checks
+ * the count is back.
+ *
+ * <p>Course 11, unit 17, evidence touch after RED #236 (2026-12-14): the transactional test's wait that ended at its limit on every
+ * run is replaced by the assert above; the committed test's wait by a plain assert (measured: heard 1 when add returns).
  */
 @TiffinBoxSpringTest
 @RecordApplicationEvents
@@ -50,9 +51,11 @@ class CustomerAddedEventsTest {
     private static final String IN_TEST_TRANSACTION = "Events Rolled Back";
 
     private static final AtomicInteger HEARD = new AtomicInteger();
+    private static final AtomicReference<Thread> HEARD_ON = new AtomicReference<>();
     private static final TransactionalApplicationListener<?> TESTS_LISTENER =
             TransactionalApplicationListener.forPayload(TransactionPhase.AFTER_COMMIT, (Object payload) -> {
                 if (payload instanceof CustomerAdded) {
+                    HEARD_ON.set(Thread.currentThread());
                     HEARD.incrementAndGet();
                 }
             });
@@ -100,8 +103,10 @@ class CustomerAddedEventsTest {
             repo.add(new Customer(COMMITTED, 1, 100, "VEG"));
             System.out.println("U17 EVENTS the committed test: recorded " + events.stream(CustomerAdded.class).count()
                     + " · heard since this test began " + heardSinceThisTestBegan());
-            await().atMost(Duration.ofSeconds(10)).until(() -> heardSinceThisTestBegan() == 1);
+            System.out.println("U17 EVENTS the committed test: the test's listener ran on the test's own thread, before add returned: "
+                    + (HEARD_ON.get() == Thread.currentThread()));
             assertThat(events.stream(CustomerAdded.class).count()).isEqualTo(1);
+            assertThat(heardSinceThisTestBegan()).isEqualTo(1);
         } finally {
             rows.findByName(COMMITTED).ifPresent(rows::delete);
         }
@@ -116,10 +121,8 @@ class CustomerAddedEventsTest {
         repo.add(new Customer(IN_TEST_TRANSACTION, 1, 100, "VEG"));
         System.out.println("U17 EVENTS the transactional test: recorded " + events.stream(CustomerAdded.class).count()
                 + " · heard since this test began " + heardSinceThisTestBegan());
-        Throwable waited = catchThrowable(() -> await().atMost(Duration.ofSeconds(1)).until(() -> heardSinceThisTestBegan() == 1));
-        System.out.println("U17 EVENTS the transactional test's wait: " + (waited == null ? "met" : waited.getClass().getName() + ": " + waited.getMessage()));
         assertThat(events.stream(CustomerAdded.class).count()).isEqualTo(1);
-        assertThat(waited).isInstanceOf(ConditionTimeoutException.class);
+        assertThat(heardSinceThisTestBegan()).isZero();
     }
 
     @AfterTransaction

@@ -12,10 +12,10 @@ rl "$L/data-jpa-hibernate/scripts-and-decks/38-auditing-and-soft-deletes.md" 1 "
 rl "$L/data-jpa-hibernate/scripts-and-decks/38-auditing-and-soft-deletes.md" 158 "C7 U38 LIVE (stamps set and equal)"
 rl "$L/testing-spring-apps/scripts-and-decks/16-testing-http-clients.md" 154 "C11 U16 close (this lesson by title)"
 S="build-and-test spring-core spring-boot data-jpa-hibernate spring-data-beyond-jpa rest-apis-done-right spring-security-complete spring-web-mvc testing-spring-apps"
-scripts() { for d in $S; do ls "$L/$d"/scripts-and-decks/*.md 2>/dev/null; done | /usr/bin/grep -v -- '-slides\|-prompter'; }
+scripts() { for d in $S; do ls "$L/$d"/scripts-and-decks/*.md 2>/dev/null; done | /usr/bin/grep -v -- '-slides\|-prompter' | /usr/bin/grep -vE 'testing-spring-apps/scripts-and-decks/(1[7-9]|2[0-9])-'; }   # EV17d: this unit's own script and later ones are not stale readers
 cnt() { scripts | while read -r f; do /usr/bin/grep -lE -- "$1" "$f"; done | sed "s#^$L/##" | LC_ALL=C sort; }
 for k in '@RecordApplicationEvents|ApplicationEvents' 'DateTimeProvider|dateTimeProviderRef' '@Scheduled|@EnableScheduling' '@Async|@EnableAsync' 'Awaitility'; do
   echo "hunt '$k': scripts $(cnt "$k" | wc -l | tr -d ' ') :: $(cnt "$k" | paste -sd' ' -)"; done
 echo "lesson 20/22 names in the LIVE scripts (a name another lesson uses for ANOTHER mechanism is refused):"
-for n in "the committed test" "the transactional test" "the shipped slice" "the fixed-clock slice" "the test's listener" "the counter"; do
+for n in "the committed test" "the transactional test" "the shipped slice" "the fixed-clock slice" "the test's listener" "the counter" "fixed clock"; do
   echo "  '$n': scripts $(scripts | while read -r f; do /usr/bin/grep -liF -- "$n" "$f"; done | wc -l | tr -d ' ')"; done

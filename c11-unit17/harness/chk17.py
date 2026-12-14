@@ -31,7 +31,7 @@ F3 = "tiffinbox-web/src/test/java/com/tiffinbox/FixedClockStampsTest.java tiffin
 def c_tree(T):
     t = T["tree"]
     return (has(r"^after/ = \.\./c11-tiffinbox byte for byte \(target/ excluded\): yes$", t) and has(r"^  the same bytes as harness/edit/u17-edit-set\.diff: yes$", t)
-            and has(r"^  files: 3 · added lines \(\^\+\[\^\+\]\): \d+ · removed lines \(\^-\[\^-\]\): 0 · new files: 3$", t)
+            and has(r"^  files: 3 · non-blank added lines \(\^\+\[\^\+\]\): \d+ · every added line \(git numstat's count\): \d+ · removed lines \(\^-\[\^-\]\): 0 · new files: 3$", t)
             and has(r"applied clean · the result = after/ byte for byte: yes · applied a second time: refused$", t) and has(r"^a unit 09 folder named by this unit's files: 0$", t))
 def c_main(T): return has(r"^  main code files in the diff \(src/main or a pom\.xml\): 0 · the new files: " + re.escape(F3) + "$", T["tree"])
 def c_untouched(T):
@@ -66,7 +66,7 @@ def c_counts(T):
     e = T["events"]; ok = True
     for r in ("ev-a", "ev-b"):
         for case, want in EV.items():
-            ls = re.findall(rf"^\[{r}\] U17 EVENTS the {case} test: (.*)$", e, re.M); ok = ok and ls == [want]
+            ls = re.findall(rf"^\[{r}\] U17 EVENTS the {case} test: (recorded .*)$", e, re.M); ok = ok and ls == [want]
         ok = ok and re.findall(rf"^\[{r}\] U17 EVENTS the transactional test, after the test's rollback: (.*)$", e, re.M) == ["heard since this test began 0 · its customer in the database false"]
     return ok
 def c_orders(T):
@@ -77,9 +77,14 @@ def c_orders(T):
             and la == lb and len(la) == 7 and has(r"^the two orders' U17 EVENTS lines \(sorted\) equal: yes · lines 7$", e))
 def c_cleanup(T):
     return cnt(r"^\[ev-[ab]\] U17 EVENTS the committed test's cleanup: its customer removed, the customer count back to before the test: true$", T["events"]) == 2
+def c_nowait(T):
+    t, e = T["tree"], T["events"]
+    return (has(r"^WAITS in this unit's three shipped anchor files \(after/, every line\): await calls 0 · atMost calls 0 · Thread\.sleep calls 0 · ConditionTimeoutException 0 - no shipped anchor test waits out a bound$", t)
+            and has(r"^WAITS the same count with the EV17c wait put back \(plant ix, a scratch copy of the events test\): await calls 1 · atMost calls 1 · .* · lines changed 1$", t)
+            and not has(r"U17 EVENTS the transactional test's wait", e)
+            and cnt(r"^\[ev-[ab]\] U17 EVENTS the committed test: the test's listener ran on the test's own thread, before add returned: true$", e) == 2)
 def c_timeout(T):
-    e = T["events"]
-    return (cnt(r"^\[ev-[ab]\] U17 EVENTS the transactional test's wait: org\.awaitility\.core\.ConditionTimeoutException: Condition with <condition> was not fulfilled within <bound>\.$", e) == 2
+    return (has(r"^shipped \[as written\] RED · .* -> BROKEN AS SHIPPED: red as written \(org\.awaitility\.core\.ConditionTimeoutException\)", T["exercise"])
             and not any(has(r"fulfilled within \d|Lambda expression in", T[k]) for k in CAPS))
 def c_listener(T):
     e = T["events"]
@@ -93,19 +98,36 @@ def c_scan_ctx(T):
 def c_stamps(T):
     e = T["events"]
     return (cnt(r"^\[ev-[ab]\] U17 STAMPS the fixed-clock slice: first row createdAt 2026-01-01T00:00:00Z · updatedAt 2026-01-01T00:00:00Z · second row createdAt 2026-01-01T00:00:00Z · updatedAt 2026-01-01T00:00:00Z$", e) == 2
-            and cnt(r"^\[ev-[ab]\] EVSTAMPS the shipped slice: the two rows' createdAt (EQUAL|DIFFERENT) · first row createdAt = updatedAt true$", e) == 2)
+            and cnt(r"^\[ev-[ab]\] EVSTAMPS the shipped slice: the two rows' createdAt DIFFERENT · first row createdAt = updatedAt true$", e) == 2)
 def c_green(T):
     e = T["events"]; rows = re.findall(r"^\[ev-[ab]\] ROW (\S+) (GREEN|RED.*)$", e, re.M)
     return len(rows) == 10 and all(r == "GREEN" for _, r in rows)
 def c_plants(T):
     p = T["plants"]
-    return (has(r"^\[plant-1\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.theCommittedAddIsHeard RED \(error\) org\.awaitility\.core\.ConditionTimeoutException", p)
+    return (has(r"^\[plant-1\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.theCommittedAddIsHeard RED \(failure\) org\.opentest4j\.AssertionFailedError: expected: 1", p)
             and has(r"^\[plant-1\] U17 EVENTS the committed test: recorded 1 · heard since this test began 0$", p)
             and has(r"^\[plant-1\] ROW com\.tiffinbox\.FixedClockStampsTest\.\S+ RED \(failure\) java\.lang\.AssertionError: .*<machine date-time>.*2026-01-01T00:00:00Z", p)
-            and has(r"^\[plant-3\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears RED \(error\) org\.awaitility\.core\.ConditionTimeoutException", p)
+            and has(r"^\[plant-3\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears RED \(failure\) org\.opentest4j\.AssertionFailedError: expected: 0", p)
+            and has(r"^\[plant-3\] U17 EVENTS the transactional test: recorded 1 · heard since this test began 1$", p)
             and has(r"^\[plant-4\] ROW ev17h\.Ev17hScanCheckTest\.\S+ RED", p) and has(r"^\[plant-4\] EVSCAN scan: beans of a unit-17 class in TiffinBoxApp's context [1-9]", p)
             and has(r"^\[plant-5\] ROW ev17h\.Ev17hScanCheckTest\.\S+ RED", p) and has(r"^\[plant-5\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.<class> RED", p)
             and has(r"^\[plant-5\] U17 EVENTS the test's listener left in the shared context: 1$", p))
+def c_plants_more(T):
+    p = T["plants"]
+    return (has(r"^\[plant-6\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.theCommittedAddIsHeard RED \(failure\) org\.opentest4j\.AssertionFailedError: expected: 1L? +but was: 2", p)
+            and has(r"^\[plant-6\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears RED \(failure\) org\.opentest4j\.AssertionFailedError: expected: 1L? +but was: 2", p)
+            and has(r"^\[plant-6\] U17 EVENTS the committed test: recorded 2 · ", p) and has(r"^\[plant-6\] U17 EVENTS the transactional test: recorded 2 · ", p))
+def c_plant_cleanup(T):
+    p = T["plants"]
+    return (has(r"^\[plant-7\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.theCommittedAddIsHeard RED \(failure\) ", p)
+            and has(r"^\[plant-7\] U17 EVENTS the committed test's cleanup: .*: false$", p)
+            and has(r"^\[plant-7\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears GREEN$", p))
+def c_plant_rollback(T):
+    p = T["plants"]
+    return (has(r"^\[plant-8\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears RED \(failure\) org\.opentest4j\.AssertionFailedError: expected: 0", p)
+            and has(r"^\[plant-8\] U17 EVENTS the transactional test, after the test's rollback: heard since this test began 1 · ", p)
+            and has(r"^\[plant-8\] U17 EVENTS the transactional test: recorded 1 · heard since this test began 0$", p)
+            and has(r"^\[plant-8\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.theCommittedAddIsHeard GREEN$", p))
 def c_sched(T):
     c = T["census"]
     return (all(has(rf"^@{a}: annotation lines 0 · mentions inside comments \d+.* · other lines 0$", c) for a in ("Scheduled", "Async", "EnableScheduling", "EnableAsync"))
@@ -114,7 +136,11 @@ def c_sched(T):
 def c_schedclaim(T):
     bad = [l for l in T["readme"].splitlines() if re.search(r"@(Scheduled|Async)\b", l) and not re.search(r"^## |^    (C4 U2[6-9] title|hunt ')|absent|annotation lines 0|the command|Course 4|\*@Async and the TaskExecutor\*|\*@Scheduled: Fixed Rate|Every Job|grep", l)]
     return not bad and "absent on this tree" in T["readme"]
-def c_kitchen(T): return "`KitchenEvents` (`@Profile(\"dev\")`) is not in any test context of this unit" in T["readme"] and "KitchenEvents.java" in T["readme"]
+def c_kitchen(T):
+    c = T["census"]   # EV17d (RED #246): the fact from the census lines, not from README prose
+    return (has(r"^  tiffinbox-web/src/main/java/com/tiffinbox/web/KitchenEvents\.java:\d+ @TransactionalEventListener · the class's profile: @Profile\(\"dev\"\)$", c)
+            and has(r"^in the test's context \(the scan check, events part\): EVSCAN transactional listeners in TiffinBoxApp's context: \[AFTER_COMMIT com\.tiffinbox\.web\.CustomerFeed\.stored\(com\.tiffinbox\.CustomerAdded\)\]$", c)
+            and "KitchenEvents.java" in T["readme"])
 EXV = {"shipped": r"BROKEN AS SHIPPED: red as written \(org\.awaitility\.core\.ConditionTimeoutException\); without the test transaction it is GREEN",
        "solution": r"SOLVED", "also-flag-for-commit": r"SOLVED",
        "near-miss-no-cleanup": r"NOT SOLVED: green, but its customer stays in the shared database \(left true\)",
@@ -130,6 +156,10 @@ def c_exboth(T):
     return len(ls) == 8 and has(r"^exercise run \[as written\]: .*EV17Y after the harness cleanup: exercise customers left 0$", x) and has(r"^exercise run \[no test transaction\]: .*EV17Y after the harness cleanup: exercise customers left 0$", x)
 def c_solution_clean(T):
     return has(r"^solution \[as written\] GREEN · [^|]* · left false \|", T["exercise"]) and has(r"^also-flag-for-commit \[as written\] GREEN · [^|]* · left false \|", T["exercise"])
+def c_flag_after_end(T):   # EV17d (RED #240): the also-accepted answer prints its line AFTER TestTransaction.end() - what the listener heard once the commit ran
+    return (has(r"^also-flag-for-commit \[as written\] GREEN · recorded 1 · heard since this test began 1 · left false \| ", T["exercise"])
+            and has(r"^\[as written\] EV17X Ev17x alsoflagforcommit: recorded 1 · heard since this test began 1$", T["exercise"])
+            and "TestTransaction.end();\n        System.out.println(\"EV17X " in T["src"])
 def c_stale(T):
     s = T["stale"]
     return (has(r"16-concurrency-and-time\.md:246 md5 8958fd62e455… :: > \"A retry changes the report\. A barrier changes the test\.\"$", s)
@@ -167,18 +197,25 @@ CHECKS = [
     ("count-to-the-right-test", c_counts, lambda T: sub(sub(T, "events", "[ev-a] U17 EVENTS the committed test: recorded 1 · heard since this test began 1", "[ev-a] U17 EVENTS the committed test: recorded 1 · heard since this test began 0"), "events", "[ev-a] U17 EVENTS the transactional test: recorded 1 · heard since this test began 0", "[ev-a] U17 EVENTS the transactional test: recorded 1 · heard since this test began 1")),
     ("both-orders-equal", c_orders, lambda T: sub(T, "events", "[ev-b] U17 EVENTS the test's listener left in the shared context: 0", "[ev-b] U17 EVENTS the test's listener left in the shared context: 0 ")),
     ("committed-row-cleaned", c_cleanup, lambda T: sub(T, "events", "count back to before the test: true", "count back to before the test: false")),
-    ("timeout-class-text-masked", c_timeout, lambda T: sub(T, "events", "Condition with <condition> was not fulfilled within <bound>.", "Condition with Lambda expression in com.tiffinbox.web.CustomerAddedEventsTest was not fulfilled within 1 seconds.")),
+    ("timeout-on-the-exercise-only-masked", c_timeout, lambda T: add(T, "exercise", "[as written] EV17X x: Condition with Lambda expression in ev17x.ListenerWaitTest was not fulfilled within 1 seconds.")),
+    ("no-shipped-wait", c_nowait, lambda T: subrx(T, "tree", r"^(WAITS in this unit's three shipped anchor files \(after/, every line\): await calls )0", r"\g<1>1")),
+    ("no-wait-line-in-events", c_nowait, lambda T: add(T, "events", "[ev-a] U17 EVENTS the transactional test's wait: org.awaitility.core.ConditionTimeoutException: Condition with <condition> was not fulfilled within <bound>.")),
     ("listener-phase-and-removed", c_listener, lambda T: sub(T, "events", "the test's listener's phase AFTER_COMMIT ·", "the test's listener's phase AFTER_ROLLBACK ·")),
     ("scan-does-not-see-unit17", c_scan_ctx, lambda T: sub(T, "events", "beans of a unit-17 class in TiffinBoxApp's context 0", "beans of a unit-17 class in TiffinBoxApp's context 1")),
     ("stamps", c_stamps, lambda T: sub(T, "events", "second row createdAt 2026-01-01T00:00:00Z", "second row createdAt <machine date-time>")),
+    ("stamps-shipped-different", c_stamps, lambda T: sub(T, "events", "the two rows' createdAt DIFFERENT", "the two rows' createdAt EQUAL")),
     ("events-part-green", c_green, lambda T: subrx(T, "events", r"^(\[ev-a\] ROW com\.tiffinbox\.FixedClockStampsTest\.\S+) GREEN$", r"\1 RED (failure) x")),
     ("plants-red", c_plants, lambda T: subrx(T, "plants", r"^(\[plant-3\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears) RED .*$", r"\1 GREEN")),
+    ("plants-recorded-counts-red", c_plants_more, lambda T: subrx(T, "plants", r"^(\[plant-6\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears) RED .*$", r"\1 GREEN")),
+    ("plant-cleanup-red", c_plant_cleanup, lambda T: subrx(T, "plants", r"^(\[plant-7\] U17 EVENTS the committed test's cleanup: .*: )false$", r"\1true")),
+    ("plant-after-rollback-red", c_plant_rollback, lambda T: subrx(T, "plants", r"^(\[plant-8\] ROW com\.tiffinbox\.web\.CustomerAddedEventsTest\.insideATransactionalTestTheListenerNeverHears) RED .*$", r"\1 GREEN")),
     ("scheduled-async-census", c_sched, lambda T: subrx(T, "census", r"^@Scheduled: annotation lines 0", "@Scheduled: annotation lines 1")),
     ("scheduled-async-claims", c_schedclaim, lambda T: add(T, "readme", "@Async runs the test's listener on another thread.")),
-    ("kitchen-events-said", c_kitchen, lambda T: sub(T, "readme", "`KitchenEvents` (`@Profile(\"dev\")`) is not in any test context of this unit", "KitchenEvents also hears it")),
+    ("kitchen-events-said", c_kitchen, lambda T: sub(T, "census", "KitchenEvents.java:51 @TransactionalEventListener · the class's profile: @Profile(\"dev\")", "KitchenEvents.java:51 @TransactionalEventListener · the class's profile: none")),
     ("exercise-verdicts", c_exercise, lambda T: subrx(T, "exercise", r"^(near-miss-commit-annotation \[as written\] .* -> ).*$", r"\1SOLVED")),
     ("exercise-both-runs-read", c_exboth, lambda T: subrx(T, "exercise", r"^(near-miss-longer-bound \[as written\] .*) \| \[no test transaction\] .* -> ", r"\1 -> ")),
     ("solution-leaves-no-row", c_solution_clean, lambda T: subrx(T, "exercise", r"^(solution \[as written\] GREEN · [^|]* · left )false", r"\1true")),
+    ("flag-for-commit-line-after-end", c_flag_after_end, lambda T: sub(T, "exercise", "[as written] EV17X Ev17x alsoflagforcommit: recorded 1 · heard since this test began 1", "[as written] EV17X Ev17x alsoflagforcommit: recorded 1 · heard since this test began 0")),
     ("stale-readers", c_stale, lambda T: sub(T, "stale", "16-concurrency-and-time.md:246 md5 8958fd62e455…", "16-concurrency-and-time.md:246 md5 000000000000…")),
     ("refused-names", c_names, lambda T: add(T, "readme", "The counter heard one event.") if False else dict(T, student=T["student"] + "\nthe counter heard it\n")),
     ("refused-wording", c_wording, lambda T: dict(T, student=T["student"] + "\nThis is Awaitility at work.\n")),

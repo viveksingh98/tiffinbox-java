@@ -12,7 +12,7 @@ def block(k, rx):
 question = next((l[len("QUESTION: "):] for l in rd("exercise/QUESTION.txt").splitlines() if l.startswith("QUESTION: ")), "")
 solution = next((l[len("SOLUTION: "):] for l in rd("exercise/SOLUTION.txt").splitlines() if l.startswith("SOLUTION: ")), "")
 BL = []
-BL.append(block("tree", r"^(after/ =|  the same bytes|  files:|  main code|  untouched|  harness/edit/apply17|S11\.39|dur11)"))
+BL.append(block("tree", r"^(after/ =|  the same bytes|  files:|  main code|  untouched|  harness/edit/apply17|S11\.39|dur11|WAITS)"))
 BL.append(block("p0", r"^p0-(before|after): (default-test|census|jar md5)|^EVENTS|^CENSUS|^J1 "))
 BL.append(block("events", r"^\[ev-a\] U17 EVENTS the test.s listener.s phase"))
 BL.append(block("events", r"^\[ev-[ab]\] method order|^\[ev-[ab]\] U17 EVENTS the (committed|transactional) test|^the two orders"))
@@ -44,7 +44,7 @@ Run it: `bash c11-unit17/receipts.sh` (bash 3.2 or 5; JDK 25, the Course 11 seed
 ## The tree (`.r-tree.out`)
 {BL[0]}
 
-## P0 - the default execution before and after, Docker reachable (`.r-p0.out`)
+## P0 - the web module's default execution before and after (`clean package -pl tiffinbox-web -am`), Docker reachable (`.r-p0.out`)
 {BL[1]}
 
 **The census moved by one, and that is a fact of this unit, not a defect bent to fit:** the fixed-clock slice is a slice configuration of its
@@ -58,9 +58,12 @@ the feed. Its phase and the annotation's default phase are read at run time:
 
 {BL[3]}
 
-The committed test's line is printed BEFORE its wait: the condition is already true when the wait starts, so it is not a case of
-Awaitility waiting for anything. The transactional test is the Awaitility case: its wait is bounded, its condition is never true inside the
-test's transaction, and it ends with the class `ConditionTimeoutException` (its text masked: the condition's class and the bound).
+**No shipped anchor test waits out a bound** (EV17d, after RED #236; the `WAITS` lines of `.r-tree.out`, 0 in the three anchor files, and
+1 with the EV17c wait put back - plant ix): the committed test's listener has heard the event by the time `add` returns - it runs on the
+test's own thread, at add's commit (the line above, both orders, every run) - so the test asserts heard 1 with no wait. The transactional test
+asserts heard 0 with no wait, and again after the test's rollback. This unit's one Awaitility timeout is the exercise's shipped test, a LABELLED
+harness (`BROKEN AS SHIPPED: red as written (org.awaitility.core.ConditionTimeoutException)` below): a wait whose condition is never true
+inside the test's transaction ends at its limit, whatever the limit.
 The committed test writes a customer to the shared database and removes it again, then checks the count is back.
 
 Which listeners hear `CustomerAdded` after the commit (`.r-census.out`; in the test's context, from the scan check):
@@ -82,12 +85,17 @@ the application's main code: that change (a `Clock` in `TiffinBoxApp`, the bill 
 ## The plants - each check can fail (`.r-plants.out`)
 {BL[7]}
 
+Which assert each plant reddens (EV17d, RED #237): (i) the committed test's heard-1 assert; (ii) the fixed-clock stamps assert; (iii) the
+transactional test's heard-0 assert; (iv) and (v) the scan check and the class's own listener-left check; (vi) the recorded-count
+assert of BOTH tests; (vii) the committed test's cleanup check; (viii) the after-rollback assert. (ix) - the EV17c wait put back - is counted
+in the tree part, not run.
+
 ## @Scheduled and @Async on this tree (`.r-census.out`)
 {BL[8]}
 
 Both are absent on this tree as annotations (0 annotation lines each; the one `@Async` mention is inside a Javadoc comment): nothing is
-measured about them, so nothing is claimed, and no bean is added to be tested. Course 4 taught them on its own tree, units 27, 28 and 29
-(their titles are re-read in `.r-stale.out`).
+measured about them, so nothing is claimed, and no bean is added to be tested. Course 4 taught them on its own tree, units 27, 28 and 29;
+unit 28 (*@Scheduled: Fixed Rate vs Fixed Delay vs Cron*) is the one that tests a schedule (their titles are re-read in `.r-stale.out`).
 
 ## The exercise (`.r-exercise.out`, `exercise/check.sh`)
 "{question}" - the solution: "{solution}"
@@ -95,7 +103,8 @@ measured about them, so nothing is claimed, and no bean is added to be tested. C
 {BL[9]}
 
 Each answer runs twice: as written, and with its `@Transactional` / `@Commit` lines taken out (the control). The check reads both
-results and the customer each answer left behind (`harness/ev17y`), never one exit.
+results and the customer each answer left behind (`harness/ev17y`), never one exit. The also-accepted `TestTransaction` answer prints its
+line AFTER `TestTransaction.end()` (EV17d, RED #240): what its listener had heard once the commit ran.
 
 ## B1 - S11.5's batch (`.r-b1.out`, recorded once in `harness/b1full-record.txt`)
 {BL[10]}
