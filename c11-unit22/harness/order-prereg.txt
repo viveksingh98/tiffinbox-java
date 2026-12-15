@@ -1,0 +1,20 @@
+EV22b ORDER BATCH PRE-REGISTRATION (ruling 3; written and hashed before the first batch run) — Course 11 unit 22
+before/ = c11-tiffinbox at D 6b613a7 (git tree 99ea549b75dedc8799abf5e9c9b6108ad883fb22); after/ = before + the RE-FROZEN edit set (ruling 4:
+CustomerBuilder.java md5 0f4fb1fa33ae927f962fecd227d22b99, CustomerFieldsTest.java md5 50fb6ecc09a8bc21b9c0970c471e5916, diff md5 2dd1cfdf260eeecd90f7166890111e80,
+after tree ff1b72c7c17b372c43f192b2be7de800e26f2f14). P0-after on this set: maven 0 · 55 classes · 197 tests · 0 F / 0 E · context cache 16 · jar 46a656e2d029831b705688270d6c2858.
+DESIGN: N = 30 complete runs per side, alternated pairwise (before k, then after k), 3 Maven queues in parallel (queue q holds pairs q, q+3, ...),
+mvn -o -B -pl tiffinbox-web -am test -Dsurefire.runOrder=random (Surefire picks and prints each run's seed), offline seed clone, Docker at no socket.
+A run counts only if complete (197 tests in its Surefire XML); a killed / incomplete run is excluded by its test count and listed.
+Per run, derived from that run's own log: the seed Surefire printed, feed@ / fields@ = the 1-based positions of FeedTest's and CustomerFieldsTest's
+'Running' lines, red / green (failures + errors > 0), the red test ids.
+EXPECT before/: some runs red; every red run = CustomerFieldsTest's 3 list tests (theFullListHoldsEveryField, namesOnly, namesAndMealTypes) only, and
+FeedTest's Running line before CustomerFieldsTest's in that run; green runs with the feed test before the fields test possible (a cache read before the commit).
+EXPECT after/: 0 red of 30.
+FILED COMMANDS: bound for 0 of N, one-sided 95 %: python3 -c 'N=30; print(round(1-0.05**(1/N),4))' (0.0950 at N = 30);
+Fisher's exact test, before vs after red counts (2x2: red/green x side), two-sided and one-sided (before > after), by rec/fisher.py (math.comb, no library).
+WHAT THE BATCH RUNS: module tiffinbox-web with -am (tiffinbox-core has no test class); the 55 test classes Surefire's default-test finds there
+(count derived from each run's Running lines); Surefire's CLASS-level shuffle (runOrder=random) only.
+WHAT IT DOES NOT RUN: JUnit's method order (not changed), parallel forks / parallel classes (one fork, Surefire's default), the IT classes that need a
+container (Failsafe, not bound to test), another file system's default order (E-S4-1, NOT MEASURED), the fixed orders (filesystem / alphabetical /
+reversealphabetical: the receipt's own seeded / fixed runs), another machine. The machine: this Mac (darwin, 8 CPUs), JDK 25, Maven offline.
+EV22a's batches (7 red of 23 before, 0 of 22 after, on the earlier freeze) are filed apart in EV22a-NOTE.md: never counted here, never summed.

@@ -1,0 +1,80 @@
+# ORDER BATCH RECORD (EV22b 2026-12-15, ruling 3) - harness/batch22.sh as run (3 queues, pairs alternated before k / after k), harness/order22.py derived each line from that run's own log and XML.
+# STOP AND RESTART (ORCHESTRATOR RULING 8, harness/order-prereg-addendum.txt, its own hash): the queue loops were stopped at 07:33:53 CET after pair 24 (for time, not for a result) and restarted at 07:51:25 CET for pairs 25-30 with the same command, the same alternation and the same trees. The N = 24 interim record is filed apart in the research folder, never counted.
+# EV22a's batches (7 red of 23 before, 0 of 22 after, on the earlier freeze) are filed apart in EV22a-NOTE.md: never counted here, never summed.
+EXPECT before/: some runs red; every red run = CustomerFieldsTest's 3 list tests (theFullListHoldsEveryField, namesOnly, namesAndMealTypes) only, and
+EXPECT after/: 0 red of 30.
+ob-1 seed 8115114191781458 · classes run 55 · feed@27 fields@50 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-1 seed 8115209886381583 · classes run 55 · feed@17 fields@8 fields-before-feed green · tests 197 · red 0
+ob-2 seed 8115112896860875 · classes run 55 · feed@15 fields@17 feed-before-fields green · tests 197 · red 0
+oa-2 seed 8115196966761875 · classes run 55 · feed@51 fields@42 fields-before-feed green · tests 197 · red 0
+ob-3 seed 8115114419626458 · classes run 55 · feed@5 fields@14 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-3 seed 8115217293989666 · classes run 55 · feed@31 fields@12 fields-before-feed green · tests 197 · red 0
+ob-4 seed 8115402493122291 · classes run 55 · feed@3 fields@28 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-4 seed 8115617447131208 · classes run 55 · feed@45 fields@19 fields-before-feed green · tests 197 · red 0
+ob-5 seed 8115385843253208 · classes run 55 · feed@18 fields@25 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-5 seed 8115594999535000 · classes run 55 · feed@17 fields@41 feed-before-fields green · tests 197 · red 0
+ob-6 seed 8115411196038166 · classes run 55 · feed@49 fields@34 fields-before-feed green · tests 197 · red 0
+oa-6 seed 8115627063895250 · classes run 55 · feed@23 fields@26 feed-before-fields green · tests 197 · red 0
+ob-7 seed 8115857206722875 · classes run 55 · feed@17 fields@8 fields-before-feed green · tests 197 · red 0
+oa-7 seed 8116123303626083 · classes run 55 · feed@3 fields@42 feed-before-fields green · tests 197 · red 0
+ob-8 seed 8115830216437041 · classes run 55 · feed@13 fields@5 fields-before-feed green · tests 197 · red 0
+oa-8 seed 8116078690068541 · classes run 55 · feed@44 fields@55 feed-before-fields green · tests 197 · red 0
+ob-9 seed 8115870331096708 · classes run 55 · feed@38 fields@9 fields-before-feed green · tests 197 · red 0
+oa-9 seed 8116134390367916 · classes run 55 · feed@6 fields@34 feed-before-fields green · tests 197 · red 0
+ob-10 seed 8116400572467958 · classes run 55 · feed@55 fields@6 fields-before-feed green · tests 197 · red 0
+oa-10 seed 8116646959659208 · classes run 55 · feed@3 fields@28 feed-before-fields green · tests 197 · red 0
+ob-11 seed 8116355424860958 · classes run 55 · feed@22 fields@37 feed-before-fields green · tests 197 · red 0
+oa-11 seed 8116606449437208 · classes run 55 · feed@42 fields@46 feed-before-fields green · tests 197 · red 0
+ob-12 seed 8116414949110125 · classes run 55 · feed@40 fields@48 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-12 seed 8116655502945875 · classes run 55 · feed@6 fields@13 feed-before-fields green · tests 197 · red 0
+ob-13 seed 8116905689178750 · classes run 55 · feed@4 fields@13 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-13 seed 8117158968348583 · classes run 55 · feed@44 fields@53 feed-before-fields green · tests 197 · red 0
+ob-14 seed 8116859934684250 · classes run 55 · feed@42 fields@53 feed-before-fields green · tests 197 · red 0
+oa-14 seed 8117112651044583 · classes run 55 · feed@30 fields@31 feed-before-fields green · tests 197 · red 0
+ob-15 seed 8116913605721291 · classes run 55 · feed@24 fields@17 fields-before-feed green · tests 197 · red 0
+oa-15 seed 8117189640116375 · classes run 55 · feed@5 fields@34 feed-before-fields green · tests 197 · red 0
+ob-16 seed 8117432970876750 · classes run 55 · feed@3 fields@13 feed-before-fields green · tests 197 · red 0
+oa-16 seed 8117706583560625 · classes run 55 · feed@27 fields@37 feed-before-fields green · tests 197 · red 0
+ob-17 seed 8117396163066750 · classes run 55 · feed@35 fields@42 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-17 seed 8117654684855916 · classes run 55 · feed@52 fields@19 fields-before-feed green · tests 197 · red 0
+ob-18 seed 8117466676253541 · classes run 55 · feed@8 fields@42 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-18 seed 8117758371428958 · classes run 55 · feed@39 fields@32 fields-before-feed green · tests 197 · red 0
+ob-19 seed 8118061937534500 · classes run 55 · feed@54 fields@46 fields-before-feed green · tests 197 · red 0
+oa-19 seed 8118356778821583 · classes run 55 · feed@14 fields@13 fields-before-feed green · tests 197 · red 0
+ob-20 seed 8117996394289000 · classes run 55 · feed@5 fields@53 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-20 seed 8118324578850750 · classes run 55 · feed@3 fields@10 feed-before-fields green · tests 197 · red 0
+ob-21 seed 8118128097893375 · classes run 55 · feed@34 fields@9 fields-before-feed green · tests 197 · red 0
+oa-21 seed 8118404197628333 · classes run 55 · feed@35 fields@34 fields-before-feed green · tests 197 · red 0
+ob-22 seed 8118591142349833 · classes run 55 · feed@18 fields@12 fields-before-feed green · tests 197 · red 0
+oa-22 seed 8118731773366666 · classes run 55 · feed@20 fields@37 feed-before-fields green · tests 197 · red 0
+ob-23 seed 8118546705699541 · classes run 55 · feed@45 fields@38 fields-before-feed green · tests 197 · red 0
+oa-23 seed 8118708426693250 · classes run 55 · feed@32 fields@47 feed-before-fields green · tests 197 · red 0
+ob-24 seed 8118617330827083 · classes run 55 · feed@33 fields@16 fields-before-feed green · tests 197 · red 0
+oa-24 seed 8118742194702083 · classes run 55 · feed@24 fields@33 feed-before-fields green · tests 197 · red 0
+ob-25 seed 8119847324928666 · classes run 55 · feed@13 fields@9 fields-before-feed green · tests 197 · red 0
+oa-25 seed 8120021791499083 · classes run 55 · feed@10 fields@53 feed-before-fields green · tests 197 · red 0
+ob-26 seed 8119847156941458 · classes run 55 · feed@8 fields@51 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-26 seed 8120024192748791 · classes run 55 · feed@14 fields@25 feed-before-fields green · tests 197 · red 0
+ob-27 seed 8119846563961375 · classes run 55 · feed@30 fields@52 feed-before-fields RED · tests 197 · red 3 · reds CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+oa-27 seed 8120014478619791 · classes run 55 · feed@39 fields@48 feed-before-fields green · tests 197 · red 0
+ob-28 seed 8120299749675875 · classes run 55 · feed@52 fields@34 fields-before-feed green · tests 197 · red 0
+oa-28 seed 8120552615230291 · classes run 55 · feed@17 fields@54 feed-before-fields green · tests 197 · red 0
+ob-29 seed 8120304344893083 · classes run 55 · feed@54 fields@11 fields-before-feed green · tests 197 · red 0
+oa-29 seed 8120564051826958 · classes run 55 · feed@54 fields@52 fields-before-feed green · tests 197 · red 0
+ob-30 seed 8120282703633375 · classes run 55 · feed@55 fields@43 fields-before-feed green · tests 197 · red 0
+oa-30 seed 8120530259525458 · classes run 55 · feed@46 fields@32 fields-before-feed green · tests 197 · red 0
+TALLY before/ complete runs 30 · red 11 · green 19
+TWO-BY-TWO before/ feed-before-fields & red 11 · feed-before-fields & green 4 · fields-before-feed & red 0 · fields-before-feed & green 15
+REDS before/ test ids red in any run: CustomerFieldsTest#namesAndMealTypes CustomerFieldsTest#namesOnly CustomerFieldsTest#theFullListHoldsEveryField
+TALLY after/ complete runs 30 · red 0 · green 30
+TWO-BY-TWO after/ feed-before-fields & red 0 · feed-before-fields & green 20 · fields-before-feed & red 0 · fields-before-feed & green 10
+REDS after/ test ids red in any run: none
+BOUND after/ 0 red of 30: one-sided 95 % upper bound 0.095 (command: python3 -c 'N=30; print(round(1-0.05**(1/N),4))')
+FISHER before red 11 of 30 · after red 0 of 30 · two-sided p 0.000319 · one-sided (before > after) p 0.000159 (command: python3 -I harness/fisher.py 11 30 0 30)
+RUNS the record's runs per side: before 30, after 30 - N = 30 per side was the design; a smaller N is said with ITS bound, never 30
+DOES-NOT-RUN what the batch runs: module tiffinbox-web with -am (tiffinbox-core has no test class); 55 test classes (derived from each run's own Running lines: 'classes run' on every run line); Surefire's class-level shuffle (runOrder=random), one seed per run
+DOES-NOT-RUN not JUnit's method order (unchanged; the brief's Course 3 U18 shuffled methods, this batch shuffles classes)
+DOES-NOT-RUN not parallel forks or parallel classes (one fork, Surefire's default)
+DOES-NOT-RUN not the IT classes that need a container (Failsafe, not bound to test; no container started)
+DOES-NOT-RUN not another file system's default order (E-S4-1, NOT MEASURED) and not the fixed orders (filesystem / alphabetical / reversealphabetical)
+DOES-NOT-RUN not another machine: this Mac (darwin, 8 CPUs), JDK 25, Maven offline from the Course 11 seed copy, under this lane's other runs' load

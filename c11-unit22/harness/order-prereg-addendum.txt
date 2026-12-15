@@ -1,0 +1,4 @@
+ADDENDUM to harness/order-prereg.txt (md5 5be52c6cf50fdb9271e74ad580c2fa93, filed 2026-12-15 06:32:24 CET; that file and its hash unchanged) — written 2026-12-15 07:51:25 CET before pair 25 starts.
+STOP REASON: the batch loops were stopped at 2026-12-15 07:33:53 CET after pair 24 (both sides complete, 0 excluded) to leave the machine to EV22b's one trial before that lane's hard stop - for time, not for a result.
+RESTART (ORCHESTRATOR RULING 8, EV22c): pairs 25-30 with the same command (mvn -o -B -pl tiffinbox-web -am test -Dsurefire.runOrder=random), the same alternation (before k, then after k; queue q holds pairs q+24, q+27), the same re-frozen trees (before 99ea549b, after ff1b72c7), <= 3 queues. A killed / incomplete pair is excluded by its test count, listed, and replaced by the next pair (31, 32, ...) until 30 complete per side.
+The N = 24 interim record is filed apart (wip/order-record-N24-interim.txt), never counted.

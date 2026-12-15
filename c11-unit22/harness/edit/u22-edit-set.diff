@@ -1,0 +1,174 @@
+diff -ruN --exclude=target before/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerBuilder.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerBuilder.java
+--- before/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerBuilder.java
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerBuilder.java
+@@ -0,0 +1,39 @@
++package com.tiffinbox.web;
++
++import com.tiffinbox.Customer;
++import java.util.UUID;
++
++/**
++ * Course 11, unit 22 (2026-12-15): a test-data builder for {@link Customer}. Every field has a valid default, and the name is one no
++ * other test uses unless the test names one, so a test says only what matters to it: {@code aCustomer().mealsPerDay(2).build()}.
++ *
++ * <p>Why a reviewer keeps it: {@link CustomerFieldsTest} used to read the seed's four customers from the one in-memory database the
++ * suite's contexts share, and went red when Surefire ran another class first that had added a customer who sorts before them. It now
++ * makes its own rows with this builder and asks only about them. The database is still shared, and each context's cached list can
++ * still be stale; this builder removes the fields test's dependence on other tests' rows, nothing more.
++ *
++ * <p>Test code only: a plain class with no Spring annotation, so no component scan registers it.
++ */
++final class CustomerBuilder {
++
++    private String name = "zb-" + UUID.randomUUID().toString().substring(0, 8);
++    private int mealsPerDay = 1;
++    private int pricePerMeal = 100;
++    private String mealType = "VEG";
++
++    static CustomerBuilder aCustomer() {
++        return new CustomerBuilder();
++    }
++
++    CustomerBuilder named(String name) { this.name = name; return this; }
++
++    CustomerBuilder mealsPerDay(int mealsPerDay) { this.mealsPerDay = mealsPerDay; return this; }
++
++    CustomerBuilder pricePerMeal(int pricePerMeal) { this.pricePerMeal = pricePerMeal; return this; }
++
++    CustomerBuilder mealType(String mealType) { this.mealType = mealType; return this; }
++
++    Customer build() {
++        return new Customer(name, mealsPerDay, pricePerMeal, mealType);
++    }
++}
+diff -ruN --exclude=target before/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java
+--- before/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest.java
+@@ -1,10 +1,21 @@
+ package com.tiffinbox.web;
+ 
++import static com.tiffinbox.web.CustomerBuilder.aCustomer;
+ import static org.assertj.core.api.Assertions.assertThat;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+ 
++import com.tiffinbox.Customer;
++import com.tiffinbox.CustomerEntityRepository;
++import com.tiffinbox.CustomerRepository;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.cache.CacheManager;
+ import org.springframework.mock.web.MockHttpServletResponse;
+ import org.springframework.test.web.servlet.MockMvc;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+@@ -12,29 +23,44 @@
+ import tools.jackson.databind.JsonNode;
+ import tools.jackson.databind.json.JsonMapper;
+ 
+-import java.nio.charset.StandardCharsets;
+-
+ /**
+- * Course 9, unit 14: the customer list ({@link CustomerFields}, GET /api/v1/customers) checked through MockMvc over the whole
+- * application on H2 in memory - the shape of {@link OrderPagesTest}: the DispatcherServlet answers, with no socket and no HTTP client.
+- * The seed's four customers are the first rows; nothing here writes one, but the context is shared with the classes that do, so each
+- * test reads the seed's four at the head of the list and checks every element's members, never the list's length.
++ * Course 9, unit 14: the customer list (GET /api/v1/customers) checked through MockMvc over the whole application on H2 in memory: the
++ * full list, ?fields=name, ?fields=mealType,name (the members in the record's order), an unknown field and an unknown parameter refused.
+  *
+- * <p>Five requests, each its own test, so a failure names the line that broke: the full list (its bytes); ?fields=name;
+- * ?fields=mealType,name (the members in the record's order, not the request's); an unknown field (refused, field-unknown); an unknown
+- * parameter (refused, parameter-unknown). The bodies come from unit 14's full and fields captures, measured on the route before this
+- * test was written.
+- *
+- * <p>What it does NOT catch: the wire's compression and what a client hands back (the receipts' floor, grown and clients captures, on
+- * a socket); PostgreSQL (verify runs the anchor's ITs there).
++ * <p>Course 11, unit 22 (2026-12-15): the three list tests no longer read the seed. Each makes two customers of its own with
++ * {@link CustomerBuilder}, under a name prefix no other test uses, adds them through {@link CustomerRepository} (its cache eviction
++ * empties this context's list), finds them in the answer by that prefix and removes them afterwards. Rows that other classes commit
++ * to the shared database may be in the list or not; this test no longer asks about them. The database is still shared by the suite's
++ * contexts, and their cached lists can still be stale: what changed is that this test reads only what it wrote.
+  */
+ @TiffinBoxSpringTest
+ class CustomerFieldsTest {
+ 
+     @Autowired WebApplicationContext ctx;
++    @Autowired CustomerRepository repository;
++    @Autowired CustomerEntityRepository entities;
++    @Autowired CacheManager caches;
+ 
+     private static final JsonMapper JSON = JsonMapper.builder().build();
+ 
++    private final String mine = "zf" + UUID.randomUUID().toString().substring(0, 6);
++    private Customer first;
++    private Customer other;
++
++    @BeforeEach
++    void makeMyOwnRows() throws Exception {
++        first = aCustomer().named(mine + "-a").mealsPerDay(2).pricePerMeal(120).mealType("VEG").build();
++        other = aCustomer().named(mine + "-b").mealsPerDay(1).pricePerMeal(150).mealType("NON_VEG").build();
++        repository.add(first);
++        repository.add(other);
++    }
++
++    @AfterEach
++    void removeMyOwnRows() {
++        for (Customer c : List.of(first, other)) entities.findByName(c.name()).ifPresent(entities::delete);
++        caches.getCacheNames().forEach(n -> caches.getCache(n).clear());
++    }
++
+     private MockHttpServletResponse ask(String query) throws Exception {
+         MockMvc mvc = MockMvcBuilders.webAppContextSetup(ctx).build();
+         MockHttpServletResponse a = mvc.perform(get("/api/v1/customers" + query)).andReturn().getResponse();
+@@ -46,12 +72,16 @@
+         return a.getContentAsString(StandardCharsets.UTF_8);
+     }
+ 
+-    /** The answer starts with the seed's four, as measured, and every element holds exactly these members, in this order. */
+-    private static void seedFirst(MockHttpServletResponse a, String seed, String... members) throws Exception {
++    /** My two rows, in the list's order, exactly as expected; every element of the list holds exactly these members. */
++    private void mineAre(MockHttpServletResponse a, String expected, String... members) throws Exception {
+         assertThat(a.getStatus()).isEqualTo(200);
+         assertThat(a.getContentType()).isEqualTo("application/json");
+-        assertThat(text(a)).startsWith(seed.substring(0, seed.length() - 1));
+-        for (JsonNode o : JSON.readTree(text(a))) assertThat(o.propertyNames()).containsExactly(members);
++        List<JsonNode> own = new ArrayList<>();
++        for (JsonNode o : JSON.readTree(text(a))) {
++            assertThat(o.propertyNames()).containsExactly(members);
++            if (o.get("name").asString().startsWith(mine)) own.add(o);
++        }
++        assertThat(JSON.writeValueAsString(own)).isEqualTo(expected.replace("MINE", mine));
+     }
+ 
+     private void refused(String query, String type) throws Exception {
+@@ -64,22 +94,19 @@
+ 
+     @Test
+     void theFullListHoldsEveryField() throws Exception {
+-        seedFirst(ask(""), "[{\"name\":\"Meera\",\"mealsPerDay\":1,\"pricePerMeal\":150,\"mealType\":\"NON_VEG\"},"
+-                + "{\"name\":\"Priya\",\"mealsPerDay\":1,\"pricePerMeal\":120,\"mealType\":\"VEGAN\"},"
+-                + "{\"name\":\"Ravi\",\"mealsPerDay\":2,\"pricePerMeal\":120,\"mealType\":\"VEG\"},"
+-                + "{\"name\":\"Sunil\",\"mealsPerDay\":3,\"pricePerMeal\":100,\"mealType\":\"VEG\"}]",
++        mineAre(ask(""), "[{\"name\":\"MINE-a\",\"mealsPerDay\":2,\"pricePerMeal\":120,\"mealType\":\"VEG\"},"
++                + "{\"name\":\"MINE-b\",\"mealsPerDay\":1,\"pricePerMeal\":150,\"mealType\":\"NON_VEG\"}]",
+                 "name", "mealsPerDay", "pricePerMeal", "mealType");
+     }
+ 
+     @Test
+     void namesOnly() throws Exception {
+-        seedFirst(ask("?fields=name"), "[{\"name\":\"Meera\"},{\"name\":\"Priya\"},{\"name\":\"Ravi\"},{\"name\":\"Sunil\"}]", "name");
++        mineAre(ask("?fields=name"), "[{\"name\":\"MINE-a\"},{\"name\":\"MINE-b\"}]", "name");
+     }
+ 
+     @Test
+     void namesAndMealTypes() throws Exception {
+-        seedFirst(ask("?fields=mealType,name"), "[{\"name\":\"Meera\",\"mealType\":\"NON_VEG\"},{\"name\":\"Priya\",\"mealType\":\"VEGAN\"},"
+-                + "{\"name\":\"Ravi\",\"mealType\":\"VEG\"},{\"name\":\"Sunil\",\"mealType\":\"VEG\"}]",
++        mineAre(ask("?fields=mealType,name"), "[{\"name\":\"MINE-a\",\"mealType\":\"VEG\"},{\"name\":\"MINE-b\",\"mealType\":\"NON_VEG\"}]",
+                 "name", "mealType");
+     }
+ 

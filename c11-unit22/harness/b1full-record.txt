@@ -1,0 +1,33 @@
+# B1 FULL SCOPE record (EV22c 2026-12-15, ORCHESTRATOR RULING 11; unit 18's b1full-record form): harness/b1full_22.sh as run (two queues side by side: runs 1-15 and 16-30 on two scratch copies of the re-frozen after/, tree ff1b72c7, no target/), offline seed clone, Docker at no socket, Surefire default-test, -Dtest = harness/b1f-classes.txt (the fields test + the 21 classes on its @TiffinBoxSpringTest key; census: 1 context per run). The EXPECT line below was filed before run 1 (harness/b1-expect.filed). Run under this lane's order batch load.
+EXPECT b1full: 30 runs of 22 classes [ApiVersionTest,AuthorityNamesTest,BillingRunsTest,ConditionalGetTest,CustomerAddedEventsTest,CustomerFieldsTest,CustomerQueryCountTest,DefaultLogoutTest,GetPathSweepTest,InputHardeningTest,KitchenHierarchyTest,MethodSecurityTest,OAuth2AccountLinkTest,OpenApiSpecTest,OrderPagesTest,OrderResourcesTest,OwnerRoutesTest,OwnershipTest,RetiredRouteTest,RouteCoverageTest,SecurityTestToolkitTest,TiffinBoxRestDocsTest] on the re-frozen after/ (tree ff1b72c7) · each run maven 0 · every class 0 F 0 E · the fields test 5 tests, 0 red · census 1 context · Downloading from 0
+b1full run 1: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 2: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 3: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 4: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 5: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 6: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 7: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 8: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 9: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 10: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 11: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 12: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 13: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 14: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 15: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 16: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 17: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 18: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 19: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 20: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 21: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 22: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 23: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 24: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 25: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 26: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 27: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 28: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 29: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+b1full run 30: green · maven 0 · classes 22 · tests 83 · F 0 · E 0 · the fields test tests 5 red 0 · context cache: 1 contexts loaded · Downloading from 0
+B1FULL tally: green 30 / red 0 of 30 · classes 22

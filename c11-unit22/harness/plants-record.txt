@@ -1,0 +1,90 @@
+# PLANTS and NEAR MISSES record (EV22b, 2026-12-15; ruling 5: each x3, a GREEN seed x3 control lives in .r-seeds.out). Trees: before = c11-tiffinbox at
+# D 6b613a7 (git tree 99ea549b), after = before + the re-frozen edit set; each plant = ONE harness/plants/plant22.sh KIND on a scratch copy.
+# anil (V2: a fifth seed row that sorts first) · zara (V2 + V8: a fifth seed row that sorts last + her login) - default order, before.
+# dirties (@DirtiesContext on FeedTest) · order (JUnit @Order(1) on CustomerFieldsTest) · rerun (-Dsurefire.rerunFailingTestsCount=2) · filter (the
+# shipped list tests filtered to the seed's four names) - each under the probe's red seed 8093924464438083 on before.
+# filterplant (filter + vegpriya: V2 Priya's meal type VEGAN -> VEG, nothing else) - default order, before · fixbplant (after/ + vegpriya) - default order.
+anil-1: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [anil-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [anil-1] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [anil-1] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+  [anil-1] S11.54 red 3 · green 194 · the plant's row sorts first
+anil-2: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [anil-2] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [anil-2] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [anil-2] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+  [anil-2] S11.54 red 3 · green 194 · the plant's row sorts first
+anil-3: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [anil-3] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [anil-3] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [anil-3] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+  [anil-3] S11.54 red 3 · green 194 · the plant's row sorts first
+zara-1: maven exit 0 · classes 55 · tests 197 · F 1 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [zara-1] RED UsersTableTest#everySeededCustomerHasARowAndOnlyRaviALogin (failure, AssertionFailedError): expected: 4 but was: 5
+  [zara-1] S11.54 red 1 · green 196 · the plant's row sorts last
+zara-2: maven exit 0 · classes 55 · tests 197 · F 1 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [zara-2] RED UsersTableTest#everySeededCustomerHasARowAndOnlyRaviALogin (failure, AssertionFailedError): expected: 4 but was: 5
+  [zara-2] S11.54 red 1 · green 196 · the plant's row sorts last
+zara-3: maven exit 0 · classes 55 · tests 197 · F 1 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [zara-3] RED UsersTableTest#everySeededCustomerHasARowAndOnlyRaviALogin (failure, AssertionFailedError): expected: 4 but was: 5
+  [zara-3] S11.54 red 1 · green 196 · the plant's row sorts last
+dirties-1: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 17 contexts loaded · Downloading from 0
+  [dirties-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [dirties-1] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [dirties-1] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+dirties-2: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 17 contexts loaded · Downloading from 0
+  [dirties-2] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [dirties-2] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [dirties-2] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+dirties-3: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 17 contexts loaded · Downloading from 0
+  [dirties-3] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [dirties-3] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [dirties-3] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+order-1: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+  [order-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [order-1] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [order-1] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+order-2: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+  [order-2] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [order-2] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [order-2] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+order-3: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+  [order-3] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [order-3] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [order-3] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+rerun-1: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 57 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+  [rerun-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [rerun-1] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [rerun-1] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+  [rerun-1] RERUN 'Run 1:' / 'Run 2:' / 'Run 3:' lines naming the fields test: 3 / 3 / 3 · Tests run: 197, Failures: 3, Errors: 0, Skipped: 0
+rerun-2: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 57 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+  [rerun-2] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [rerun-2] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [rerun-2] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+  [rerun-2] RERUN 'Run 1:' / 'Run 2:' / 'Run 3:' lines naming the fields test: 3 / 3 / 3 · Tests run: 197, Failures: 3, Errors: 0, Skipped: 0
+rerun-3: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 57 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+  [rerun-3] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
+  [rerun-3] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
+  [rerun-3] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+  [rerun-3] RERUN 'Run 1:' / 'Run 2:' / 'Run 3:' lines naming the fields test: 3 / 3 / 3 · Tests run: 197, Failures: 3, Errors: 0, Skipped: 0
+filter-1: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+filter-2: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+filter-3: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed 8093924464438083 · classes run 55 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
+filterplant-1: maven exit 0 · classes 55 · tests 197 · F 2 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [filterplant-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionFailedError)
+  [filterplant-1] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionFailedError)
+  [filterplant-1] S11.54 red 2 · green 195 · the plant's row sorts in place (a value changed, no row added)
+filterplant-2: maven exit 0 · classes 55 · tests 197 · F 2 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [filterplant-2] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionFailedError)
+  [filterplant-2] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionFailedError)
+  [filterplant-2] S11.54 red 2 · green 195 · the plant's row sorts in place (a value changed, no row added)
+filterplant-3: maven exit 0 · classes 55 · tests 197 · F 2 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [filterplant-3] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionFailedError)
+  [filterplant-3] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionFailedError)
+  [filterplant-3] S11.54 red 2 · green 195 · the plant's row sorts in place (a value changed, no row added)
+fixbplant-1: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [fixbplant-1] S11.54 red 0 · green 197 · the plant's row sorts in place (a value changed, no row added)
+fixbplant-2: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [fixbplant-2] S11.54 red 0 · green 197 · the plant's row sorts in place (a value changed, no row added)
+fixbplant-3: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+  [fixbplant-3] S11.54 red 0 · green 197 · the plant's row sorts in place (a value changed, no row added)
