@@ -35,10 +35,13 @@ elif a == "near-miss-dirties-context":
     out(f"@DirtiesContext on the feed test, the probe's red seed: {res(d)}", f"contexts {d['ctx']} (the shipped suite {b['ctx']})",
         f"NOT SOLVED: still red, and +{d['ctx'] - b['ctx']} context (closing a context does not empty the shared database)" if d["bad"] and d["reds"] & LIST and d["ctx"] > b["ctx"] else ("NOT SOLVED: still red" if d["bad"] else "GREEN - re-judge"))
 elif a == "near-miss-order":
-    d, sh = three("order"), three("rerun")   # baseline: the SHIPPED tree under the same seed (the rerun runs: only a Surefire flag added)
-    if not isinstance(d, dict) or not isinstance(sh, dict): out("NOT JUDGED", "fewer than three equal runs", "NOT JUDGED"); sys.exit()
-    out(f"JUnit @Order(1) on the fields test class, the probe's red seed: {res(d)}", f"class positions feed@{d['pos'][0]} fields@{d['pos'][1]} (the shipped run: feed@{sh['pos'][0]} fields@{sh['pos'][1]}, the same seed {sh['seed']})",
-        "NOT SOLVED: still red; Surefire, not JUnit, orders the classes - the positions did not move" if d["bad"] and d["pos"] == sh["pos"] and d["seed"] == sh["seed"] else ("NOT SOLVED: still red" if d["bad"] else "GREEN - re-judge"))
+    d, c, sh = three("order"), three("orderconf"), three("rerun")   # baseline: the SHIPPED tree under the same seed (the rerun runs: only a Surefire flag added)
+    if not all(isinstance(x, dict) for x in (d, c, sh)): out("NOT JUDGED", "fewer than three equal runs", "NOT JUDGED"); sys.exit()
+    moved = c["bad"] == 0 and c["pos"][1] != sh["pos"][1] and c["seed"] == sh["seed"]
+    out(f"JUnit @Order(1) on the fields test class, the probe's red seed: {res(d)}; with Jupiter's class orderer switched on: {res(c)}",
+        f"class positions bare feed@{d['pos'][0]} fields@{d['pos'][1]} · with the orderer feed@{c['pos'][0]} fields@{c['pos'][1]} (the shipped run: feed@{sh['pos'][0]} fields@{sh['pos'][1]}, the same seed {sh['seed']})",
+        "NOT SOLVED: a bare @Order moved nothing and stayed red; with the class orderer the fields test runs first and goes green - the order is pinned, the dependence stays"
+        if d["bad"] and d["pos"] == sh["pos"] and d["seed"] == sh["seed"] and moved else ("NOT SOLVED: still red" if d["bad"] else "GREEN - re-judge"))
 elif a == "near-miss-rerun":
     d = three("rerun")
     if not isinstance(d, dict): out("NOT JUDGED", "fewer than three equal runs", "NOT JUDGED"); sys.exit()

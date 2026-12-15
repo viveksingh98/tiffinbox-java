@@ -8,8 +8,9 @@ if [ "$K" = plants ]; then
   echo "# anil (V2: a fifth seed row that sorts first) · zara (V2 + V8: a fifth seed row that sorts last + her login) - default order, before."
   echo "# dirties (@DirtiesContext on FeedTest) · order (JUnit @Order(1) on CustomerFieldsTest) · rerun (-Dsurefire.rerunFailingTestsCount=2) · filter (the"
   echo "# shipped list tests filtered to the seed's four names) - each under the probe's red seed 8093924464438083 on before."
+  echo "# orderconf (order + JUnit's class orderer switched on: junit.jupiter.testclass.order.default = ClassOrderer\$OrderAnnotation in the copy's test resources; BLUE-22 after RED #271) - under the probe's red seed on before."
   echo "# filterplant (filter + vegpriya: V2 Priya's meal type VEGAN -> VEG, nothing else) - default order, before · fixbplant (after/ + vegpriya) - default order."
-  for k in anil zara dirties order rerun filter filterplant fixbplant; do for i in 1 2 3; do n=$k-$i; [ -f "$P/logs/$n.log" ] || { echo "$n: NOT RUN"; continue; }
+  for k in anil zara dirties order orderconf rerun filter filterplant fixbplant; do for i in 1 2 3; do n=$k-$i; [ -f "$P/logs/$n.log" ] || { echo "$n: NOT RUN"; continue; }
     /usr/bin/grep -q '^MAVEN-EXIT' "$P/logs/$n.log" || { echo "$n: INCOMPLETE (no MAVEN-EXIT)"; continue; }
     runline $n | mask
     [ $k = rerun ] && echo "  [$n] RERUN 'Run 1:' / 'Run 2:' / 'Run 3:' lines naming the fields test: $(/usr/bin/grep -cE 'Run 1: CustomerFieldsTest' "$P/logs/$n.log") / $(/usr/bin/grep -cE 'Run 2: CustomerFieldsTest' "$P/logs/$n.log") / $(/usr/bin/grep -cE 'Run 3: CustomerFieldsTest' "$P/logs/$n.log") · $(/usr/bin/grep -oE 'Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+(, Flakes: [0-9]+)?$' "$P/logs/$n.log" | tail -1)"

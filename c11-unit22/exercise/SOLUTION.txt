@@ -1,3 +1,3 @@
-SOLUTION: The test builds two customers of its own, adds them, and asserts only on those; the shared database stays.
-Also accepted: any change that makes the fields test assert only on rows it wrote, with no new context and no src/main line.
+SOLUTION: The test builds two customers of its own, adds them, and compares only their values; the shared database stays.
+Also accepted: any change that makes the fields test compare only the values of rows it wrote (every row's field names may still be checked), with no new context and no src/main line.
 Refused by name (each verdict read from two lines of the receipt, never one exit): near-miss-dirties-context, near-miss-order, near-miss-rerun, near-miss-filter.

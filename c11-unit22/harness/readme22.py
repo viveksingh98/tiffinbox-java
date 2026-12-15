@@ -78,8 +78,9 @@ add("## B1 (S11.5's batch for this change, recorded)")
 add("- `%s` — the fields test and every class it shares the test context with; `%s`." % (g("b1", r"^(B1FULL tally: .*)$"), g("b1", r"^(runs green with .*)$")))
 add("")
 add("## What the fix removes")
-add("It removes this test's dependence on rows other test classes commit. The shared database and each context's cached customer list stay: "
-    "the fields test now reads only what it wrote, and that is fine for a test that asks only about its own rows.")
+add("It removes this test's dependence on rows other test classes commit. The shared database stays, and every context still keeps a cached customer list: "
+    "the fields test now compares only the values of the rows it wrote (it still checks that every row of the list has exactly the asked fields, `CustomerFieldsTest.java:80-81`), "
+    "and after each of its tests it removes its rows and clears its own context's caches (`:60-:61`).")
 add("Fix A (the fields test on a database of its own) is not built: BLUE measured it at one context more (16 → 17), and it still reads the seed.")
 add("")
 add("## Plants and near misses (recorded, `harness/plants-record.txt`, three runs each)")

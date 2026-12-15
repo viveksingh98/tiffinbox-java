@@ -44,7 +44,7 @@ Recorded once and only re-read here: the order batch, the plants and near misses
 - `B1FULL tally: green 30 / red 0 of 30 · classes 22` — the fields test and every class it shares the test context with; `runs green with 22 classes, the fields test's 5 tests and 1 context: 30`.
 
 ## What the fix removes
-It removes this test's dependence on rows other test classes commit. The shared database and each context's cached customer list stay: the fields test now reads only what it wrote, and that is fine for a test that asks only about its own rows.
+It removes this test's dependence on rows other test classes commit. The shared database stays, and every context still keeps a cached customer list: the fields test now compares only the values of the rows it wrote (it still checks that every row of the list has exactly the asked fields, `CustomerFieldsTest.java:80-81`), and after each of its tests it removes its rows and clears its own context's caches (`:60-:61`).
 Fix A (the fields test on a database of its own) is not built: BLUE measured it at one context more (16 → 17), and it still reads the seed.
 
 ## Plants and near misses (recorded, `harness/plants-record.txt`, three runs each)
@@ -56,15 +56,15 @@ Fix A (the fields test on a database of its own) is not built: BLUE measured it 
 | fix B + Priya's meal type changed (V2) | red 0 · green 197 | none |
 
 ## Exercise
-- Question: "Shuffled, this test goes red: another class's customer comes first. Give it customers of its own with a builder; keep the seed." (22 words)
-- Solution: "The test builds two customers of its own, adds them, and asserts only on those; the shared database stays." (19 words)
+- Question: "Shuffled, this test goes red: another class's customer comes first. Give it customers of its own with a builder; replay that order." (22 words)
+- Solution: "The test builds two customers of its own, adds them, and compares only their values; the shared database stays." (19 words)
 
 | answer | verdict (read from two lines) |
 |---|---|
 | broken | BROKEN as shipped (the exercise's start) |
 | solution | SOLVED |
 | near-miss-dirties-context | NOT SOLVED: still red, and +1 context (closing a context does not empty the shared database) |
-| near-miss-order | NOT SOLVED: still red; Surefire, not JUnit, orders the classes - the positions did not move |
+| near-miss-order | NOT SOLVED: a bare @Order moved nothing and stayed red; with the class orderer the fields test runs first and goes green - the order is pinned, the dependence stays |
 | near-miss-rerun | NOT SOLVED: red on every try - a rerun repeats the same state |
 | near-miss-filter | NOT SOLVED - green today, still reads the seed's rows |
 

@@ -3,6 +3,7 @@
 # anil (V2: a fifth seed row that sorts first) · zara (V2 + V8: a fifth seed row that sorts last + her login) - default order, before.
 # dirties (@DirtiesContext on FeedTest) · order (JUnit @Order(1) on CustomerFieldsTest) · rerun (-Dsurefire.rerunFailingTestsCount=2) · filter (the
 # shipped list tests filtered to the seed's four names) - each under the probe's red seed 8093924464438083 on before.
+# orderconf (order + JUnit's class orderer switched on: junit.jupiter.testclass.order.default = ClassOrderer$OrderAnnotation in the copy's test resources; BLUE-22 after RED #271) - under the probe's red seed on before.
 # filterplant (filter + vegpriya: V2 Priya's meal type VEGAN -> VEG, nothing else) - default order, before · fixbplant (after/ + vegpriya) - default order.
 anil-1: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed none (fixed order) · classes run 55 · feed@47 fields@36: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
   [anil-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
@@ -52,6 +53,9 @@ order-3: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 809392446
   [order-3] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
   [order-3] RED CustomerFieldsTest#namesOnly (failure, AssertionError)
   [order-3] RED CustomerFieldsTest#namesAndMealTypes (failure, AssertionError)
+orderconf-1: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed 8093924464438083 · classes run 55 · feed@9 fields@1: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+orderconf-2: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed 8093924464438083 · classes run 55 · feed@9 fields@1: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
+orderconf-3: maven exit 0 · classes 55 · tests 197 · F 0 · E 0 · seed 8093924464438083 · classes run 55 · feed@9 fields@1: the fields test before the feed test · context cache: 16 contexts loaded · Downloading from 0
 rerun-1: maven exit 0 · classes 55 · tests 197 · F 3 · E 0 · seed 8093924464438083 · classes run 57 · feed@8 fields@39: the feed test before the fields test · context cache: 16 contexts loaded · Downloading from 0
   [rerun-1] RED CustomerFieldsTest#theFullListHoldsEveryField (failure, AssertionError)
   [rerun-1] RED CustomerFieldsTest#namesOnly (failure, AssertionError)

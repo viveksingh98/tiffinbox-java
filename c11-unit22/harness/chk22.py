@@ -163,7 +163,7 @@ def c_ruling6_words(T):   # the allowed sentence is the full condition; "always"
             and not re.search(r"\balways\b[^.]*\bred\b|\bred\b[^.]*\balways\b|every time the feed test (runs|ran|goes) (first|before)", s, re.I))
 # ---- plants and near misses (recorded)
 def c_plants_s1154(T):
-    p = T["plants"]; ok = has(r"^record harness/plants-record\.txt md5 [0-9a-f]{32} · run lines 24$", p)
+    p = T["plants"]; ok = has(r"^record harness/plants-record\.txt md5 [0-9a-f]{32} · run lines 27$", p)
     for k, nred, ids in (("anil", 3, LIST), ("zara", 1, {"UsersTableTest#everySeededCustomerHasARowAndOnlyRaviALogin"})):
         for i in (1, 2, 3):
             r = run(p, "%s-%d" % (k, i))
@@ -171,7 +171,7 @@ def c_plants_s1154(T):
     return ok and has(r"^\| a fifth seed row that sorts first \(V2\) \| red 3 · green 194 \|", T["readme"]) and has(r"^\| a fifth seed row that sorts last \+ her login \(V2 \+ V8\) \| red 1 · green 196 \| `UsersTableTest#everySeededCustomerHasARowAndOnlyRaviALogin` \|$", T["readme"])
 def c_x3(T):   # ruling 5: every plant / near miss three equal runs
     p = T["plants"]; ok = True
-    for k in ("anil", "zara", "dirties", "order", "rerun", "filter", "filterplant", "fixbplant"):
+    for k in ("anil", "zara", "dirties", "order", "orderconf", "rerun", "filter", "filterplant", "fixbplant"):
         rs = three(p, k)
         ok = ok and None not in rs and len({(r["bad"], tuple(sorted(r["reds"])), r["ctx"], r["fe"], r["fi"], r["seed"]) for r in rs}) == 1
     return ok
@@ -179,13 +179,13 @@ def c_exercise(T):
     e = T["exercise"]
     want = {"broken": "BROKEN as shipped (the exercise's start)", "solution": "SOLVED",
             "near-miss-dirties-context": "NOT SOLVED: still red, and +1 context (closing a context does not empty the shared database)",
-            "near-miss-order": "NOT SOLVED: still red; Surefire, not JUnit, orders the classes - the positions did not move",
+            "near-miss-order": "NOT SOLVED: a bare @Order moved nothing and stayed red; with the class orderer the fields test runs first and goes green - the order is pinned, the dependence stays",
             "near-miss-rerun": "NOT SOLVED: red on every try - a rerun repeats the same state"}
     return all(has(r"^%s \[result\] .* -> %s$" % (re.escape(a), re.escape(v)), e) and ("| %s | %s |" % (a, v)) in T["readme"] for a, v in want.items())
 def c_exboth(T):   # each verdict true to BOTH of its lines (re-derived here from the result and the other line)
     e = T["exercise"]
     d = re.search(r"^near-miss-dirties-context \[result\] .*: RED x3 \(197 tests, 3 red: .*\) · \[its line\] contexts (\d+) \(the shipped suite (\d+)\) -> NOT SOLVED", e, re.M)
-    o = re.search(r"^near-miss-order \[result\] .*: RED x3 .* · \[its line\] class positions feed@(\d+) fields@(\d+) \(the shipped run: feed@(\d+) fields@(\d+), the same seed \d+\) -> NOT SOLVED", e, re.M)
+    o = re.search(r"^near-miss-order \[result\] .*: RED x3 .*; with Jupiter's class orderer switched on: GREEN x3 .* · \[its line\] class positions bare feed@(\d+) fields@(\d+) · with the orderer feed@\d+ fields@1 \(the shipped run: feed@(\d+) fields@(\d+), the same seed \d+\) -> NOT SOLVED", e, re.M)
     s = re.search(r"^solution \[result\] .*: GREEN (?:x3|once) \(197 tests, 0 red: none\) · \[its line\] the same class order \(feed@(\d+) fields@(\d+) = before's feed@(\d+) fields@(\d+)\) · contexts (\d+) \(before (\d+)\) -> SOLVED$", e, re.M)
     r = re.search(r"^near-miss-rerun \[result\] .*: RED x3 .* · \[its line\] 'Run 1:' / 'Run 2:' / 'Run 3:' lines naming the fields test: (\d+) / (\d+) / (\d+) · .* -> NOT SOLVED", e, re.M)
     return bool(d and o and s and r and int(d.group(1)) > int(d.group(2)) and o.group(1, 2) == o.group(3, 4) and s.group(1, 2) == s.group(3, 4) and s.group(5) == s.group(6)
@@ -204,7 +204,7 @@ def c_question(T):
 # ---- wording (student-facing lines)
 def c_lesson34(T):
     s = T["student"]
-    return ("The shared database and each context's cached customer list stay" in T["readme"] and "It removes this test's dependence on rows other test classes commit." in T["readme"]
+    return ("The shared database stays, and every context still keeps a cached customer list" in T["readme"] and "It removes this test's dependence on rows other test classes commit." in T["readme"]
             and not re.search(r"order (no longer|does not|doesn.t) matters?|in any order|order-independent|however the classes|whatever the order", s, re.I))
 def c_seed_number(T): return not re.search(r"(?<![0-9a-f])\d{13,}(?![0-9a-f])", T["student"])
 def c_names(T):   # lesson 30: no camel-case class name outside code spans in README prose

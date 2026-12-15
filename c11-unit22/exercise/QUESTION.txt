@@ -1,3 +1,3 @@
-QUESTION: Shuffled, this test goes red: another class's customer comes first. Give it customers of its own with a builder; keep the seed.
-The broken state: the fields test as shipped before this lesson (../c11-unit18/after), under the red seed the receipt reads off harness/order-record.txt.
-Your answer is a change to `CustomerFieldsTest` (and a builder class beside it, test code only); keep the seed: the same `-Dsurefire.runOrder.random.seed`.
+QUESTION: Shuffled, this test goes red: another class's customer comes first. Give it customers of its own with a builder; replay that order.
+The broken state: the fields test as shipped before this lesson (../c11-unit18/after), under the red order (its seed) the receipt reads off harness/order-record.txt.
+Your answer is a change to `CustomerFieldsTest` (and a builder class beside it, test code only); replay that order: the same `-Dsurefire.runOrder.random.seed`.
