@@ -1,0 +1,1 @@
+Planted: this test was red in fourteen of thirty fresh test runs here. Do not rerun it: make it wait for the cooks.

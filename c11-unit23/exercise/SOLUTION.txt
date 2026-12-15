@@ -1,0 +1,1 @@
+Close the rail before counting: close() returns only when every cook has finished, so the test waits instead of betting.

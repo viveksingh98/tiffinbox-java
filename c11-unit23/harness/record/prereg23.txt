@@ -1,0 +1,37 @@
+EV23a FLAKE PRE-REGISTRATION (Course 11 unit 23 "Flaky Tests"; ORCHESTRATOR RULINGS 1-8 of ev23-prompt.md; written and hashed BEFORE the first counted run)
+Tree: c11-tiffinbox at D 39f3d29 (git tree ff1b72c7c17b372c43f192b2be7de800e26f2f14 = HEAD:c11-unit22/after), copied into scratch queue trees
+("q1 tree" .. "q3 tree", paths with a space); the harness23 sources (md5s below) are added to each COPY's tiffinbox-web/src/test/java/harness23/.
+The anchor (c11-tiffinbox in the D clone, and D itself) is never written: its git tree hash and a status check are printed before and after.
+Harness sources (frozen for this registration): PlantedRailFlakeTest.java 1263eab778c90199327e09f5c041d739, FixedRailTest.java 6425a356cd1b8537dde7c43adcd1d944,
+LongerSleepRailTest.java 4464c46158074a233923c5bad8c7abdf, ShortLimitRailTest.java 79189d7d3ccfa2dd1fef4272a198930e, RepeatedRailTest.java fea5178fda1e4df9d163dcf7e8f1ca39.
+ONE RUN = one Maven invocation: mvn -o -B -pl tiffinbox-web -am test -Dtest=<class> [-Dplant.k=K] [args], i.e. one FRESH Surefire fork per run;
+offline seed copy; DOCKER_HOST at no socket except the container candidates (OrbStack socket, Ryuk disabled as the earlier receipts set it).
+A run COUNTS only if complete: its Surefire XML holds the expected test count (1; RepeatedRailTest 5; FeedTest / ITs: their own count printed by
+the first run). Red = failures + errors > 0 in the XML (Surefire's rerun: the FIRST run's outcome is the red, and the Flakes count is read separately).
+Excluded runs are listed by their test count, never dropped silently. Load (uptime 1/5/15) printed at the start and end of every run: a condition,
+never a cause. At most 3 Maven queues in parallel; container candidates run alone.
+FILED COMMANDS: exact two-sided 95 % interval (Clopper-Pearson) and, for k = 0, the one-sided 95 % upper bound: python3 -I bin/cp23.py k N
+(md5 af90b6b5abeea1955c28d6f21650d883); Fisher's exact test: python3 -I bin/fisher.py RB NB RA NA (unit 22's, md5 52f25b88107147397166c9d4e7a4ba7d).
+BATCHES (in this order):
+ CAL  calibration ladder INSIDE fresh forks (not a counted batch, reported as a ladder): the planted test at K in {300, 1000, 3000, 10000}, 6 runs
+      each; then, if no K's red share lies in [1/4, 3/4], at most one more rung between the two neighbouring Ks (6 runs). RULE: pick the K whose
+      ladder share is nearest 1/2; ties -> the smaller K. If no rung lands inside the aim, keep the K whose k is furthest from 0 and N and say so.
+      The chosen K is filed in prereg23-K.txt, hashed BEFORE ALT's first run.
+ ALT  the alternated batch (also = P23, the planted N = 30 batch): pairs p1 f1 p2 f2 ... p30 f30 (planted, then fixed twin), N = 30 complete per side,
+      at the chosen K, 3 queues (queue q holds pairs q, q+3, ...). EXPECT planted: k between 8 and 22 (aim); fixed twin: 0 of 30.
+      Fisher's exact p (planted vs fixed) by the filed command. The N = 30 planted side IS P23 (pre-registered so here).
+ FORCE forcing arm: -DargLine="-Duser.language=en -Duser.country=US -Xint" — the planted test 3 runs (EXPECT red 3/3), the fixed twin 3 runs (EXPECT green 3/3), at the chosen K.
+ RERUN -Dsurefire.rerunFailingTestsCount=2 on the planted test, 3 runs at the chosen K (EXPECT per run: the first run red, a pass, Flakes: 1, BUILD SUCCESS;
+      a run whose first run is green is said so and counted as such).
+ NEAR  the exercise's near misses, each 3 runs at the chosen K in fresh forks, plus each under the forcing arm 3 runs: a longer sleep (LongerSleepRailTest),
+      Awaitility with a short limit (ShortLimitRailTest, the same limit as the longer sleep), @RepeatedTest(5) (RepeatedRailTest: per run, which repetitions
+      were red), and the rerun (= RERUN). If 3 runs do not separate a near miss from the fix, it gets a larger N (stated) or is said "not separated".
+ CONF confirmation: the fixed twin N = 59 fresh forks at the chosen K. EXPECT 0 of 59 -> one-sided 95 % upper 0.0495 (filed command prints it).
+ CAND the candidates (E23-7), each N = 30, in this order, each cut to ITS OWN N if the lane's stop comes first:
+      C1 FeedTest alone (-Dtest=FeedTest; no container); C3 the PostgreSQL IT (-Dtest=CustomerEntityRepositoryIT; postgres@sha256:77f585114c32...);
+      C6 ElasticsearchIT (-Dtest=ElasticsearchIT; elasticsearch@sha256:fb7f2d0df199...); C7 = occupied-port failures ("port is already allocated" /
+      "address already in use") counted over every container start of C3 and C6 (starts counted from the runs' own logs). Images by digest,
+      0 pulls: a missing image = that candidate NOT RUN, said. Loopback only; containers removed by their own new Testcontainers session ids.
+      EXPECT each 0 of its N (a red = a FINDING: batch plan stops, recorded whole, reported first).
+NOT RUN by this registration: parallel execution at N = 30; a context's caches / a paused context as own batches; the quiet arm (load <= 2) unless the
+machine shows it; the fresh-JVM / warmed-JVM arm (ruling 5: out of voice, "not re-measured here"); another machine or file system; a K beyond the ladder.

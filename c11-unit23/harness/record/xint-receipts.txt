@@ -1,0 +1,8 @@
+# xint-receipts.txt — every -Xint run of the planted test at K = 3000 today (ruling 16: a FREQUENCY; the green run kept and listed). Extracted by command from the lane logs (wip/trial-ev23b/, wip/ror-attempt1-red/, wip/ror-attempt2-red/); EV23a's three are rows FORCE-planted 1-3 of runs.tsv.
+EV23a FORCE-planted 1-3 (runs.tsv): red 3 of 3
+trial-ev23b/trial-1.log: red 3 of 3
+trial-ev23b/trial-2.log: red 3 of 3
+ror-attempt1-red/r1.log: red 3 of 3
+ror-attempt1-red/r2.log: red 3 of 3
+ror-attempt2-red/r1.log: red 2 of 3
+total: red 17 of 18 (one green: ror-attempt2-red/r1.log, EV23c attempt 2 run 1, 14:33-14:39)

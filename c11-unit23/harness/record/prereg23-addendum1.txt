@@ -1,0 +1,6 @@
+EV23a ADDENDUM 1 (filed 12:55, after the first -Xint runs of the near misses at K = 3000 came back GREEN, before any run below):
+At K = 3000 the longer sleep and the short Awaitility limit were green under -Xint in their first runs (k = 0 so far) — at that K the forcing
+arm does not separate them from the barrier. ADDED ARM XK: the same forcing condition (-Xint on the fork's argLine) at a larger rail, K = 30000
+(the probe's K): LongerSleepRailTest 3 runs, ShortLimitRailTest 3 runs, FixedRailTest 3 runs (EXPECT the barrier green 3/3), PlantedRailFlakeTest
+3 runs (EXPECT red 3/3). A near miss red 3/3 here = "still a bet (forcing arm, K = 30000)"; green = "not separated by this lane", said so.
+Nothing at K = 30000 is counted with K = 3000's batches.

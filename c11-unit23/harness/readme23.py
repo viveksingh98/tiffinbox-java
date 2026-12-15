@@ -1,0 +1,116 @@
+"""readme23.py UNIT_DIR — Course 11 unit 23 (EV23b 2026-12-15): GENERATES, from the .flake records in harness/flake-records/ (never typed):
+harness/say23.tsv (the student-facing MAY-say lines with their cites, and the MAY-NOT-say table), exercise/QUESTION.txt, exercise/SOLUTION.txt
+and README.md. Counts are spoken words made from the records' k / N (lesson 38). Run by receipts.sh; chk23.py re-runs it and compares bytes."""
+import os, sys, re
+U = sys.argv[1]; H = os.path.join(U, "harness"); FR = os.path.join(H, "flake-records")
+def rec(name):
+    d = {}
+    for line in open(os.path.join(FR, name)):
+        if ": " in line:
+            k, v = line.rstrip("\n").split(": ", 1); d[k] = v
+    return d
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty"}
+def w(n):
+    n = int(n)
+    if n < 20: return ONES[n]
+    t, o = n - n % 10, n % 10
+    return TENS[t] + ("" if o == 0 else "-" + ONES[o])
+P, F, C, R = rec("planted-alt.flake"), rec("fixed-alt.flake"), rec("fixed-conf59.flake"), rec("rerun.flake")
+FP, FF, CS = rec("xint-planted.flake"), rec("xint-fixed.flake"), rec("xint-swap.flake")
+HP_, HF, HS = rec("hold-planted.flake"), rec("hold-fixed.flake"), rec("hold-swap.flake")
+NR, C1, C3, C6 = rec("near-repeated.flake"), rec("c1-feed.flake"), rec("c3-pgit.flake"), rec("c6-esit.flake")
+NL, NM = rec("near-longer.flake"), rec("near-limit.flake")
+killed_ok = False   # ruling 18: "killed" is under MAY NOT say for this unit, whatever the forcing shows
+fr = R.get("first_run_red", "")
+m = re.match(r"(\d+) of (\d+)", fr); rr, rn = (m.group(1), m.group(2)) if m else ("0", "0")
+MAY = [  # (line, cite) — cite is what gates11.flake_gate is given out of band ('' = no flake word expected)
+    (f"The feed test and the PostgreSQL test ran {w(C1['N'])} times each, the Elasticsearch test {w(C6['N'])} times: none went red.", ""),
+    ("So the flake in this lesson is planted.", "planted-alt.flake"),
+    ("A flake is a test whose result changes while the code stays the same.", "general"),
+    (f"Planted: this test was red in {w(P['k'])} of {w(P['N'])} fresh test runs here.", "planted-alt.flake"),
+    (f"The fixed twin went red in {w(F['k'])} of {w(F['N'])} runs, and in {w(C['k'])} of {w(C['N'])} more.", ""),
+    (f"With a test-harness gate holding the cooks, the planted test went red in {w(HP_['k'])} of {w(HP_['N'])} runs; the fixed twin went red in {w(HF['k'])} of {w(HF['N'])}, and so did the one-line swap.", ""),
+    ("With the barrier the test no longer bets.", ""),
+    ("Failures zero, flakes one: the report changed, the planted test did not.", "rerun.flake"),
+    (f"The rerun showed that report in {w(rr)} of {w(rn)} runs of the planted test; in the others the first run was already green.", ""),
+    ("Run the receipt yourself and its rerun may show a green first run: the three red-first reports are from the day's record.", ""),
+    (f"A repeated test repeats inside one test run: planted, it went red in {w(NR['k'])} of {w(NR['N'])} runs.", ""),
+    ("A longer sleep and a short limit were green in every run today; a green batch does not tell a bet from a fix.", ""),
+]
+if killed_ok:
+    MAY.append(("Planted, and killed: with the interpreter only, the bet lost every run, the barrier won every run, and swapping that one line did the same.", "planted-alt.flake"))
+MAYNOT = [
+    "Planted: this test was red in twenty-six of thirty fresh test runs.",
+    "The planted test went red in twenty-seven of thirty runs.",
+    f"This test was red in {w(P['k'])} of {w(P['N'])} fresh test runs here.",
+    "The test goes red because the machine is busy.",
+    "The planted test only fails under load.",
+    "With the barrier the test is fixed for good.",
+    "The fixed twin cannot fail.",
+    "The fixed twin never fails.",
+    "A rerun fixes the planted test.",
+    "The rerun always shows a flake.",
+    "Run the receipt and you will see flakes one every time.",
+    "The longer sleep failed here.",
+    "The short limit was measured worse than the barrier.",
+    "The feed test, the PostgreSQL test and the Elasticsearch test ran thirty times each: none went red.",
+    "The planted test sleeps for a millisecond.",
+    "Seed 8093924464438083 reproduces it.",
+    "The planted test is flaky.",
+    "PlantedRailFlakeTest went red.",
+    "Planted, and killed: the barrier killed it.",
+    "With the barrier the planted test is killed.",
+    "The interpreter alone makes the planted test fail every run.",
+]
+Q = f"Planted: this test was red in {w(P['k'])} of {w(P['N'])} fresh test runs here. Do not rerun it: make it wait for the cooks."
+SOL = "Close the rail before counting: close() returns only when every cook has finished, so the test waits instead of betting."
+with open(os.path.join(H, "say23.tsv"), "w") as f:
+    f.write("# say23.tsv — GENERATED by readme23.py from flake-records/ (kind<TAB>line<TAB>cite). MAY lines must pass chk23; every MAYNOT line must be refused.\n")
+    for l, c in MAY: f.write(f"MAY\t{l}\t{c}\n")
+    for l in MAYNOT: f.write(f"MAYNOT\t{l}\t\n")
+open(os.path.join(U, "exercise", "QUESTION.txt"), "w").write(Q + "\n")
+open(os.path.join(U, "exercise", "SOLUTION.txt"), "w").write(SOL + "\n")
+def row(name, d, what):
+    one = d.get("one_sided_upper")
+    return f"| {what} | `{d['test']}` | {d['k']} of {d['N']} | {d['interval']}{' · one-sided ' + one if one else ''} | {d['load_1min']} | `harness/flake-records/{name}` |"
+L = []
+L.append("# Course 11, unit 23 — Flaky Tests (a HARNESS unit: no anchor file changed)\n")
+L.append("`before` and `after` both point at `../c11-unit22/after`; `receipts.sh` prints their content hash beside the anchor's before the first live run and after every live run, and asserts all of them equal: "
+         "no file under `c11-tiffinbox` changes and no POM line moves. "
+         "The receipt copies the anchor into a scratch folder, adds the harness23 tests to that copy only, and runs them there; the anchor's tree hash is printed before and after.\n")
+L.append("## What was measured (pre-registered, hashed before the first run; `harness/record/`)\n")
+L.append("| batch | test | red k of N | exact 95 % interval | load (1-min, printed as a condition, never a cause) | record |\n|---|---|---|---|---|---|")
+L += [row("planted-alt.flake", P, "PLANTED, alternated with the fixed twin, K = 3000"), row("fixed-alt.flake", F, "the fixed twin, alternated"),
+      row("fixed-conf59.flake", C, "the fixed twin, confirmation"), row("hold-planted.flake", HP_, "PLANTED under the hold (the forcing condition, red by construction)"),
+      row("hold-fixed.flake", HF, "the fixed twin under the hold"), row("hold-swap.flake", HS, "the one-line swap (barrier in place of the bet) under the hold"),
+      row("xint-planted.flake", FP, "PLANTED with -Xint (a frequency, not a forcing condition)"),
+      row("xint-fixed.flake", FF, "the fixed twin with -Xint"), row("xint-swap.flake", CS, "the one-line swap with -Xint"),
+      row("rerun.flake", R, "PLANTED with rerunFailingTestsCount=2 (k = failures after the rerun)"),
+      row("near-repeated.flake", NR, "PLANTED under @RepeatedTest(5), one fork"), row("near-longer.flake", NL, "near miss: a longer sleep"),
+      row("near-limit.flake", NM, "near miss: a short Awaitility limit"),
+      row("c1-feed.flake", C1, "candidate: the feed test alone"), row("c3-pgit.flake", C3, "candidate: the PostgreSQL IT alone"),
+      row("c6-esit.flake", C6, "candidate: ElasticsearchIT alone (cut at its own N)")]
+L.append(f"\n{P['fisher']} (`harness/fisher23.py`). The occupied-port candidate: 0 failures in 44 container starts (record/c7.txt). "
+         "The rerun's first run was red in " + fr + ". Those three reports are from the day's record; the receipt's own live rerun may show a green first run "
+         "(it asserts only Failures 0, BUILD SUCCESS and that its Flakes count equals the red first runs in its own report), so do not expect Flakes: 1 every time.\n")
+L.append("THE HOLD is a test-harness device (`harness/src/harness23/HoldTheCooks.java`, JUnit extension auto-detection switched on per run): it occupies "
+         "the single carrier the cooks' virtual threads run on, for a lower bound longer than the planted sleep, so the planted count is read while "
+         "the work is provably unfinished; no production code changes. `-Xint` is NOT a forcing condition: the planted test went red in 17 of 18 "
+         "-Xint runs today (`harness/record/xint-receipts.txt` lists every one, the green run included); the receipt does not assert it. "
+         "\"Killed\" is not said for this unit: with the barrier the test no longer bets, and the batches bound what they bound.\n")
+L.append("Each k of N holds only for its own batch on this machine on 2026-12-15; nothing is summed across batches. A red run is the Surefire XML's "
+         "failures + errors > 0 in a fresh fork; a run with the wrong test count is excluded and listed in its record.\n")
+L.append("## What the batches do NOT run\nThe quiet machine (load at most 2), a fresh JVM against a warmed one, parallel execution, another machine "
+         "or file system, any K outside the ladder (record/prereg23-K.txt), ElasticsearchIT past fourteen runs.\n")
+L.append("## For the script — MAY say (each line passes chk23 and the flake gate with its cite)\n")
+L += [f"- {l}" + (f" [cite: {c}]" if c else "") for l, c in MAY]
+L.append("\n## MAY NOT say (each refused by chk23)\n")
+L += [f"- {l}" for l in MAYNOT]
+L.append("\nThe longer sleep and the short limit are refused BY READING only: the code still waits for a guess instead of for the cooks; "
+         "this lane never saw either one go red.\n")
+L.append("## Exercise\n`exercise/QUESTION.txt`: " + Q + "\n\n`exercise/SOLUTION.txt`: " + SOL + "\n\n"
+         "`bash exercise/check.sh FILE` reads the file (a sleep, a limit, a repeat or a rerun is refused by name) and runs it three times "
+         "under the hold; NOT SOLVED rests on the reading (it names the bet) and the held runs, SOLVED only on a clean reading AND three green held runs.\n")
+open(os.path.join(U, "README.md"), "w").write("\n".join(L) + "\n")
+print(f"readme23: MAY {len(MAY)} · MAYNOT {len(MAYNOT)} · killed {'allowed' if killed_ok else 'NOT allowed'} · question {len(Q.split())} words · solution {len(SOL.split())} words")

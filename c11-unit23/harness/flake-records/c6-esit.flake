@@ -1,0 +1,16 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32
+test: com.tiffinbox.web.ElasticsearchIT
+planted: no
+batch: C6-esit
+k: 0
+N: 14
+interval: 0.000-0.232
+one_sided_upper: 0.1926
+load_1min: 5.51-12.91
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: fce6dfed13c0deb463ebc3d9768762af
+generated_by: flake23.py from runs.tsv
+candidate: C6
+cut: stopped by EV23a's lane stop at N = 14 (its own N
+ no line uses thirty for it)

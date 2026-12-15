@@ -1,0 +1,4 @@
+EV23a ADDENDUM 2 (filed 13:02, after RERUN 1-3, before RERUN 4): RERUN 1-3 at K = 3000 (load 6.5-8.0): runs 1 and 2 GREEN on their first run
+(no rerun happened, Flakes 0), run 3 red first, PASS on the rerun, Flakes: 1, BUILD SUCCESS (these RERUN runs carry NO failure-ignore flag).
+ADDED: RERUN runs 4, 5, ... at the same K and flags, STOPPING when three runs IN ALL (1-3 included) show the red first run, at most run 9.
+Every run is listed (green-first runs included); the share of red-first runs is NOT a batch (not counted with ALT).

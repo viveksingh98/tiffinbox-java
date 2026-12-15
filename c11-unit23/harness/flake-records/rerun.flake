@@ -1,0 +1,17 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-addendum2.txt fc69842ecbfb3473f80273f0f7fb2035
+test: harness23.PlantedRailFlakeTest
+planted: yes
+batch: RERUN
+k: 0
+N: 8
+interval: 0.000-0.369
+one_sided_upper: 0.3123
+load_1min: 5.45-17.24
+flakes_in_report: 3
+excluded: 0
+batch_rows_md5: a47d5f02c43e63a48c84317aa543b8c0
+generated_by: flake23.py from runs.tsv
+K: 3000
+rerun: -Dsurefire.rerunFailingTestsCount=2, no failure-ignore flag
+first_run_red: 3 of 8 runs (runs 3, 5, 8: Run 1 red, Run 2 PASS, Flakes: 1, BUILD SUCCESS)
+k_counts: failures after the rerun

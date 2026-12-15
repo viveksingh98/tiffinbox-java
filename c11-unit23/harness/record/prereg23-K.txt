@@ -1,0 +1,5 @@
+EV23a CHOSEN K (prereg23.txt rule: the K whose ladder share is nearest 1/2; ties -> the smaller K): CAL ladder, 6 fresh forks per rung, 3 queues:
+K=300 red 0 of 6 · K=1000 red 0 of 6 · K=3000 red 3 of 6 · K=10000 red 3 of 6. Two rungs inside the aim [1/4, 3/4] (3 of 6 each), tie -> K = 3000.
+No extra rung (both neighbours already inside the aim). Seen in the ladder and filed before ALT: in BOTH red rungs the three reds are the three
+second-round runs (q1-r2, q2-r2, q3-r2) and the greens the first-round runs — the reds cluster in time; a ladder of 6 cannot say more. ALT follows
+at K = 3000, pairs planted / fixed, as registered.

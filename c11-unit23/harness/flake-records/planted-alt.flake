@@ -1,0 +1,17 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-K.txt 910d9dace83e30d85f2af1d64950113d (record/prereg23.filed)
+test: harness23.PlantedRailFlakeTest
+planted: yes
+batch: ALT-planted
+k: 14
+N: 30
+interval: 0.283-0.657
+load_1min: 13.96-23.55
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: d0e2a6991c0737016a06f6b5e732a92a
+generated_by: flake23.py from runs.tsv
+K: 3000
+scope: fresh Surefire forks, this Mac, the alternated batch (p1 f1 ... p30 f30), K = 3000
+fisher: FISHER planted red 14 of 30 · fixed twin red 0 of 30 · two-sided p 1.68e-05 · one-sided (planted > fixed) p 8.38e-06
+forcing_capture: record/hold.txt
+cause_plant_capture: cause/cause-plant.diff

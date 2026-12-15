@@ -1,0 +1,14 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32
+test: com.tiffinbox.CustomerEntityRepositoryIT
+planted: no
+batch: C3-pgit
+k: 0
+N: 30
+interval: 0.000-0.116
+one_sided_upper: 0.0950
+load_1min: 5.51-18.4
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: 69dad9ff93d7bd508ab47dc913a0b605
+generated_by: flake23.py from runs.tsv
+candidate: C3

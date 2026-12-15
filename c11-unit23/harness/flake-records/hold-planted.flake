@@ -1,0 +1,14 @@
+pre_registered: record/ledger23.log FILED line (HOLD)
+test: harness23.PlantedRailFlakeTest
+planted: yes
+batch: HOLD-planted
+k: 10
+N: 10
+interval: 0.692-1.000
+load_1min: 9.71-33.07
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: fe5f8dcee3fb864e3e665edb31f9c218
+generated_by: flake23.py from runs.tsv
+K: 3000
+condition: the hold: harness23.HoldTheCooks holds the cooks (one carrier) for a lower bound longer than the planted sleep — red by construction

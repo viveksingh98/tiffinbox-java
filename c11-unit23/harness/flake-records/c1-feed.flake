@@ -1,0 +1,14 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32
+test: com.tiffinbox.web.FeedTest
+planted: no
+batch: C1-feed
+k: 0
+N: 30
+interval: 0.000-0.116
+one_sided_upper: 0.0950
+load_1min: 8.9-23.46
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: 9d8f745f89eaf23ea0c695b2f7432ff7
+generated_by: flake23.py from runs.tsv
+candidate: C1

@@ -1,0 +1,15 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-K.txt 910d9dace83e30d85f2af1d64950113d
+test: harness23.RepeatedRailTest
+planted: yes
+batch: NEAR-repeated
+k: 1
+N: 3
+interval: 0.008-0.906
+load_1min: 7.53-9.79
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: 44c4e9711898d56218d51046405508c1
+generated_by: flake23.py from runs.tsv
+K: 3000
+near_miss: a repeated test (five repetitions in one fork
+ a run is red if any repetition is)

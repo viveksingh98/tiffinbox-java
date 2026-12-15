@@ -1,0 +1,31 @@
+# hold.txt — the held forcing condition's captures (ruling 17), extracted by command from the HOLD runs' own logs: per run the Surefire summary, the failure line, and the gate's own line (was the gate still held when the test body ended). K = 3000, harness23.hold = 1000, one carrier.
+HOLD-planted-1	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-2	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-3	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-4	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-5	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-6	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-7	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-8	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-9	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-planted-10	Tests run: 1, Failures: 1, Errors: 0, Skipped: 0	PlantedRailFlakeTest.java:36	gate still held when the body ended: yes
+HOLD-fixed-1	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-2	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-3	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-4	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-5	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-6	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-7	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-8	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-9	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-fixed-10	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-1	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-2	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-3	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-4	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-5	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-6	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-7	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-8	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-9	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no
+HOLD-swap-10	Tests run: 1, Failures: 0, Errors: 0, Skipped: 0	no failure line	gate still held when the body ended: no

@@ -1,0 +1,16 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-K.txt 910d9dace83e30d85f2af1d64950113d
+test: harness23.LongerSleepRailTest
+planted: no
+batch: NEAR-longer
+k: 0
+N: 3
+interval: 0.000-0.708
+one_sided_upper: 0.6316
+load_1min: 12.15-17.36
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: 1f64a7daaa208942d55b41736bc51756
+generated_by: flake23.py from runs.tsv
+K: 3000
+near_miss: a longer sleep (green: not separated from the barrier
+ refused by reading only)

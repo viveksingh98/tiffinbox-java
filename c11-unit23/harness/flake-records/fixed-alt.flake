@@ -1,0 +1,15 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-K.txt 910d9dace83e30d85f2af1d64950113d
+test: harness23.FixedRailTest
+planted: no
+batch: ALT-fixed
+k: 0
+N: 30
+interval: 0.000-0.116
+one_sided_upper: 0.0950
+load_1min: 15.04-23.55
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: 6cd62ab21ba586eb61e0e2416089d011
+generated_by: flake23.py from runs.tsv
+K: 3000
+scope: the alternated batch, the fixed twin's side

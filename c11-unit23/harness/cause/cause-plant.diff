@@ -1,0 +1,4 @@
+33c33
+<         Thread.sleep(1);                                   // PLANTED: a bet, not a barrier
+---
+>         rail.close();                                      // CAUSE PLANT: the barrier in place of the bet

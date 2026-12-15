@@ -1,0 +1,16 @@
+pre_registered: prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-K.txt 910d9dace83e30d85f2af1d64950113d
+test: harness23.FixedRailTest
+planted: no
+batch: FORCE-fixed
+k: 0
+N: 3
+interval: 0.000-0.708
+one_sided_upper: 0.6316
+load_1min: 6.53-9.24
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: 1e53e647bfa940d748a0df0fdca0ba0e
+generated_by: flake23.py from runs.tsv
+K: 3000
+condition: -Xint on the fork's argLine (a FREQUENCY, not a forcing condition: ruling 16
+ the receipt runs' -Xint lines, the one green included, are in record/xint-receipts.txt)

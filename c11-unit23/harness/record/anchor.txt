@@ -1,0 +1,3 @@
+ANCHOR before CAL 12:34:33: HEAD:c11-tiffinbox ff1b72c7c17b372c43f192b2be7de800e26f2f14 status-lines 0
+D before CAL: HEAD 39f3d29 HEAD:c11-tiffinbox ff1b72c7c17b372c43f192b2be7de800e26f2f14 status-lines 0
+ANCHOR after MISC+XK 13:07:52: HEAD:c11-tiffinbox ff1b72c7c17b372c43f192b2be7de800e26f2f14 status-lines 0

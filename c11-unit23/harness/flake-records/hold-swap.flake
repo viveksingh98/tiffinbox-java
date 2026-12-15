@@ -1,0 +1,15 @@
+pre_registered: record/ledger23.log FILED line (HOLD)
+test: harness23.PlantedRailFlakeTest (cause plant: the barrier line swapped in, cause/)
+planted: no
+batch: HOLD-swap
+k: 0
+N: 10
+interval: 0.000-0.308
+one_sided_upper: 0.2589
+load_1min: 9.71-36.69
+flakes_in_report: 0
+excluded: 0
+batch_rows_md5: df888715692933bfe0633723d89c7276
+generated_by: flake23.py from runs.tsv
+K: 3000
+condition: the hold (close() waits it out)
