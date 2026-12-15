@@ -12,7 +12,7 @@ near-limit.flake | NEAR-limit | harness23.ShortLimitRailTest | no | prereg23.txt
 near-repeated.flake | NEAR-repeated | harness23.RepeatedRailTest | yes | prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 + prereg23-K.txt 910d9dace83e30d85f2af1d64950113d | K=3000;near_miss=a repeated test (five repetitions in one fork; a run is red if any repetition is)
 c1-feed.flake | C1-feed | com.tiffinbox.web.FeedTest | no | prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 | candidate=C1
 c3-pgit.flake | C3-pgit | com.tiffinbox.CustomerEntityRepositoryIT | no | prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 | candidate=C3
-c6-esit.flake | C6-esit | com.tiffinbox.web.ElasticsearchIT | no | prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 | candidate=C6;cut=stopped by EV23a's lane stop at N = 14 (its own N; no line uses thirty for it)
+c6-esit.flake | C6-esit | com.tiffinbox.web.ElasticsearchIT | no | prereg23.txt ce87fc6cc8431e24d912d76ae1abfa32 | candidate=C6;cut=stopped by EV23a's lane stop at N = 14 (its own N, no line uses thirty for it)
 hold-planted.flake | HOLD-planted | harness23.PlantedRailFlakeTest | yes | record/ledger23.log FILED line (HOLD) | K=3000;condition=the hold: harness23.HoldTheCooks holds the cooks (one carrier) for a lower bound longer than the planted sleep — red by construction
 hold-fixed.flake | HOLD-fixed | harness23.FixedRailTest | no | record/ledger23.log FILED line (HOLD) | K=3000;condition=the hold (close() waits it out)
 hold-swap.flake | HOLD-swap | harness23.PlantedRailFlakeTest (cause plant: the barrier line swapped in, cause/) | no | record/ledger23.log FILED line (HOLD) | K=3000;condition=the hold (close() waits it out)

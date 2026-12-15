@@ -1,0 +1,18 @@
+== RERUN-3
+[WARNING] Flakes:
+[ERROR]   Run 1: PlantedRailFlakeTest.theRailIsEmptyAfterTheBet:36
+[INFO]   Run 2: PASS
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Flakes: 1
+[INFO] BUILD SUCCESS
+== RERUN-5
+[WARNING] Flakes:
+[ERROR]   Run 1: PlantedRailFlakeTest.theRailIsEmptyAfterTheBet:36
+[INFO]   Run 2: PASS
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Flakes: 1
+[INFO] BUILD SUCCESS
+== RERUN-8
+[WARNING] Flakes:
+[ERROR]   Run 1: PlantedRailFlakeTest.theRailIsEmptyAfterTheBet:36
+[INFO]   Run 2: PASS
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Flakes: 1
+[INFO] BUILD SUCCESS

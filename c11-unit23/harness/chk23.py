@@ -34,7 +34,10 @@ def r1(u):
     fr = os.path.join(u, "harness", "flake-records"); names = sorted(os.listdir(fr)); bad = [n for n in names if not os.path.isfile(os.path.join(o, n)) or md5(os.path.join(o, n)) != md5(os.path.join(fr, n))]
     extra = sorted(set(os.listdir(o)) - set(names))
     return (not bad and not extra and len(names) >= 13), f"{len(names)} records regenerated" + (f"; differ: {bad}" if bad else "") + (f"; not shipped: {extra}" if extra else "")
-g, why = r1(U); res("R1 records regenerate from the batch record", g, why)
+def r1h(u):
+    r_ = subprocess.run(["bash", os.path.join(u, "harness", "genhold.sh")], capture_output=True, text=True)
+    return r_.stdout == open(os.path.join(u, "harness", "record", "hold.txt")).read(), "hold.txt regenerated from runs.tsv + hold-gate.tsv"
+g, why = r1(U); g2, why2 = r1h(U); res("R1 records regenerate from the batch record (and hold.txt from the gate lines)", g and g2, why + "; " + why2)
 t = copyunit(); p = os.path.join(t, "harness", "flake-records", "planted-alt.flake"); s = open(p).read().replace("k: 14", "k: 15"); open(p, "w").write(s + f"# {PLANT}\n")
 plant("a typed k (planted-alt.flake k 14 -> 15)", not r1(t)[0])
 t = copyunit(); p = os.path.join(t, "harness", "record", "runs.tsv"); lines = open(p).readlines()
@@ -43,6 +46,8 @@ plant("a .flake record that disagrees with its batch record (one ALT-fixed row t
 t = copyunit(); p = os.path.join(t, "harness", "record", "runs.tsv")
 open(p, "a").write("CONF-fixed\t60\t14:00:00-14:00:30\trc=1\tBUILD FAILURE\tload0=5 5 5\tload1=5 5 5\ttests=0 failures=0 errors=0 skipped=0 flakes=0\tdl=0\tpulls=0\t\n")
 plant("a batch with an excluded run not listed (a tests=0 run appended to CONF)", not r1(t)[0])
+t = copyunit(); p = os.path.join(t, "harness", "record", "hold-gate.tsv"); open(p, "w").write(open(p).read().replace("ended: yes", "ended: no", 1))
+plant("hold.txt not what its gate lines say (one gate line turned, RED #287)", not r1h(t)[0])
 
 # ---- R2 pre-registration order (ruling 13): in record/ledger23.log a FILED line precedes every RUN line of its batch; stamps filed <= run 1
 def r2(u):
@@ -68,6 +73,8 @@ def r2(u):
         if key in need: first[key] = min(first.get(key, "99"), c[2][:8])
     for k, f in need.items():
         if k in first and "2026-12-15 " + first[k] < filed.get(f, "9999"): bad.append(f"{k} run 1 {first[k]} before {f} filed {filed.get(f)}")
+    r4 = min((l.split("\t")[2][:8] for l in open(os.path.join(rec, "runs.tsv")) if l.startswith("RERUN\t") and int(l.split("\t")[1]) >= 4), default="99")
+    if "2026-12-15 " + r4 < filed.get("prereg23-addendum2.txt", "9999"): bad.append(f"RERUN run 4 {r4} before prereg23-addendum2.txt filed")
     return not bad, "; ".join(bad) if bad else f"ledger order kept; {len(need)} batch kinds: filed <= run 1"
 g, why = r2(U); res("R2 pre-registration recorded before run 1 (order + stamps)", g, why)
 t = copyunit(); p = os.path.join(t, "harness", "record", "ledger23.log"); led = open(p).read().splitlines()
@@ -85,22 +92,41 @@ for t_, v in (("twenty", 20), ("thirty", 30), ("forty", 40), ("fifty", 50), ("si
 def num(x): return NUM.get(x.lower())
 PAIR = re.compile(r"\b([a-z]+(?:-[a-z]+)?) of ([a-z]+(?:-[a-z]+)?)\b", re.I)
 def records(u):
-    fr = os.path.join(u, "harness", "flake-records"); return [readrec(os.path.join(fr, n)) for n in sorted(os.listdir(fr))]
+    fr = os.path.join(u, "harness", "flake-records"); return [{**readrec(os.path.join(fr, n)), "_name": n} for n in sorted(os.listdir(fr))]
+SUBJ = {"fixed twin": ("fixed-alt.flake", "fixed-conf59.flake", "hold-fixed.flake", "xint-fixed.flake"), "one-line swap": ("hold-swap.flake", "xint-swap.flake"),
+        "feed test": ("c1-feed.flake",), "PostgreSQL": ("c3-pgit.flake",), "Elasticsearch": ("c6-esit.flake",), "repeated test": ("near-repeated.flake",),
+        "longer sleep": ("near-longer.flake",), "short limit": ("near-limit.flake",),
+        "planted": ("planted-alt.flake", "hold-planted.flake", "xint-planted.flake", "rerun.flake", "near-repeated.flake")}
+SUBJRX = re.compile(r"fixed twin|one-line swap|feed test|PostgreSQL|Elasticsearch|repeated test|longer sleep|short limit|planted|this test", re.I)
+def first_subject(line):
+    m = SUBJRX.search(line)
+    if not m: return None
+    t = m.group(0).lower(); return "planted" if t in ("planted", "this test") else ("PostgreSQL" if t == "postgresql" else ("Elasticsearch" if t == "elasticsearch" else t))
+def cond_ok(r, line):
+    nm = r.get("_name", "")
+    if nm.startswith("hold-"): return bool(re.search(r"\bhold\b|\bgate\b", line, re.I))
+    if nm.startswith("xint-"): return bool(re.search(r"interpreter|-Xint", line, re.I))
+    if nm == "planted-alt.flake": return not re.search(r"\bhold\b|\bgate\b|interpreter|-Xint", line, re.I)
+    return True
 def meaning(line, cite, u, recs):
     why = []
     for a, b in PAIR.findall(line):
         x, n = num(a), num(b)
         if x is None or n is None: continue
-        hits = [r for r in recs if int(r["N"]) == n and int(r["k"]) in (x, n - x)]
-        if not hits and not re.search(r"first run|that report", line): why.append(f"'{a} of {b}' matches no record")
+        # RED-C11-U23 #290 (b): k == x only (never the complement), against the records of the sentence's FIRST-named subject (or its cite),
+        # and a record taken under a condition (the hold, -Xint) only when the sentence names that condition
+        subj = first_subject(line); pool = [r for r in recs if (cite and cite.endswith(".flake") and r.get("_name") == cite) or (not (cite and cite.endswith(".flake")) and r.get("_name") in SUBJ.get(subj, ()))]
+        hits = [r for r in pool if int(r["N"]) == n and int(r["k"]) == x and cond_ok(r, line)]
+        if not hits: why.append(f"'{a} of {b}' matches no record of its subject ({subj}) under the sentence's condition")
         if hits and all(r.get("planted") == "yes" for r in hits) and not re.search(r"\bplanted\b", line, re.I): why.append("a planted-test count without 'planted' (ruling 12)")
     if re.search(r"\b(twenty-six|twenty-seven|26|27)\b", line): why.append("the probe's rate (ruling 9)")
     if re.search(r"\b(because|due to|under|when|caused by)\b[^.]{0,30}\b(load|busy|machine)\b|\bload\b[^.]{0,20}\b(caus\w*|makes?|made)\b", line, re.I): why.append("load as a cause")
-    if re.search(r"\b(fixed for good|for good|cannot fail|can't fail|never fails?|will never|always pass\w*)\b", line, re.I): why.append("a verdict about the future (lesson 39)")
+    if re.search(r"\b(fixed for good|for good|cannot fail|can't fail|never fails?|will never|always pass\w*|cured|safe|healthy|is gone)\b", line, re.I): why.append("a verdict about the future (lesson 39)")
+    if re.search(r"just-in-time|\bJIT\b", line, re.I): why.append("-Xint's mechanism said (ruling 16: not measured, never a forcing condition)")
     if re.search(r"\breruns?\b[^.]{0,40}\b(fix\w*|always|goes green|green build)\b|\balways\b[^.]{0,30}\bflake", line, re.I): why.append("the rerun as a fix / always (S11.52, ruling 11)")
     if re.search(r"\b(every time|each time|you will see|you'll see|always)\b[^.]{0,40}\bflakes?\b|\bflakes?\b[^.]{0,40}\b(every time|each time|always)\b", line, re.I): why.append("a Flakes line expected every time (ruling 15)")
-    if re.search(r"\b(longer sleep|short limit|awaitility)\b[^.;]{0,60}\b(failed|fails|flak\w*|went red|was red|worse|lost)\b", line, re.I): why.append("a near miss claimed red / worse (ruling 10)")
-    if re.search(r"\bthirty\b", line) and re.search(r"Elasticsearch|three candidates|every candidate|each candidate", line) and not re.search(r"Elasticsearch test (fourteen|\w+) times", line): why.append("thirty for a batch that did not reach thirty")
+    if re.search(r"\b(longer sleep|short limit|awaitility)\b[^.;]{0,60}\b(failed|fails|flak\w*|went red|was red|worse|lost|as good as|works|is enough|fixes)\b", line, re.I): why.append("a near miss claimed red / worse / as good (ruling 10)")
+    if re.search(r"\bthirty\b", line) and re.search(r"Elasticsearch|three candidates|every candidate|each candidate", line) and not re.search(r"Elasticsearch test (?:alone )?(?:fourteen|\w+) times", line): why.append("thirty for a batch that did not reach thirty")
     if re.search(r"\d{6,}", line): why.append("a seed number")
     if DUR.search(line): why.append("a duration word")
     if re.search(r"\b(?!PostgreSQL\b)[A-Z]?[a-z]+[A-Z][A-Za-z]*\b", line): why.append("a camel-case name (ruling 8)")
@@ -198,18 +224,23 @@ def r6(u):
     want_runs = sum(int(x) for x in re.findall(r"runs: red \d+ of (\d+)", ex0)) + sum(int(x) for x in re.findall(r"FORCE fixed twin \(the hold\): red \d+ of (\d+)", lv)) + 1
     per = len(re.findall(r"^anchor after run \S+ content hash", tr, re.M))
     if per != want_runs: bad.append(f"the anchor hashed after {per} runs, the live parts ran {want_runs} (the README says after EVERY run)")
-    for want in ("FORCE planted (the hold): red 3 of 3", "FORCE fixed twin (the hold): red 0 of 3", "CAUSE one-line swap (the hold): red 0 of 3",
-                 "RERUN: Failures 0 · BUILD SUCCESS · its Flakes count equals the red first runs in its own report"):
+    for want in ("FORCE planted (the hold): red 3 of 3 · gate still held when the body ended: 3 of 3", "FORCE fixed twin (the hold): red 0 of 3 · gate still held when the body ended: 0 of 3",
+                 "CAUSE one-line swap (the hold): red 0 of 3 · gate still held when the body ended: 0 of 3", "RERUN: the report is consistent with itself"):
         if want not in lv: bad.append("missing: " + want)
     ex = open(os.path.join(u, ".r-exercise.out")).read()
     if not re.search(r"QUESTION file: reading: NOT CLEAN[^\n]*\n[^\n]*runs: red 3 of 3[^\n]*\n[^\n]*verdict: NOT SOLVED", ex): bad.append("the broken exercise is not NOT SOLVED on both lines")
     if not re.search(r"SOLUTION file: reading: clean[^\n]*\n[^\n]*runs: red 0 of 3[^\n]*\n[^\n]*verdict: SOLVED", ex): bad.append("the solution is not SOLVED on both lines")
+    if not re.search(r"LONGWAIT file: reading: NOT CLEAN \([^\n]*no barrier before the count[^\n]*\n[^\n]*runs: red 0 of 3[^\n]*\n[^\n]*verdict: NOT SOLVED", ex): bad.append("the long wait: held runs green, reading NOT CLEAN, NOT SOLVED — not shown (ruling 20)")
     return not bad, "; ".join(bad) if bad else "anchor content hash equal before / after every part; forcing 3/3 both ways; swap 3/3 green; rerun report consistent; exercise verdicts true to both lines"
 g, why = r6(U); res("R6 this receipt's live parts", g, why)
 t = copyunit(); p = os.path.join(t, ".r-tree.out"); s = open(p).read(); hs = re.findall(r"content hash ([0-9a-f]{32})", s); s = s[::-1].replace(hs[-1][::-1], ("0" * 32), 1)[::-1]; open(p, "w").write(s)
 plant("an anchor file moved (the last content hash differs)", not r6(t)[0])
 t = copyunit(); p = os.path.join(t, ".r-live.out"); open(p, "w").write(open(p).read().replace("FORCE planted (the hold): red 3 of 3", "FORCE planted (the hold): red 2 of 3"))
 plant("a forcing arm red 2 of 3", not r6(t)[0])
+t = copyunit(); p = os.path.join(t, ".r-live.out"); open(p, "w").write(open(p).read().replace("red 3 of 3 · gate still held when the body ended: 3 of 3", "red 3 of 3 · gate still held when the body ended: 0 of 3"))
+plant("the hold's gate line not seen (the extension never loaded, RED #287)", not r6(t)[0])
+t = copyunit(); p = os.path.join(t, ".r-exercise.out"); open(p, "w").write(open(p).read().replace("LONGWAIT file: verdict: NOT SOLVED", "LONGWAIT file: verdict: SOLVED"))
+plant("the long wait judged SOLVED (RED #286)", not r6(t)[0])
 t = copyunit(); p = os.path.join(t, ".r-tree.out"); tl = open(p).read().splitlines(); k = next(j for j, l in enumerate(tl) if l.startswith("anchor after run ")); tl.pop(k); open(p, "w").write("\n".join(tl) + "\n")
 plant("one live run without its anchor hash (the README's 'after every run' then wider than the check)", not r6(t)[0])
 t = copyunit(); p = os.path.join(t, ".r-live.out"); s = open(p).read(); s = re.sub(r"RERUN: .*", "RERUN: NOT as expected (failures-0 lines 1, BUILD SUCCESS 1, Flakes 1 vs red first runs 0 / Run 2 PASS 0)", s); open(p, "w").write(s)
