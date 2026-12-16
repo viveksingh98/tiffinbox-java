@@ -1,2 +1,3 @@
 QUESTION: This test is green on the wrong database. Make the check catch it, then fix it.
 FILES: WiringIT.java (package ev08x), run alone in Surefire's container-tests execution.
+CHECK LINE: exercise/check.sh looks for this exact line in WiringIT.java (outside a comment): assertThat(db).as("the database that answered").isEqualTo("PostgreSQL");

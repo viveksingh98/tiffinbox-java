@@ -5,7 +5,7 @@ An anchor change, **test code only**: before = `../c11-unit07/after` (tree `{{tr
 `harness/edit/apply08.sh` = `../c11-tiffinbox`. ONE new file: `tiffinbox-web/src/test/java/devtime/TestTiffinBoxApp.java` — TiffinBox for
 development, started from its own `main` on a real PostgreSQL that is a bean container (`@Bean @ServiceConnection PostgreSQLContainer` in a
 nested `@TestConfiguration`). Its package is `devtime`, OUTSIDE `com.tiffinbox` (S11.33): `TiffinBoxApp` scans `com.tiffinbox` with a bare
-component scan, so a test configuration placed under it lands in every test context. The diff of record (`harness/edit/u08-edit-set.diff`,
+component scan, so a test configuration placed under it lands in every test context built from that class. The diff of record (`harness/edit/u08-edit-set.diff`,
 re-made by the receipt: the same bytes {{same}}): 1 file, +{{plus}} lines with text, {{main}} files under `src/main` or a `pom.xml`. In
 `after/`: {{ann}}.
 
@@ -30,7 +30,7 @@ own Testcontainers session id, read after the run ended. Ports, ids, sessions an
 | after (the dev app in `devtime`) | {{p0_rc}} | {{p0_t}} | {{p0_ev}} | {{p0_c}} |
 | PLANT: the same file in `com.tiffinbox.web` | {{pl_rc}} | {{pl_t}} | {{pl_ev}} | {{pl_c}} |
 
-The plant puts the dev app inside the bare scan: every test context gains its beans, `package` starts PostgreSQL containers, tests go red
+The plant puts the dev app inside the bare scan: every test context built from `TiffinBoxApp` gains its beans (the census's 702-714 keys move +2; the 14- and 250-bean contexts do not), `package` starts PostgreSQL containers, tests go red
 and Maven stops before the jar — the plant's jar: {{pl_jar}}. So the plant has **no jar**: "jar equal" is never claimed for it.
 
 ## J1 / B1 (S11.9, S11.5)
