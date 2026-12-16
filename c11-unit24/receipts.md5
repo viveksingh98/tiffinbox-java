@@ -11,7 +11,22 @@ exercise/QUESTION.txt 92c3c547f813c9f1179c01bcb833cdc3
 exercise/SOLUTION.txt c52fcb8e1a3df74edfeae4974d0a43a9
 harness/record/budget-prereg.md5 4f0448864e74668adecead7fe3a8922c
 harness/record/budget-prereg.txt 1866cfb6c1f9b37d96b207aa9e714e61
-harness/record/classes 
+harness/record/classes/B0-surefire-reports-it.classes 60b39fb2c9ac92861b21838a748b6aef
+harness/record/classes/B0-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
+harness/record/classes/H1-surefire-reports-it.classes 60b39fb2c9ac92861b21838a748b6aef
+harness/record/classes/H1-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
+harness/record/classes/T1-surefire-reports-it.classes 60b39fb2c9ac92861b21838a748b6aef
+harness/record/classes/T1-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
+harness/record/classes/T2-surefire-reports-it.classes 81eeeb8b9347809761c0566ed04bc408
+harness/record/classes/T2-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
+harness/record/classes/T3-surefire-reports-it.classes 77fe344e18deb627c699231cddeb08ee
+harness/record/classes/T3-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
+harness/record/classes/T4-surefire-reports-it.classes 60b39fb2c9ac92861b21838a748b6aef
+harness/record/classes/T4-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
+harness/record/classes/T5-surefire-reports-it.classes 77fe344e18deb627c699231cddeb08ee
+harness/record/classes/T5-surefire-reports.classes 8afcb8a67f598334a486c31997b7480f
+harness/record/classes/T6-surefire-reports-it.classes 81eeeb8b9347809761c0566ed04bc408
+harness/record/classes/T6-surefire-reports.classes 57b0447cf2caca7ceccb13152efe3d93
 harness/record/fork-prereg.md5 9141468ae23c41985994aa917bcd78e9
 harness/record/fork-prereg.txt ced5d9c110b15eb5d5d9c01c5b38c72f
 harness/record/fork.tsv b2496ed5d98e23e3a946d78ccd7979a2

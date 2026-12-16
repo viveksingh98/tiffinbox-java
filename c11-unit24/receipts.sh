@@ -50,7 +50,7 @@ grep -E 'files scanned|secrets gate (v3|v4|pg)' .r-scan.out | head -4
 dl=$(cat "$P"/logs/*.log | grep -c 'Downloading from'); echo "Downloading from: $dl"
 ( echo "tree.pin $(md5 -q tree.pin)"
   for f in .r-tree.out .r-records.out .r-live.out .r-exercise.out .r-chk.out .r-scan.out README.md harness/say24.tsv exercise/QUESTION.txt exercise/SOLUTION.txt; do echo "$f $(md5 -q "$f")"; done
-  for f in $(cd harness/record && ls); do echo "harness/record/$f $(md5 -q "harness/record/$f")"; done ) > receipts.md5
+  for f in $(find harness/record -type f ! -name '.DS_Store' | LC_ALL=C sort); do echo "$f $(md5 -q "$f")"; done ) > receipts.md5   # BLUE-24b: every record file, the class lists in record/classes/ included (a folder is never a row)
 echo "receipts.md5 $(md5 -q receipts.md5)"
 G=yes; grep -q 'CHK24 ALL GREEN' .r-chk.out || G=no; grep -q 'CLEAN' .r-scan.out || G=no; [ "$dl" = 0 ] || G=no
 echo "RECEIPT $( [ $G = yes ] && echo GREEN || echo RED )"
