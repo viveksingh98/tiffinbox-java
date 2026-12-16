@@ -1,3 +1,5 @@
 QUESTION: This Redis container's image name does not say redis. Make Spring find its connection.
 THE IMAGE: c11u09-cache:ev09, a local tag of TiffinBox's own Redis image (receipts.sh makes it with docker tag by the digest, no pull, and removes it).
 SHIPPED: CacheNameExerciseIT.java - red: the context does not load (ConnectionDetailsNotFoundException). Run by receipts.sh as package ev09x.broken.
+TO RUN IT: bash c11-unit09/receipts.sh (it copies every answer as package ev09x.<answer> and runs them in one Maven run); exercise/check.sh reads that run's logs (EXLOGS) and knows the five answer folders shipped here - it is not a stand-alone checker.
+KEEP: @ServiceConnection on the container field. A hand-wired connection (@DynamicPropertySource) is read as not the container's and is refused.

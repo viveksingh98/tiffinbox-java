@@ -32,7 +32,9 @@ Read off each container's own `waitStrategy` field (by reflection, in the census
 - `R1NoExposedIT` — the shipped Redis form with `withExposedPorts(6379)` removed (the 127.0.0.1 binding kept): 1 test, green
 - `R2NoPortIT` — R1 with the binding removed too: no port declared at all: 1 test, red (0 failures, 1 errors); cause `java.lang.IllegalArgumentException: Requested port (6379) is not mapped`
 
-A wait strategy removed from a service that is slow to become ready (a WRONG answer, not a missing one) is **NOT MEASURED**: R1 answered (Redis replied to the test), R2 failed before any test on the unmapped port; no wrong answer was reproduced.
+R1 is a run with NO wait (BLUE-09, ruling 56; read, not measured here): by Testcontainers' own code (`HostPortWaitStrategy` in testcontainers-2.0.5.jar, read with javap), an empty set of ports to check logs "Liveness check ports of {} is empty. Not waiting." and returns; R1's container has no exposed port and its binding lets Docker pick the host port, so it has nothing to check (this receipt does not print that log level). R1 was green because Redis answered in time, three runs of three; that is no readiness guarantee: keep the exposed port.
+
+A wait strategy removed from a service that is slow to become ready (a WRONG answer, not a missing one) is **NOT MEASURED**: R1 had no wait and Redis still answered in time, R2 failed before any test on the unmapped port; no wrong answer was reproduced.
 
 ## N1 — the name, and the plant that fails
 
@@ -93,7 +95,7 @@ MAY / MAY NOT (`harness/say09.tsv`; each MAY line is bound to the capture lines 
 - **MAY NOT** — This lesson runs Kafka or LocalStack. (`.r-stale.out`)
 
 - Hook candidate, bound to `.r-names.out` (N1TagNoName red, N1TagNamed green): "Same Redis, new name. Spring can't find it — until you tell it the name."
-- Gloss: "a Testcontainers module: a container class that knows its service's port and readiness." — on this tree said for MongoDB and Elasticsearch only.
+- Gloss (BLUE-09, ruling 60 / RED #347): "a Testcontainers module: a container class made for one service, which already knows its port and sometimes its ready signal." — said for MongoDB and Elasticsearch only; Mongo, as used here, keeps the default port wait (census), Elasticsearch waits for a log line.
 - Call-backs by TITLE (read off `java8_series.py` in `.r-stale.out`): Course 8's Redis, MongoDB and Elasticsearch lessons.
 
 ## NOT MEASURED (named, nothing fetched or pulled)
