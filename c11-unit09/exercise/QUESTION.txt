@@ -1,0 +1,3 @@
+QUESTION: This Redis container's image name does not say redis. Make Spring find its connection.
+THE IMAGE: c11u09-cache:ev09, a local tag of TiffinBox's own Redis image (receipts.sh makes it with docker tag by the digest, no pull, and removes it).
+SHIPPED: CacheNameExerciseIT.java - red: the context does not load (ConnectionDetailsNotFoundException). Run by receipts.sh as package ev09x.broken.

@@ -1,0 +1,3 @@
+SOLUTION: Add name = "redis" to @ServiceConnection; without it, Spring matches the connection by the image's name.
+FILE: solution/CacheNameExerciseIT.java (one line changed from the shipped file). Also accepted, measured: alt-case/ (name = "Redis").
+REFUSED, measured: near-miss-image/ (the image put back to redis@sha256:… - green, but the image name now says redis: the question's image is gone); near-miss-removed/ (@ServiceConnection removed - red: Spring falls back to the property default, localhost:6379, and the container runs unused).
