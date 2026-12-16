@@ -73,6 +73,7 @@ Fix A (the fields test on a database of its own) is not built: BLUE measured it 
 - not JUnit's method order (unchanged; the brief's Course 3 U18 shuffled methods, this batch shuffles classes)
 - not parallel forks or parallel classes (one fork, Surefire's default)
 - not the IT classes that need a container (Failsafe, not bound to test; no container started)
+  - *Correction (2026-12-15, Course 11 unit 24): the anchor runs no Failsafe — its integration tests run in Surefire's second execution `container-tests`, bound to integration-test. The line above is the pre-registered record's word, kept as filed.*
 - not another file system's default order (E-S4-1, NOT MEASURED) and not the fixed orders (filesystem / alphabetical / reversealphabetical)
 - not another machine: this Mac (darwin, 8 CPUs), JDK 25, Maven offline from the Course 11 seed copy, under this lane's other runs' load
 - That part's md5: `29aa6c65347698a77d736d315923dfca`.

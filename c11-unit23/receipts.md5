@@ -1,10 +1,11 @@
-.r-tree.out a623773465a33165ee29ef50385aa8ee
+tree.pin 52e386393de101bd160f797035b18b18
+.r-tree.out 5706f0392ee8b20e209794865b5f9c20
 .r-records.out 758385d8d5c432b82f559333c98e1a94
 .r-live.out 593feccc2b80b242d0efd3c4f142cef7
 .r-exercise.out a872a24bd7125877e7351a610cd23e7f
-.r-chk.out f9398b450168e3511b6989e4d43025fe
-.r-scan.out 912cdc88d7be7737f6784150bc28e9ff
-README.md 6ed8ad0780cd2eaca5faa765738dbaa5
+.r-chk.out 558074d2e429f7ddfd605ca317b6c9ab
+.r-scan.out 010e4e7540e7616aad0c834d7250882b
+README.md cab1a40f96fc3b00c6d73dbb3ae33f54
 harness/say23.tsv 5894ad27f49e888ceb1b9f3799f127db
 exercise/QUESTION.txt 4384344bfbadfd4ab26752b15261b53b
 exercise/SOLUTION.txt 9ee24f3e1f5e46cb48961a5c8bb032ad

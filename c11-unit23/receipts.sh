@@ -7,13 +7,14 @@
 # the HELD forcing condition (ruling 17: a test-harness gate holds the cooks) 3/3 on the planted test = the exercise's QUESTION file, 3/3 on
 # the fixed twin, 3/3 on the one-line swap = the SOLUTION file, and one rerun; -Xint is NOT re-run: a frequency, ruling 16) · chk23 (a plant per check) · scan + secrets gates. Writes .r-*.out beside this file and receipts.md5.
 set -u
-U="$(cd "$(dirname "$0")" && pwd)"; A="$(cd "$U/../c11-tiffinbox" && pwd)"
+U="$(cd "$(dirname "$0")" && pwd)"; A="$(cd "$U/before/" && pwd -P)"
 P="$(mktemp -d /tmp/c11u23.XXXXXX)"; export P; . "$U/harness/lib23.sh"; seed23
 cd "$U"
 echo "== tree"
-{ echo "anchor ../c11-tiffinbox content hash $(chash "$A")"
+{ echo "anchor (before/, the frozen tree) content hash $(chash "$A")"
   echo "before/ (-> $(readlink before)) content hash $(chash "$U/before/")"
-  echo "after/ (-> $(readlink after)) content hash $(chash "$U/after/")"; } > .r-tree.out
+  echo "after/ (-> $(readlink after)) content hash $(chash "$U/after/")"
+  bash harness/pin.sh check; bash harness/pin.sh plants; } > .r-tree.out
 cat .r-tree.out
 echo "== records"
 bash harness/gen23.sh "$P/gen" || exit 1
@@ -63,12 +64,13 @@ echo "== chk23"
 python3 -I harness/readme23.py "$U" > /dev/null
 python3 -I harness/chk23.py "$U" "$P" > .r-chk.out 2>&1; tail -1 .r-chk.out
 echo "== scan + secrets"
-SH=$(find "$U" -type f ! -name '.DS_Store' ! -name 'receipts.md5' ! -name '.r-scan.out' | LC_ALL=C sort)
+SH=$(find "$U" -type f ! -name '.DS_Store' ! -name 'receipts.md5' ! -name 'tree.pin' ! -name '.r-scan.out' | LC_ALL=C sort)
 { echo "$SH" | tr '\n' '\0' | xargs -0 env P="$P" bash harness/scan.sh | sed "s#$U/##g"
   echo "$SH" | tr '\n' '\0' | xargs -0 python3 -I harness/secrets23.py | sed "s#$U/##g"; } > .r-scan.out 2>&1
 cat .r-scan.out | grep -E 'files scanned|secrets gate (v3|v4|pg)' | head -4
 dl=$(cat "$P"/logs/*.log | grep -c 'Downloading from'); echo "Downloading from: $dl"
-( for f in .r-tree.out .r-records.out .r-live.out .r-exercise.out .r-chk.out .r-scan.out README.md harness/say23.tsv exercise/QUESTION.txt exercise/SOLUTION.txt; do echo "$f $(md5 -q "$f")"; done
+( echo "tree.pin $(md5 -q tree.pin)"
+  for f in .r-tree.out .r-records.out .r-live.out .r-exercise.out .r-chk.out .r-scan.out README.md harness/say23.tsv exercise/QUESTION.txt exercise/SOLUTION.txt; do echo "$f $(md5 -q "$f")"; done
   for f in $(cd harness/flake-records && ls); do echo "harness/flake-records/$f $(md5 -q "harness/flake-records/$f")"; done
   for f in hold.txt hold-gate.tsv rerun-report.txt xint-receipts.txt c7.txt; do echo "harness/record/$f $(md5 -q "harness/record/$f")"; done ) > receipts.md5
 echo "receipts.md5 $(md5 -q receipts.md5)"

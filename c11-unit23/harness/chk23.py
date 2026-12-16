@@ -219,6 +219,8 @@ def r6(u):
     bad = []
     tr = open(os.path.join(u, ".r-tree.out")).read()
     hs = re.findall(r"content hash ([0-9a-f]{32})", tr)
+    if not re.search(r"^pin c11-unit22/after: re-derived equal: yes$", tr, re.M): bad.append("tree.pin: the frozen tree c11-unit22/after not re-derived equal")
+    if not (re.search(r"^pin plant 1 \(a file added to the live anchor\): pins not equal 0 → stays green$", tr, re.M) and re.search(r"^pin plant 2 \(.*\): pins not equal [1-9]\d* → RED$", tr, re.M)): bad.append("the pin plant pair not as expected (extra anchor file green, frozen byte red)")
     if len(hs) < 4 or len(set(hs)) != 1: bad.append(f"anchor / before / after content hashes not all equal ({len(hs)} printed, {len(set(hs))} distinct)")
     lv = open(os.path.join(u, ".r-live.out")).read(); ex0 = open(os.path.join(u, ".r-exercise.out")).read()
     want_runs = sum(int(x) for x in re.findall(r"runs: red \d+ of (\d+)", ex0)) + sum(int(x) for x in re.findall(r"FORCE fixed twin \(the hold\): red \d+ of (\d+)", lv)) + 1
@@ -235,6 +237,10 @@ def r6(u):
 g, why = r6(U); res("R6 this receipt's live parts", g, why)
 t = copyunit(); p = os.path.join(t, ".r-tree.out"); s = open(p).read(); hs = re.findall(r"content hash ([0-9a-f]{32})", s); s = s[::-1].replace(hs[-1][::-1], ("0" * 32), 1)[::-1]; open(p, "w").write(s)
 plant("an anchor file moved (the last content hash differs)", not r6(t)[0])
+t = copyunit(); p = os.path.join(t, ".r-tree.out"); open(p, "w").write(open(p).read().replace("pin c11-unit22/after: re-derived equal: yes", "pin c11-unit22/after: re-derived equal: no"))
+plant("the frozen tree no longer equals tree.pin", not r6(t)[0])
+t = copyunit(); p = os.path.join(t, ".r-tree.out"); s = open(p).read(); s = re.sub(r"(pin plant 2 \(.*\): pins not equal) \d+ → RED", r"\1 0 → stays green", s); open(p, "w").write(s)
+plant("a byte changed in the frozen tree not caught by the pin", not r6(t)[0])
 t = copyunit(); p = os.path.join(t, ".r-live.out"); open(p, "w").write(open(p).read().replace("FORCE planted (the hold): red 3 of 3", "FORCE planted (the hold): red 2 of 3"))
 plant("a forcing arm red 2 of 3", not r6(t)[0])
 t = copyunit(); p = os.path.join(t, ".r-live.out"); open(p, "w").write(open(p).read().replace("red 3 of 3 · gate still held when the body ended: 3 of 3", "red 3 of 3 · gate still held when the body ended: 0 of 3"))

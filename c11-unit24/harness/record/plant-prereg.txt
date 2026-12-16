@@ -1,0 +1,20 @@
+PRE-REGISTRATION — EV24a (unit 24, E24-6; ORCHESTRATOR RULING 5): the planted hangs at the SHIPPED bound. Filed BEFORE run 1 (time + md5 in
+plant-prereg.md5).
+
+Tree: a scratch copy of `git -C D archive 75aa3bb c11-unit22/after` (= HEAD:c11-tiffinbox, tree ff1b72c7) + the briefed change (the web POM:
+the `nightly` profile with `<surefire.timeout>551</surefire.timeout>`, the corrected comment; +11 / −1) + the two PLANTED tests in package
+harness24 (`PlantedHangTest`: a test method waiting on a CountDownLatch nothing opens; `PlantedContextHangTest`: a context whose one @Bean
+method waits on such a latch). Both hangs hold by construction (lesson 39): neither can end by itself.
+Arms, N fixed now, each run `mvn -o -B -pl tiffinbox-web -am test -Dsurefire.failIfNoSpecifiedTests=false -Dtest=<plant>`:
+  S1  shipped profile (-Pnightly, NO -D override), PlantedHangTest          N = 3   watchdog 720 s
+  S2  shipped profile (-Pnightly, NO -D override), PlantedContextHangTest   N = 3   watchdog 720 s
+  J1  JUnit's default timeout (a labelled copy: profile `nightly` passes junit.jupiter.execution.timeout.default = 10s, no surefire.timeout),
+      PlantedContextHangTest                                                 N = 3   watchdog 150 s (k = 15 over JUnit's 10s bound)
+  C0  no profile named (the shipped POM), PlantedHangTest                   N = 1   watchdog 660 s (551 + 109: it outlasts the shipped bound)
+Watchdog 720 s for S1 / S2 = 551 + 169 (a healthy -Dtest run took 11-50 s in the probe). The watchdog stops only this lane's own process tree
+by pid. A thread dump (`jcmd <fork> Thread.print`) is taken in EVERY run at 120 s (J1, C0: and its frame is the verdict's evidence).
+What counts: S1 / S2 — "stopped" = the log's `There was a timeout in the fork` + rc != 0 before the watchdog; J1 / C0 — "not stopped by any
+guard" = no timeout line, still running at the watchdog, the dump holding the plant's own frame (`PlantedHangTest.java:14` /
+`PlantedContextHangTest.java:25`). A run without that frame counts as "no verdict", said apart.
+Stop rule: all runs of each arm run; none dropped or added; a run that would START after 21:45 CET is not started and is listed NOT MEASURED.
+These waits run beside this lane's non-timing work (package runs, the unit 23 / 22 receipts); never beside a counted `verify`.

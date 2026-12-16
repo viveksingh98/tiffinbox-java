@@ -102,7 +102,9 @@ for a in ("broken", "solution", "near-miss-dirties-context", "near-miss-order", 
     add("| %s | %s |" % (a, g("exercise", r"^" + a + r" \[result\] .* -> (.*)$")))
 add("")
 add("## What the order batch runs, and does not run")
-for l in re.findall(r"^DOES-NOT-RUN (.*)$", C["order"], re.M): add("- " + l)
+for l in re.findall(r"^DOES-NOT-RUN (.*)$", C["order"], re.M):
+    add("- " + l)
+    if "Failsafe" in l: add("  - *Correction (2026-12-15, Course 11 unit 24): the anchor runs no Failsafe — its integration tests run in Surefire's second execution `container-tests`, bound to integration-test. The line above is the pre-registered record's word, kept as filed.*")
 add("- That part's md5: `%s`." % g("order", r"^the record.s .does not run. part: md5 ([0-9a-f]{32})$"))
 add("")
 add("## For the script")

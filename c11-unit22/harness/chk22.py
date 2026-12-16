@@ -44,9 +44,13 @@ def rel_ok(r): return (r["fe"] < r["fi"]) == (r["rel"] == "the feed test before 
 # ---- the change
 def c_tree(T):
     t = T["tree"]
-    return (has(r"^after/ = \.\./c11-tiffinbox byte for byte \(target/ excluded\): yes$", t) and has(r"^  the same bytes as harness/edit/u22-edit-set\.diff: yes$", t)
+    return (has(r"^pin c11-unit22/after: re-derived equal: yes$", t) and has(r"^  the same bytes as harness/edit/u22-edit-set\.diff: yes$", t)
             and has(r"^  files: 2 · every added line: \d+ · every removed line: \d+ · new files: 1$", t)
             and has(r"applied clean · the result = after/ byte for byte: yes · applied a second time: refused$", t) and has(r"^a unit 19, 20 or 21 folder named by this unit's files: 0$", t))
+def c_pin(T):
+    t = T["tree"]
+    return (has(r"^pin c11-unit22/after: re-derived equal: yes$", t) and has(r"^pin plant 1 \(a file added to the live anchor\): pins not equal 0 → stays green$", t)
+            and has(r"^pin plant 2 \(.*\): pins not equal [1-9]\d* → RED$", t))
 def c_main(T): return has(r"^  main code files in the diff \(src/main or a pom\.xml\): 0 · the files: tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerBuilder\.java tiffinbox-web/src/test/java/com/tiffinbox/web/CustomerFieldsTest\.java$", T["tree"])
 def c_untouched(T):
     m = re.search(r"^  untouched .*$", T["tree"], re.M)
@@ -229,6 +233,7 @@ def c_scan(T):
             and cnt(r"^secrets gate v[34] \(\d+ patterns\): \d+ files · lines hit 0 · CLEAN$", s) == 2 and has(r"^  secrets22 exit 0$", s))
 CHECKS = [
     ("tree", c_tree, lambda T: sub(T, "tree", "applied a second time: refused", "applied a second time: applied")),
+    ("pin-own-frozen-tree", c_pin, lambda T: sub(T, "tree", "re-derived equal: yes", "re-derived equal: no")),
     ("main-or-pom-moved", c_main, lambda T: subrx(T, "tree", r"main code files in the diff \(src/main or a pom\.xml\): 0", "main code files in the diff (src/main or a pom.xml): 1")),
     ("untouched", c_untouched, lambda T: subrx(T, "tree", r"(FeedTest\.java [0-9a-f]{12} = )[0-9a-f]{12}", r"\g<1>000000000000")),
     ("builder-not-scanned-S11.39", c_scan_builder, lambda T: dict(T, edit=T["edit"].replace("final class CustomerBuilder {", "@Component\nfinal class CustomerBuilder {"))),

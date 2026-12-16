@@ -55,7 +55,7 @@ dd() { (cd "$P/dd" && diff -ruN --exclude=target before after | sed -E 's/^((---
 blob() { git hash-object "$1" 2>/dev/null | cut -c1-12; }
 { echo "before = ../c11-unit18/after (no copy kept here: $(ls -d before 2>/dev/null | wc -l | tr -d ' ') before/ folder)"
   echo "git tree ids at HEAD: HEAD:c11-unit18/after $(git rev-parse HEAD:c11-unit18/after 2>/dev/null)"
-  echo "after/ = ../c11-tiffinbox byte for byte (target/ excluded): $(diff -r --exclude=target ../c11-tiffinbox after > /dev/null 2>&1 && echo yes || echo no)"
+  bash "$H/pin.sh" check; bash "$H/pin.sh" plants
   echo "content hashes (md5 of the sorted per-file md5 list, target/ excluded): ../c11-unit18/after $(tree_md5 $B4) · after/ $(tree_md5 after)"
   echo "THE DIFF OF RECORD before -> after/ (diff -ruN, header dates cut, counted here):"
   echo "  the same bytes as harness/edit/u22-edit-set.diff: $(dd | cmp -s - "$H/edit/u22-edit-set.diff" && echo yes || echo no)"
@@ -168,5 +168,5 @@ python3 -I -B "$H/readme22.py" "$U" > "$P/readme.txt" 2>&1 || cat "$P/readme.txt
   echo "-- Course 11's secrets gates v3 / v4 + the password-field gate (harness/secrets22.py) over the same files"; python3 -I -B "$H/secrets22.py" $fl after/$BLD after/$FLD 2>&1; echo "  secrets22 exit $?"; } > "$P/scan.txt" 2>&1; pub "$P/scan.txt" scan
 # ---- chk
 python3 -I -B "$H/chk22.py" "$U" > "$P/chk.txt" 2>&1; echo "chk22 exit $?" >> "$P/chk.txt"; pub "$P/chk.txt" chk
-(cd "$U" && for n in $PARTS; do echo "$n $(md5 -q .r-$n.out)"; done) > "$U/receipts.md5"
+(cd "$U" && echo "tree.pin $(md5 -q tree.pin)" && for n in $PARTS; do echo "$n $(md5 -q .r-$n.out)"; done) > "$U/receipts.md5"
 log all "end · $(bash "$H/guard22.sh" | /usr/bin/grep -o 'volumes [0-9]*')"; cat "$U/receipts.md5"

@@ -1,0 +1,20 @@
+PRE-REGISTRATION — BLUE C11-S5 (ORCHESTRATOR RULING 3; RED-C11-S5 #3): the slowest run of the CONTAINER-TESTS fork, for unit 24's deadline
+guard. Filed BEFORE run 1 (time and md5 stamped apart in fork-prereg.md5).
+
+Tree: a scratch copy (`v1 timing`, a path with a space) of `git -C D archive 75aa3bb c11-tiffinbox` (tree ff1b72c7), unmodified.
+Command per run (from bash, one at a time in this queue):
+  mvn -o -B -Dmaven.repo.local=<scratch seed copy> -Dorg.slf4j.simpleLogger.showDateTime=true -Dorg.slf4j.simpleLogger.dateTimeFormat=HH:mm:ss.SSS clean verify
+  MAVEN_OPTS=-Duser.home=<scratch> -Duser.language=en -Duser.country=US; JAVA_HOME openjdk@25; DOCKER_HOST OrbStack; Ryuk off; the POM's
+  argLine; Surefire defaults; a cold fork per run (clean).
+N = 10 runs, fixed now. Stop rule: all 10 run whatever they show, none dropped, none added — EXCEPT the hard stop: if run k would start
+after 21:15 CET it is not started; the batch is then reported as N = (k-1) with its bound, and the remaining runs become EV24 step 1.
+CONDITION SAID NOW (not hidden later): this queue runs BESIDE this BLUE lane's second queue (the briefed-POM proofs, unit 23's receipt on a
+scratch clone, plant runs at the configured bound) — two Maven builds at once on this machine; the 1-minute load is printed before and after
+every run; the overlap is part of the condition.
+Recorded per run: (a) mvn wall; (b) tiffinbox-web's container-tests execution wall from the log's timestamps (the `(container-tests) @
+tiffinbox-web` mojo line to the next mojo / Reactor Summary line, fork_wall2.py); (c) the default-test execution wall the same way; (d) the
+IT runner's counts (6 classes / 15 tests expected) and the reactor's (220).
+Decision rule fixed now: bound = ceil(3 x max over BOTH forks' measured walls), using the probe's default-test batch (max 89.760 s, with its
+labelled overlap) and this batch's (b) and (c). If ceil(3 x max) of the two forks differ by more than a factor 2, one bound per execution is
+proposed; else one property.
+Nothing from this batch is voiced as a duration (C11-19).

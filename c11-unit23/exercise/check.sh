@@ -5,9 +5,9 @@
 # the planted sleep; K = 3000) on a COPY of the anchor, and reads each run's gate line. The held runs ALONE cannot tell a wait longer than the
 # hold from a barrier (a longer wait is green under it): the reading is what refuses that. NOT SOLVED: the reading names a bet, or a held run is
 # red. SOLVED only when the reading is clean AND the three held runs are green (ruling 19, BLUE-23 ruling 20). Reads result lines, never one exit.
-# Needs: JDK 25, mvn, the Course 11 seed (SEED=...), the anchor at ../../c11-tiffinbox. bash 3.2.
+# Needs: JDK 25, mvn, the Course 11 seed (SEED=...), the unit's frozen tree before/ (-> ../c11-unit22/after). bash 3.2.
 F="$1"; LBL="${CHK_LABEL:-$(basename "$F")}"
-U="$(cd "$(dirname "$0")/.." && pwd)"; A="$(cd "$U/../c11-tiffinbox" && pwd)"
+U="$(cd "$(dirname "$0")/.." && pwd)"; A="$(cd "$U/before/" && pwd -P)"
 P="${P:-$(mktemp -d /tmp/c11u23.XXXXXX)}"; . "$U/harness/lib23.sh"; seed23
 rd=$(python3 -I "$U/harness/read23.py" "$F"); echo "$LBL file: $rd"
 T=$(wtree "check-$LBL" "$F"); red=0; tests=0; held=0

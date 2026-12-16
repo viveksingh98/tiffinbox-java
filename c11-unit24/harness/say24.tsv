@@ -1,0 +1,21 @@
+kind	sentence	from
+MAY	On this lesson's tree, package ran two hundred and five tests and needed no Docker.	.r-live.out package total + Docker-free package
+MAY	On this lesson's tree, verify ran fifteen more, in the container tests execution.	.r-live.out verify surefire-reports-it
+MAY	A deadline guard: a limit set well above every run we measured; in our runs, only a planted hang reached it.	.r-records.out gloss check
+MAY	Under the nightly profile, Surefire stopped a planted test waiting on a latch in three runs out of three, and a planted context load waiting on a latch in three runs out of three.	.r-records.out S1, S2
+MAY	JUnit's default timeout caught the planted context load in zero runs out of three here.	.r-records.out J1
+MAY	A busy loop, a blocking read, or a hang outside the test fork was not planted here.	.r-records.out hang kinds
+MAY	With no profile named, the planted test was still waiting when we stopped it.	.r-records.out C0
+MAY	Under verify, a red integration test failed the build with both runners.	.r-records.out V3, V5
+MAY	Run only to integration-test, Failsafe's build said success and exited zero; Surefire's execution exited one.	.r-records.out V4, V6
+MAY	With the tag kept, three renamed tests ran nowhere, and the build still said success.	.r-records.out V9
+MAY	The answer: give the web module a profile named nightly that sets Surefire's fork limit, and nothing else.	.r-exercise.out SOLUTION-A, SOLUTION-B
+MAY NOT	Surefire's limit is five hundred and fifty-one.	a bound's number (S11.56; C11-19)
+MAY NOT	The test suite has two hundred and twenty tests.	a count without its scope (ruling 1)
+MAY NOT	JUnit's timeout catches any hang.	S11.59: a guard called complete
+MAY NOT	Failsafe hides failures.	S11.58: no phase, no exit code
+MAY NOT	The runtime budget held.	dur11 (C11-19 UNPAID)
+MAY NOT	The slowest run sets the limit.	dur11
+MAY NOT	Surefire stops any hang.	S11.59: a guard called complete
+MAY NOT	Under the nightly profile, Surefire stopped a test waiting on a latch in three runs out of three.	a count of hangs without 'planted' (ruling 21)
+MAY NOT	A deadline guard can only fail a test that never ends.	an over-claim of the guard (ruling 21)
