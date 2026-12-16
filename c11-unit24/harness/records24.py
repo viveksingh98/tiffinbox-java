@@ -23,10 +23,11 @@ def arm(prefix, name, stopped_kw):
     st = sum(1 for r in rs if "fork_timeout_lines=1" in r[6] and r[4] == "rc=1")
     still = sum(1 for r in rs if "watchdog_stopped=yes" in r[5] and "fork_timeout_lines=0" in r[6])
     fr = sum(1 for r in rs if frames.get(r[0]))
-    print(f"{name}: runs {len(rs)} · stopped by the fork limit {st} of {len(rs)} · still running at the watchdog {still} of {len(rs)} · the plant's own frame in the dump {fr} of {len(rs)}")
+    jl = sum(1 for r in rs if not r[7].endswith("=0"))   # BLUE-24 (RED #310): JUnit's own column, read, printed, asserted
+    print(f"{name}: runs {len(rs)} · stopped by the fork limit {st} of {len(rs)} · JUnit timeout lines {jl} of {len(rs)} · still running at the watchdog {still} of {len(rs)} · the plant's own frame in the dump {fr} of {len(rs)}")
 arm("S1-", "S1 shipped profile (surefire.timeout as shipped, no -D), a test waiting on a latch", 1)
 arm("S2-", "S2 shipped profile, a context load waiting on a latch", 1)
-arm("J1-", "J1 JUnit's default timeout (10s, a labelled copy), a context load waiting on a latch", 0)
+arm("J1-", "J1 JUnit's default timeout (a labelled copy, no fork limit), a context load waiting on a latch", 0)
 arm("C0-", "C0 no profile named, a test waiting on a latch", 0)
 # the bound: ceil(3 x the slowest run across both forks, both pre-registered batches)
 fk = [l.split("\t") for l in rd("fork.tsv").splitlines() if re.match(r"\d+\t", l)]
@@ -36,23 +37,43 @@ bound = math.ceil(3 * max(ct, dt))
 pom = open(os.path.join(U, "after", "tiffinbox-web", "pom.xml"), encoding="utf-8").read()
 pv = re.search(r"<surefire\.timeout>(\d+)</surefire\.timeout>", pom).group(1)
 print(f"the bound: batches fork.tsv ({len(fk)} runs, container-tests and default-test) + timing.tsv ({len(tb)} runs, default-test) · k 3 · derived {bound} · after/'s POM surefire.timeout {pv} · equal: {'yes' if str(bound) == pv else 'no'}")
-# ruling 21 (2): the gloss's scope, read from the records — no unplanted batch run reached the limit; every recorded run stopped by a fork limit
-# is a run of a planted arm
-over = sum(1 for r in fk if float(r[6]) >= bound or float(r[7]) >= bound) + sum(1 for r in tb if float(r[6]) >= bound)
-stopped = [r for r in rows if "fork_timeout_lines=1" in r[6]]
-pl = sum(1 for r in stopped if re.match(r"(S1|S2|J1|C0)-", r[0]))
-print(f"gloss check: unplanted batch runs (fork.tsv + timing.tsv) that reached the limit: {over} of {len(fk) + len(tb)} · recorded runs stopped by a fork limit: {len(stopped)}, runs of a planted arm: {pl} of {len(stopped)}")
-# ruling 21 (6): the hang kinds planted, DERIVED from the plant sources and the plant pre-registration, and the kinds not planted
-src = os.path.join(U, "harness", "src", "harness24"); kinds = []; busy = block = 0
+# BLUE-24 queue T (tag-prereg.txt, pre-registered; RED #306 #309 #311 #316 #318): one run per arm, read from qT.tsv
+tp = rd("tag-prereg.md5"); mt = re.search(r"filed (\S+ \S+) \S+ md5 ([0-9a-f]{32})", tp)
+QT = {l.split("\t")[0]: l.split("\t") for l in rd("qT.tsv").splitlines() if re.match(r"(B0|H1|T1|T2|T3|JM|PC)\t", l)}
+ok_t = mt.group(2) == __import__("hashlib").md5(open(os.path.join(R, "tag-prereg.txt"), "rb").read()).hexdigest()
+first_t = min(r[1] for r in QT.values())
+print(f"pre-registration tag-prereg.txt: file md5 {mt.group(2)} equal to the file: {'yes' if ok_t else 'no'} · filed {mt.group(1).split()[1]} · first run {first_t} · filed before run 1: {'yes' if mt.group(1).split()[1] <= first_t else 'no'} · arms run {len(QT)} of 7")
+QTN = {"B0": "before/, verify", "H1": "after/, verify -Pnightly (the shipped limit, the healthy suite)", "T1": "tag alone selects the container tests",
+       "T2": "tag alone, one container class renamed (its tag kept)", "T3": "tag alone, one container class without its tag (its name kept)",
+       "JM": "JUnit's default timeout (a labelled copy, no fork limit), a test method waiting on a latch", "PC": "DOCKER_HOST pointed at a closed port, the Redis container class alone (meant as a positive control: Testcontainers found the local socket instead)"}
+for k in ("B0", "H1", "T1", "T2", "T3", "JM", "PC"):
+    r = QT[k]
+    print(f"recorded {k} {QTN[k]}: {r[4]} · {r[5] or 'no BUILD line'} · fork timeout lines {r[7].split('=')[1]} · JUnit timeout lines {r[8].split('=')[1]} · watchdog {r[6].split('=')[1]} · {re.sub(r' classes-md5 [0-9a-f]{8}', '', r[9])}")
+cb = re.findall(r"classes-md5 ([0-9a-f]{8})", QT["B0"][9]); ch = re.findall(r"classes-md5 ([0-9a-f]{8})", QT["H1"][9]); c1 = re.findall(r"classes-md5 ([0-9a-f]{8})", QT["T1"][9])
+print(f"class lists per execution (tiffinbox-web, default-test · container-tests): before/ {' · '.join(cb)} · after/ {' · '.join(ch)} · tag alone {' · '.join(c1)} · all equal: {'yes' if cb == ch == c1 and len(cb) == 2 else 'no'}")
+# BLUE-24 (RED #309): the gloss's scope, made able to fail: every recorded run that is NOT planted is compared with the POM's OWN limit
+# (pv), and every row that carries a fork-timeout line is counted, whatever its label, then asked whether its arm is a planted one
+pvi = int(pv)
+unpl = [float(r[6]) for r in fk] + [float(r[7]) for r in fk] + [float(r[6]) for r in tb]
+reach = sum(1 for w in unpl if w >= pvi) + sum(1 for k in ("B0", "H1", "T1", "T2", "T3") if int(QT[k][3]) >= pvi or not QT[k][7].endswith("=0"))
+PLANTED_ARMS = ("S1-", "S2-", "J1-", "C0-", "JM")
+allrows = [l.split("\t") for a_ in ("S1", "S2", "J1") for l in rd(f"plants-{a_}.tsv").splitlines() if len(l.split("\t")) >= 9] + list(QT.values())
+fto = [r for r in allrows if re.search(r"fork_timeout_lines=([1-9]\d*)", "\t".join(r))]
+print(f"gloss check: unplanted fork walls and builds that reached the POM's own limit: {reach} of {len(unpl) + 5} (the fork walls of fork.tsv and timing.tsv, queue T's five unplanted builds, the healthy nightly verify among them) · rows with a fork-timeout line, any label: {len(fto)} · of them a planted arm's: {sum(1 for r in fto if r[0].startswith(PLANTED_ARMS))}")
+# BLUE-24 (RED #319): the hang kinds, a CLOSED list — every plant source must be a known kind, else it is counted unclassified
+src = os.path.join(U, "harness", "src", "harness24"); kinds = []; busy = block = unk = 0
 for fn in sorted(os.listdir(src)):
-    s = open(os.path.join(src, fn), encoding="utf-8").read()
-    if "CountDownLatch" in s and ".await()" in s:
-        kinds.append("a context load waiting on a latch" if "@Bean" in s else "a test waiting on a latch")
-    busy += len(re.findall(r"while\s*\(\s*true\s*\)|for\s*\(\s*;\s*;\s*\)", s))
-    block += len(re.findall(r"System\.in|\.read\(|\.accept\(|\.take\(\)|\.join\(\)", s))
+    s_ = open(os.path.join(src, fn), encoding="utf-8").read()
+    b_ = len(re.findall(r"while\s*\(|for\s*\(\s*;\s*;|onSpinWait|Thread\.sleep|LockSupport\.park", s_))
+    k_ = len(re.findall(r"System\.in|\.read\w*\(|\.accept\(|\.take\(\)|\.join\(\)|\.wait\(", s_))
+    busy += b_; block += k_
+    if "CountDownLatch" in s_ and ".await()" in s_ and not (b_ or k_):
+        kinds.append("a context load waiting on a latch" if "@Bean" in s_ else "a test waiting on a latch")
+    else:
+        unk += 1
 pre = rd("plant-prereg.txt"); arms = sorted(set(re.findall(r"^\s+(S1|S2|J1|C0)\s", pre, re.M)))
 infork = len(arms) if re.search(r"mvn -o -B -pl tiffinbox-web -am test .*-Dtest=<plant>", pre) else 0
-print(f"hang kinds planted (harness/src/harness24 + plant-prereg.txt, arms {' '.join(arms)}): {'; '.join(kinds)} · not planted: a busy loop {busy} · a blocking read {block} · a hang outside the test fork {len(arms) - infork} (every arm runs its plant as a Surefire test: {infork} of {len(arms)})")
+print(f"hang kinds planted (harness/src/harness24 + plant-prereg.txt, arms {' '.join(arms)}): {'; '.join(kinds)} · not planted: a busy loop {busy} · a blocking read {block} · a hang outside the test fork {len(arms) - infork} (every arm runs its plant as a Surefire test: {infork} of {len(arms)}) · plant sources of no known kind {unk}")
 # Failsafe and tags, recorded (EV24a queue V)
 for l in rd("qV.out").splitlines():
     m = re.match(r"\S+ (V\d+-\S+) (rc=\d+).*?· (BUILD \w+) · (.*)$", l)

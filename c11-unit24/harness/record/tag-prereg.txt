@@ -1,0 +1,17 @@
+PRE-REGISTRATION — BLUE-24 (unit 24, ORCHESTRATOR RULINGS 26, 29, 31, RED #306 #309 #311 #316 #318): filed BEFORE run 1 (time + md5 in
+tag-prereg.md5). One run per arm (N = 1 each; every arm is a construction, not a frequency). Order fixed, each run ALONE (container tests),
+offline (-o, a copy of the Course 11 seed), on copies of c11-unit24/after (or before/) in a scratch path with a space; edits by edits24.py.
+
+Arms, command, expected reading:
+  B0  before/ (= ../c11-unit22/after), clean verify                                  expect rc 0 · default-test 55 classes / 197 · container-tests 6 / 15 · 220
+  H1  after/ (the shipped POM), clean verify -Pnightly (the shipped limit, no -D)     expect rc 0 · 220 · fork-timeout lines 0 (the healthy suite under the guard)
+  T1  after/ + tag-only + tag-its, clean verify                                      expect rc 0 · 55 / 197 + 6 / 15 = 220 (the tag alone selects the same classes)
+  T2  after/ + tag-only + tag-its + rename-redis (tag kept), clean verify            expect rc 0 · 220: the renamed class still runs in container-tests (its tag)
+  T3  after/ + tag-only + tag-its + untag-redis (name kept), clean verify            expect rc 0 · the untagged class runs nowhere: 55 / 197 + 5 / 12, BUILD SUCCESS
+  JM  after/ + junit-nightly, -pl tiffinbox-web -am test -Pnightly -Dtest=PlantedHangTest (a test METHOD waiting on a latch), watchdog 150
+                                                                                     expect JUnit timeout lines >= 1 · rc 1 · not stopped by the watchdog
+  PC  after/, DOCKER_HOST unreachable (tcp://127.0.0.1:1), verify -Dtest=RedisDatastoreIT -Dsurefire.failIfNoSpecifiedTests=false
+                                                                                     expect rc 1 · the container class in error (the Docker-free package's positive control)
+Recorded per run: rc, the last BUILD word, per report folder classes / tests / failures / errors and the md5 of the sorted class list,
+fork-timeout lines, JUnit-timeout lines, watchdog stop. Stop rule: every arm runs once; none dropped, none repeated; a run that would start
+after 04:15 CET is NOT STARTED and listed. Whatever an arm shows is the record: the lesson's words follow the result (ruling 26).

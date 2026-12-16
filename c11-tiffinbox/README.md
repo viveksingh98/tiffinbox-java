@@ -33,7 +33,7 @@ amended in place, in a note that starts *Course 11, unit NN*, and the unit secti
   (`127.0.0.1:<digits>->9200/tcp`, a single element), so `0.0.0.0`, `::` or a second published port still fail it. `mvn verify` runs the six
   ITs (6 classes / 15 tests in the container-tests execution).
 - **No main-code line moved:** the executable jar's md5 is `eb9780f751f756a422420adb3548e8da` since unit 24 (printed by `c11-unit24/receipts.sh`); the set-up tree's was `46a656e2d029831b705688270d6c2858` (`c11-unit02/receipts.sh`). Unit 24 changed only the web POM, and the one jar entry that differs is the POM copy inside it.
-  Every number above is printed by `c11-unit02/receipts.sh`; its captures are `c11-unit02/.r-*.out`.
+  Every other number above is printed by `c11-unit02/receipts.sh`; its captures are `c11-unit02/.r-*.out`.
 
 ---
 

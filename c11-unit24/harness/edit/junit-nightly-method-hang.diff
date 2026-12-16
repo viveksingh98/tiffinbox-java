@@ -1,0 +1,60 @@
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/pom.xml b/c11-tiffinbox/tiffinbox-web/pom.xml
+--- c11-tiffinbox/tiffinbox-web/pom.xml	2026-12-16 03:01:56
++++ c11-tiffinbox/tiffinbox-web/pom.xml	2026-12-16 03:01:57
+@@ -21,14 +21,22 @@
+     <argLine>-Duser.language=en -Duser.country=US</argLine>
+   </properties>
+ 
+-  <!-- Course 11, unit 24: the nightly profile, never active unless named (mvn -Pnightly verify). surefire.timeout is Surefire's
+-       forkedProcessTimeoutInSeconds: a test fork of this module still running at that bound is stopped and the build fails. -->
+   <profiles>
+     <profile>
+       <id>nightly</id>
+-      <properties>
+-        <surefire.timeout>551</surefire.timeout>
+-      </properties>
++      <build>
++        <plugins>
++          <plugin>
++            <groupId>org.apache.maven.plugins</groupId>
++            <artifactId>maven-surefire-plugin</artifactId>
++            <configuration>
++              <systemPropertyVariables>
++                <junit.jupiter.execution.timeout.default>10s</junit.jupiter.execution.timeout.default>
++              </systemPropertyVariables>
++            </configuration>
++          </plugin>
++        </plugins>
++      </build>
+     </profile>
+   </profiles>
+ 
+@@ -436,7 +444,7 @@
+            (Course 8, unit 07: and CustomerAggregatesIT's two, Spring Data JDBC's slice on PostgreSQL in a container.)
+            (Course 8, unit 14: and RedisDatastoreIT's one, Spring Data Redis's slice on Redis in a container.)
+            It needs Docker; without one it fails, and so does mvn verify (Could not find a valid Docker environment). Surefire's,
+-           not Failsafe (Course 11, unit 24: Failsafe 3.5.6 measured here - the same counts - and not adopted). -->
++           not Failsafe: the course's Maven repository holds no Failsafe plugin, and Surefire's second execution needs nothing new. -->
+       <plugin>
+         <groupId>org.apache.maven.plugins</groupId>
+         <artifactId>maven-surefire-plugin</artifactId>
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/harness24/PlantedHangTest.java b/c11-tiffinbox/tiffinbox-web/src/test/java/harness24/PlantedHangTest.java
+--- c11-tiffinbox/tiffinbox-web/src/test/java/harness24/PlantedHangTest.java	1970-01-01 01:00:00
++++ c11-tiffinbox/tiffinbox-web/src/test/java/harness24/PlantedHangTest.java	2026-12-16 03:01:57
+@@ -0,0 +1,16 @@
++package harness24;
++
++import java.util.concurrent.CountDownLatch;
++import org.junit.jupiter.api.Test;
++
++/**
++ * PLANTED (Course 11 S5 probe, 2026-12-15) - scratch copy only, never shipped. A hang by construction: the test waits on a latch that
++ * nothing ever opens, so it never returns on its own, in any run, on any machine. No Spring, no thread of its own. Run only by -Dtest.
++ */
++class PlantedHangTest {
++
++    @Test
++    void waitsForALatchNobodyOpens() throws InterruptedException {
++        new CountDownLatch(1).await();
++    }
++}

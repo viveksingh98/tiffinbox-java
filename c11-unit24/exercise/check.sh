@@ -5,7 +5,8 @@
 # (surefire.timeout or forkedProcessTimeoutInSeconds) in the active model ONLY with -Pnightly, no <activation>, the profile not active by
 # default, the limit at most 120 (so the check's held run can wait it out); (2) the HELD RUN — the planted context-load hang under -Pnightly
 # on a copy of the frozen tree with your POM, a watchdog of limit + 90 s (60 s when no limit is read): "There was a timeout in the fork"
-# must appear. SOLVED only when the reading is clean AND the held run is stopped by the fork limit. Reads result lines, never one exit.
+# must appear AND the build must say BUILD FAILURE (BLUE-24, RED #308: a build that ignores the failure did not fail it). SOLVED only when
+# the reading is clean AND the held run is stopped by the fork limit AND fails the build. Reads result lines, never one exit.
 # Needs: JDK 25, mvn, the Course 11 seed (SEED=...), the frozen tree ../before/. bash 3.2.
 F="$1"; LBL="${CHK_LABEL:-$(basename "$F")}"
 U="$(cd "$(dirname "$0")/.." && pwd)"; A="$(cd "$U/before/" && pwd -P)"
@@ -20,7 +21,7 @@ rd=$(python3 -I "$U/harness/read24.py" "$P/ex-$LBL-eff0.xml" "$P/ex-$LBL-effP.xm
 echo "$LBL file: reading: $rd"
 B=$(echo "$rd" | sed -n 's/.*limit \([0-9]*\).*/\1/p'); [ -n "$B" ] && WD=$((B + 90)) || WD=60
 held "$T" "ex-$LBL-held" "$WD" -pl tiffinbox-web -am test -Dsurefire.failIfNoSpecifiedTests=false -Pnightly -Dtest=PlantedContextHangTest
-st=$(grep -c 'There was a timeout in the fork' "$P/logs/ex-$LBL-held.log")
-echo "$LBL file: held run (the context-load hang, -Pnightly, watchdog $WD s): $( [ "$st" -ge 1 ] && echo 'stopped by the fork limit' || echo 'NOT stopped by the build (stopped by the watchdog)')"
+st=$(grep -c 'There was a timeout in the fork' "$P/logs/ex-$LBL-held.log"); bf=$(grep -c 'BUILD FAILURE' "$P/logs/ex-$LBL-held.log")
+echo "$LBL file: held run (the context-load hang, -Pnightly, watchdog $WD s): $( [ "$st" -ge 1 ] && echo 'stopped by the fork limit' || echo 'NOT stopped by the build (stopped by the watchdog)') · BUILD FAILURE $( [ "$bf" -ge 1 ] && echo yes || echo no)"
 case "$rd" in clean*) R1=yes;; *) R1=no;; esac
-echo "$LBL file: verdict: $( [ $R1 = yes ] && [ "$st" -ge 1 ] && echo SOLVED || echo 'NOT SOLVED')"
+echo "$LBL file: verdict: $( [ $R1 = yes ] && [ "$st" -ge 1 ] && [ "$bf" -ge 1 ] && echo SOLVED || echo 'NOT SOLVED')"

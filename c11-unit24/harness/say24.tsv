@@ -1,14 +1,18 @@
 kind	sentence	from
-MAY	On this lesson's tree, package ran two hundred and five tests and needed no Docker.	.r-live.out package total + Docker-free package
+MAY	On this lesson's tree, package ran two hundred and five tests and needed no Docker.	.r-live.out package total + Testcontainers lines in package's log 0
 MAY	On this lesson's tree, verify ran fifteen more, in the container tests execution.	.r-live.out verify surefire-reports-it
-MAY	A deadline guard: a limit set well above every run we measured; in our runs, only a planted hang reached it.	.r-records.out gloss check
-MAY	Under the nightly profile, Surefire stopped a planted test waiting on a latch in three runs out of three, and a planted context load waiting on a latch in three runs out of three.	.r-records.out S1, S2
-MAY	JUnit's default timeout caught the planted context load in zero runs out of three here.	.r-records.out J1
+MAY	A deadline guard: a limit set well above every run we measured; in our runs, only a planted hang reached it.	.r-records.out gloss check (the POM's own limit; every fork-timeout row, any label; the healthy nightly verify H1)
+MAY	Under the nightly profile, Surefire stopped that planted test in three runs out of three.	.r-records.out S1
+MAY	A planted context load, waiting the same way: three runs out of three.	.r-records.out S2
+MAY	JUnit's default timeout caught the planted context load in zero runs out of three here.	.r-records.out J1 (JUnit timeout lines 0 of 3)
+MAY	In a separate run, JUnit's default timeout did stop a planted test method waiting on a latch.	.r-records.out JM (JUnit timeout lines, BUILD FAILURE)
 MAY	A busy loop, a blocking read, or a hang outside the test fork was not planted here.	.r-records.out hang kinds
 MAY	With no profile named, the planted test was still waiting when we stopped it.	.r-records.out C0
 MAY	Under verify, a red integration test failed the build with both runners.	.r-records.out V3, V5
 MAY	Run only to integration-test, Failsafe's build said success and exited zero; Surefire's execution exited one.	.r-records.out V4, V6
-MAY	With the tag kept, three renamed tests ran nowhere, and the build still said success.	.r-records.out V9
+MAY	With a tag added on top of the name, a renamed class holding three tests ran nowhere here, and the build still said success.	.r-records.out V9 (tag-and-name.diff)
+MAY	Selecting by the tag alone, the renamed class still ran with the container tests.	.r-records.out T2 (tag-only-renamed.diff)
+MAY	Selecting by the tag alone, a container class without its tag ran nowhere here, and the build still said success.	.r-records.out T3 (tag-only-untagged.diff)
 MAY	The answer: give the web module a profile named nightly that sets Surefire's fork limit, and nothing else.	.r-exercise.out SOLUTION-A, SOLUTION-B
 MAY NOT	Surefire's limit is five hundred and fifty-one.	a bound's number (S11.56; C11-19)
 MAY NOT	The test suite has two hundred and twenty tests.	a count without its scope (ruling 1)
@@ -19,3 +23,4 @@ MAY NOT	The slowest run sets the limit.	dur11
 MAY NOT	Surefire stops any hang.	S11.59: a guard called complete
 MAY NOT	Under the nightly profile, Surefire stopped a test waiting on a latch in three runs out of three.	a count of hangs without 'planted' (ruling 21)
 MAY NOT	A deadline guard can only fail a test that never ends.	an over-claim of the guard (ruling 21)
+MAY NOT	Tags lose renamed tests, so names are safer.	BLUE-24 (RED #306): the tag alone kept the renamed class (T2); each way has its own thing to forget
