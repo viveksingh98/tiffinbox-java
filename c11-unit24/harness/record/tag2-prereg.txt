@@ -1,0 +1,15 @@
+PRE-REGISTRATION — BLUE-24b (unit 24, ORCHESTRATOR RULING 37, RED2 #323): filed BEFORE run 1 (time + md5 in tag2-prereg.md5). One run per
+arm (N = 1 each; constructions, not frequencies). Each run ALONE, offline (-o, a copy of the Course 11 seed), on copies of c11-unit24/after in
+a scratch path with a space; edits by edits24.py (design tag-only-both: BOTH executions carry <include>**/*.java</include>, package's
+execution default-test excludes the group container, the second execution container-tests selects the group container — Surefire's default
+name patterns no longer decide in either; the six *IT classes carry @Tag("container")).
+
+Arms, command (clean verify), expected reading (the orchestrator's expectation; the runs rule):
+  T4  tag-only-both + tag-its                          expect rc 0 · 220 · default-test 55 / 197 · container-tests 6 / 15
+  T5  tag-only-both + tag-its + untag-redis (name kept)  expect rc 0 · 220 · the untagged class runs in PACKAGE (default-test 56 / 200,
+                                                        container-tests 5 / 12) — not lost
+  T6  tag-only-both + tag-its + rename-redis (tag kept)  expect rc 0 · 220 · the renamed class runs in container-tests (6 / 15)
+Recorded per run: rc, the last BUILD word, per report folder classes / tests / failures / errors and the md5 of the sorted class list (the
+lists filed beside the logs), fork-timeout and JUnit-timeout lines, and whether the include **/*.java made Surefire touch a class that is not
+a test (a report for a non-test class, or a warning / error line naming one). Stop rule: every arm runs once; none dropped, none repeated; a
+run that would start after 05:00 CET is NOT STARTED and listed.

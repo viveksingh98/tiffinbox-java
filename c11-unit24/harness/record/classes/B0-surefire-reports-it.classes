@@ -1,0 +1,6 @@
+com.tiffinbox.CustomerEntityRepositoryIT
+com.tiffinbox.jdbc.CustomerAggregatesIT
+com.tiffinbox.web.ElasticsearchIT
+com.tiffinbox.web.MongoDatastoreIT
+com.tiffinbox.web.RedisDatastoreIT
+com.tiffinbox.web.SessionsEverywhereIT

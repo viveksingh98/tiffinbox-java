@@ -1,16 +1,17 @@
 tree.pin 425032b014d44bf0249a5f584ee5197e
 .r-tree.out e14a08b041d5e02cc596a6600a36cc19
-.r-records.out c18336cad943a6c765ebd24ecfa33b27
+.r-records.out 114f2e86a58459b07c3d0da83139bc29
 .r-live.out f9c23db8167e3327019e488c96641be3
 .r-exercise.out 1188803400d4ec066e690bc825e35cf4
-.r-chk.out 2e17935989b4d2e8926719ea5aec85cd
-.r-scan.out db25595fa4a9f2e9bf4a8ea8ac888102
-README.md 1ba887f2d85f501468a807935cb11f83
-harness/say24.tsv b543a5ac05741b59145c59c9ed1d9e8a
-exercise/QUESTION.txt 42026f8a8533ef158240fbc4c25c7353
-exercise/SOLUTION.txt e7de204ebd1ed23752cb6ef00cafaadf
+.r-chk.out 1620e48fbc9025709523281a5a1f802b
+.r-scan.out ebd157b0873fdfc3c22340e89ef46a10
+README.md 9bd7513a4db06ecf2eab69f7f84f1a56
+harness/say24.tsv 44fe624a61334b47ff0dccc920fa9c24
+exercise/QUESTION.txt 92c3c547f813c9f1179c01bcb833cdc3
+exercise/SOLUTION.txt c52fcb8e1a3df74edfeae4974d0a43a9
 harness/record/budget-prereg.md5 4f0448864e74668adecead7fe3a8922c
 harness/record/budget-prereg.txt 1866cfb6c1f9b37d96b207aa9e714e61
+harness/record/classes 
 harness/record/fork-prereg.md5 9141468ae23c41985994aa917bcd78e9
 harness/record/fork-prereg.txt ced5d9c110b15eb5d5d9c01c5b38c72f
 harness/record/fork.tsv b2496ed5d98e23e3a946d78ccd7979a2
@@ -23,7 +24,10 @@ harness/record/plants-J1.tsv e0eaed67de3679a2194417e6373dfb89
 harness/record/plants-S1.tsv 336bb98276b25c481df2a0d950b07218
 harness/record/plants-S2.tsv 3cbf2a20673052b03aa7de3cfc0d26d9
 harness/record/qT.tsv 2bab74f3a3f17f091112b01048f98e69
+harness/record/qT2.tsv 1ef8fc0f8cee8fe69aff4aa36fd8cac6
 harness/record/qV.out 40b21086a95e91c5e510c3b933ed40ca
 harness/record/tag-prereg.md5 93cf05d98e2d885c136f94000cfc3feb
 harness/record/tag-prereg.txt 868c3d61c45fbcaf4e7290fe06eb4cd2
+harness/record/tag2-prereg.md5 dc7dab172a143b2083f672e6e460bee7
+harness/record/tag2-prereg.txt 41935347f3f07f69111e495fc7345e24
 harness/record/timing.tsv 83fcd3b9bcaa9c354055f03f2d6f2437

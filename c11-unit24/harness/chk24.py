@@ -21,7 +21,9 @@ SCOPE = re.compile(r"this lesson's tree|\bhere\b|runs out of three|three renamed
 MEANING_NOT = [(re.compile(r"\bany hang\b", re.I), "a guard called complete (S11.59)"), (re.compile(r"\bhides?\b", re.I), "a runner claim with no phase (S11.58)"),
                (re.compile(r"\bthe (test )?suite has\b", re.I), "a count without its scope (ruling 1)"),
                (re.compile(r"\bcan only fail\b", re.I), "an over-claim of the guard (ruling 21)"),
-               (re.compile(r"\btags? (?:lose|loses|drop)\b|\bnames are safer\b", re.I), "tags said to lose tests (BLUE-24, RED #306: the tag alone kept them, T2)")]
+               (re.compile(r"\btags? (?:lose|loses|drop)\b|\bnames are safer\b", re.I), "tags said to lose tests (BLUE-24, RED #306: the tag alone kept them, T2)"),
+               (re.compile(r"\bone thing (?:a person can|to) forget\b", re.I), "each way said to have one thing to forget (BLUE-24b, RED2 #323)"),
+               (re.compile(r"\btag alone\b.*\bran nowhere\b", re.I), "the tag alone said to lose an untagged class (BLUE-24b, RED2 #323: it moved to package, T5)")]
 HANG = re.compile(r"latch|context load|\bhangs?\b", re.I)
 def unplanted_count(line):
     """ruling 21 (1): a count of hangs without the word 'planted' in the same sentence"""
@@ -87,8 +89,15 @@ def c_queue(C):
             and has(QT % ("B0", "rc=0", "BUILD SUCCESS", "0", "0", "220"), r) and has(QT % ("H1", "rc=0", "BUILD SUCCESS", "0", "0", "220"), r)
             and has(QT % ("T1", "rc=0", "BUILD SUCCESS", "0", "0", "220"), r) and has(QT % ("T2", "rc=0", "BUILD SUCCESS", "0", "0", "220") + r" .*surefire-reports-it 6/15 ", r)
             and has(QT % ("T3", "rc=0", "BUILD SUCCESS", "0", "0", "217") + r" .*surefire-reports-it 5/12 ", r)
-            and has(QT % ("JM", "rc=1", "BUILD FAILURE", "0", "[1-9]\\d*", "1"), r)
-            and has(r"^class lists per execution .*all equal: yes$", r))
+            and has(QT % ("JM", "rc=1", "BUILD FAILURE", "0", "[1-9]\\d*", "1"), r))
+@check("queue T2 (pre-registered, BLUE-24b): both executions by the tag alone; the untagged class moves to package, the renamed class stays; the class lists read")
+def c_queue2(C):
+    r = C["records"]
+    return (has(r"^pre-registration tag2-prereg\.txt: .*equal to the file: yes .*filed before run 1: yes · arms run 3 of 3$", r)
+            and has(QT % ("T4", "rc=0", "BUILD SUCCESS", "0", "0", "220") + r" .*surefire-reports 55/197 .*surefire-reports-it 6/15 ", r)
+            and has(QT % ("T5", "rc=0", "BUILD SUCCESS", "0", "0", "220") + r" .*surefire-reports 56/200 .*surefire-reports-it 5/12 ", r)
+            and has(QT % ("T6", "rc=0", "BUILD SUCCESS", "0", "0", "220") + r" .*surefire-reports-it 6/15 ", r)
+            and has(r"^class lists per execution .*both by tag: yes \(55 · 6 classes\) · reports for a class not named like a test, every arm: 0 · T2 renamed class in container-tests: yes · T3 untagged class in no list: yes · T5 untagged class in package: yes · T6 renamed class in container-tests: yes$", r))
 @check("live counts: package 205 (web 55 / 197), verify +6 / 15, package starts no container library, the class lists = before/'s")
 def c_counts(C):
     l = C["live"]
@@ -118,8 +127,10 @@ BIND = {"two hundred and five tests": ("live", r"^total tests 205 failures 0 err
         "only a planted hang reached it": ("records", r"^gloss check: .*reached the POM's own limit: 0 of \d+ .* rows with a fork-timeout line, any label: (\d+) · of them a planted arm's: \1$"),
         "was not planted here": ("records", r"^hang kinds planted .* not planted: a busy loop 0 · a blocking read 0 · a hang outside the test fork 0 .* plant sources of no known kind 0$"),
         "did stop a planted test method": ("records", r"^recorded JM .*: rc=1 · BUILD FAILURE · fork timeout lines 0 · JUnit timeout lines [1-9]"),
-        "the renamed class still ran with the container tests": ("records", r"^recorded T2 .* reactor 220 .*surefire-reports-it 6/15 "),
-        "without its tag ran nowhere here": ("records", r"^recorded T3 .*: rc=0 · BUILD SUCCESS .* reactor 217 "),
+        "without its tag ran nowhere here": ("records", r"^class lists per execution .* T3 untagged class in no list: yes "),
+        "it ran in package here, where it needs Docker": ("records", r"^recorded V8-rename-names-verify: rc=0 · BUILD SUCCESS · surefire-reports 56/200 .* reactor 220$"),
+        "was not lost either: it ran in package here": ("records", r"^class lists per execution .* T5 untagged class in package: yes "),
+        "kept its tag still ran with the container tests": ("records", r"^class lists per execution .* T6 renamed class in container-tests: yes$"),
         "holding three tests ran nowhere here": ("records", r"^recorded V9-rename-tags-verify: rc=0 · BUILD SUCCESS .* reactor 217$"),
         "The answer:": ("exercise", r"^SOLUTION-A file: verdict: SOLVED$(?:.*\n)*^SOLUTION-B file: verdict: SOLVED$")}
 @check("say24.tsv: every MAY line passes the gates and carries its scope; every MAY NOT line is refused; each MAY line bound to its capture line")
@@ -163,8 +174,14 @@ PLANTS = {   # BLUE-24 (RED #319 b): one plant per clause; RED's record reproduc
     "queue T (pre-registered): the healthy nightly verify, tag alone, the renamed class kept by its tag, the untagged class lost, JUnit's method catch, the class lists": [
         RP(lambda u: edit_file(u, "harness/record/qT.tsv", "H1\t03:03:31", "H1\t03:03:31").__class__ and edit_file(u, "harness/record/qT.tsv", "fork_timeout_lines=0\tjunit_timeout_lines=0\treactor 220 · web surefire-reports 55/197 failures 0 errors 0 classes-md5 57b0447c · web surefire-reports-it 6/15 failures 0 errors 0 classes-md5 60b39fb2\tdownloads=0\nT1", "fork_timeout_lines=1\tjunit_timeout_lines=0\treactor 220 · web surefire-reports 55/197 failures 0 errors 0 classes-md5 57b0447c · web surefire-reports-it 6/15 failures 0 errors 0 classes-md5 60b39fb2\tdownloads=0\nT1")),
         PR("records", r"^(recorded T2 [^\n]*)reactor 220", r"\1reactor 217"), PR("records", r"^(recorded T3 [^\n]*)reactor 217", r"\1reactor 220"),
-        PR("records", r"^(recorded JM [^\n]*)JUnit timeout lines \d+", r"\1JUnit timeout lines 0"), P1("records", "all equal: yes", "all equal: no"),
+        PR("records", r"^(recorded JM [^\n]*)JUnit timeout lines \d+", r"\1JUnit timeout lines 0"),
         PR("records", r"^(pre-registration tag-prereg[^\n]*)filed before run 1: yes", r"\1filed before run 1: no")],
+    "queue T2 (pre-registered, BLUE-24b): both executions by the tag alone; the untagged class moves to package, the renamed class stays; the class lists read": [
+        PR("records", r"^(recorded T5 [^\n]*)surefire-reports 56/200", r"\1surefire-reports 55/197"),
+        RP(lambda u: edit_file(u, "harness/record/classes/T2-surefire-reports-it.classes", "RedisDatastoreTest", "RedisDatastoreIT")),
+        RP(lambda u: edit_file(u, "harness/record/classes/T5-surefire-reports.classes", "com.tiffinbox.web.RedisDatastoreIT\n", "")),
+        RP(lambda u: open(os.path.join(u, "harness/record/classes/T4-surefire-reports.classes"), "a").write("com.tiffinbox.web.TiffinBoxServer\n")),
+        PR("records", r"^(pre-registration tag2-prereg[^\n]*)filed before run 1: yes", r"\1filed before run 1: no")],
     "live counts: package 205 (web 55 / 197), verify +6 / 15, package starts no container library, the class lists = before/'s": [PR("live", r"^Testcontainers lines in the Maven log: package 0 ", "Testcontainers lines in the Maven log: package 4 "),
         P1("live", "equal to before/'s (recorded B0): yes", "equal to before/'s (recorded B0): no"), P1("live", "classes 55 tests 197", "classes 55 tests 196")],
     "the profile (S11.57 whole): no profile active by default, nightly by name, both help runs green, the active model and the absence checks; the held plant stopped and failed the build at the LOWERED limit": [
@@ -176,10 +193,11 @@ PLANTS = {   # BLUE-24 (RED #319 b): one plant per clause; RED's record reproduc
         P1("exercise", "SOLUTION-A file: held run (the context-load hang, -Pnightly, watchdog 120 s): stopped by the fork limit · BUILD FAILURE yes", "SOLUTION-A file: held run (the context-load hang, -Pnightly, watchdog 120 s): stopped by the fork limit · BUILD FAILURE no")],
     "say24.tsv: every MAY line passes the gates and carries its scope; every MAY NOT line is refused; each MAY line bound to its capture line": [
         lambda C: C.__setitem__("say", C["say"] + "MAY\tThe limit in the profile is two hundred and seventy.\tplant\n"),
-        PR("records", r"^(recorded T2 [^\n]*)surefire-reports-it 6/15", r"\1surefire-reports-it 5/12")],
+        P1("records", "T5 untagged class in package: yes", "T5 untagged class in package: no")],
     "say24: every count of hangs says planted (ruling 21)": [lambda C: C.__setitem__("say", C["say"].replace("that planted test", "that test").replace("A planted context load", "A context load").replace("the planted context load", "the context load"))],
     "records: the gloss's scope, able to fail - every unplanted fork wall and build against the POM's OWN limit; every fork-timeout row, any label, a planted arm's": [
         RP(lambda u: edit_file(u, "harness/record/fork.tsv", "\t183.664\t", "\t1836.64\t")),
+        RP(lambda u: edit_file(u, "harness/record/qV.out", "wall_s=317", "wall_s=900")),
         RP(lambda u: open(os.path.join(u, "harness/record/plants-S1.tsv"), "a").write("N9-healthy-nightly-verify\t21:00:00\t1 1 1\t500\trc=1\twatchdog_stopped=no\tfork_timeout_lines=1\tjunit_timeout_lines=0\tBUILD FAILURE\tno summary\n"))],
     "records: the hang kinds planted, a CLOSED list (every plant source of a known kind), and the kinds not planted": [
         RP(lambda u: open(os.path.join(u, "harness/src/harness24/PlantedSpinTest.java"), "w").write("class PlantedSpinTest { void spins() { while (!done) { Thread.onSpinWait(); } } }\n"))],

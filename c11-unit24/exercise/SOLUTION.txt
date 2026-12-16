@@ -1,4 +1,5 @@
 Give the module a profile named nightly that sets Surefire's fork limit, and nothing else: <surefire.timeout>N</surefire.timeout> in the
 profile's properties (exercise/answers/SOLUTION-A.pom.xml), or <forkedProcessTimeoutInSeconds>N</forkedProcessTimeoutInSeconds> in Surefire's
 configuration inside the profile (SOLUTION-B.pom.xml). Refused, each by the check: the property outside a profile (package and verify would
-carry it), any <activation> (the default build would carry it), JUnit's default timeout (it does not reach a hang while the context loads).
+carry it), any <activation> (the default build would carry it), JUnit's default timeout (it does not reach a hang while the context loads),
+and an answer that ignores test failures (the nightly build would not fail). N is a number of seconds.

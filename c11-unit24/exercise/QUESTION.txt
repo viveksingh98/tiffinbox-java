@@ -2,4 +2,4 @@ This build never finishes: one test's context waits on a bean that never arrives
 
 Your file: tiffinbox-web/pom.xml (exercise/answers/QUESTION.pom.xml is the frozen tree's). Check it: bash exercise/check.sh <your pom.xml>
 The check reads the effective POM with and without -Pnightly, then runs the planted context-load hang under -Pnightly. Use a limit of at most
-120 so the check can wait it out.
+120 so the check can wait it out: a small number for this check only. In your own build, go well above your slowest healthy run.

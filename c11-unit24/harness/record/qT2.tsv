@@ -1,0 +1,5 @@
+copies made 04:22:46
+T4	04:22:46	16.78 7.83 6.15	90	rc=0	BUILD SUCCESS	watchdog_stopped=no	fork_timeout_lines=0	junit_timeout_lines=0	reactor 220 · web surefire-reports 55/197 failures 0 errors 0 classes-md5 57b0447c · web surefire-reports-it 6/15 failures 0 errors 0 classes-md5 60b39fb2	downloads=0	reports for classes not named like a test: 61 · warning/error lines naming a class or no tests: 0
+T5	04:24:16	9.90 7.76 6.28	88	rc=0	BUILD SUCCESS	watchdog_stopped=no	fork_timeout_lines=0	junit_timeout_lines=0	reactor 220 · web surefire-reports 56/200 failures 0 errors 0 classes-md5 8afcb8a6 · web surefire-reports-it 5/12 failures 0 errors 0 classes-md5 77fe344e	downloads=0	reports for classes not named like a test: 61 · warning/error lines naming a class or no tests: 0
+T6	04:25:44	7.72 8.02 6.55	92	rc=0	BUILD SUCCESS	watchdog_stopped=no	fork_timeout_lines=0	junit_timeout_lines=0	reactor 220 · web surefire-reports 55/197 failures 0 errors 0 classes-md5 57b0447c · web surefire-reports-it 6/15 failures 0 errors 0 classes-md5 81eeeb8b	downloads=0	reports for classes not named like a test: 61 · warning/error lines naming a class or no tests: 0
+QUEUE T2 DONE 04:27:16

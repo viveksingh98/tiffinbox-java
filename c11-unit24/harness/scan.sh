@@ -20,6 +20,7 @@ set -u; : "${P:?}"
 #AL U16-prereg-md5 ;; (CET|CEST) md5 [0-9a-f]{32} ;; any ;; the filing stamp of a pre-registration file and md5 (public text, no value)
 #AL U17-xml-schema ;; org/2001/XMLSchema-instance ;; any ;; the XML Schema namespace every POM declares (public, no value)
 #AL U18-diff-path ;; (a/|b/)?c11-tiffinbox/[A-Za-z0-9/_.-]+ ;; any ;; a file path inside a filed edit diff of harness/edit/ (BLUE-24: a path, no value)
+#AL U19-class-name ;; com\.tiffinbox(\.[a-z0-9]+)*\.[A-Z][A-Za-z0-9]+ ;; any ;; a test class's qualified name in a filed class list of harness/record/classes/ (BLUE-24b: a name, no value)
 AL=$(sed -n 's/^#AL //p' "$0")   # the allow-lines are the '#AL ' comment lines above (read from this file: no here-document inside $(), which bash 3.2 misparses)
 vals=$(mktemp "$P/scanvals.XXXX"); chmod 600 "$vals"
 find "$P/run" -type f \( -path '*/secrets/*' -o -path '*/hdr/*' -o -path '*/brkey/*' -o -name 'tlspw-*' -o -name 'jar*' \) 2>/dev/null | while read -r f; do

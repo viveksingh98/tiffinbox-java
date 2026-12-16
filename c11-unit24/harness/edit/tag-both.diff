@@ -1,0 +1,143 @@
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/pom.xml b/c11-tiffinbox/tiffinbox-web/pom.xml
+--- a/c11-tiffinbox/tiffinbox-web/pom.xml	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/pom.xml	2026-12-16 04:22:46
+@@ -442,14 +442,24 @@
+         <artifactId>maven-surefire-plugin</artifactId>
+         <executions>
+           <execution>
++            <id>default-test</id>
++            <configuration>
++              <includes>
++                <include>**/*.java</include>
++              </includes>
++              <excludedGroups>container</excludedGroups>
++            </configuration>
++          </execution>
++          <execution>
+             <id>container-tests</id>
+             <phase>integration-test</phase>
+             <goals>
+               <goal>test</goal>
+             </goals>
+             <configuration>
++              <groups>container</groups>
+               <includes>
+-                <include>**/*IT.java</include>
++                <include>**/*.java</include>
+               </includes>
+               <reportsDirectory>${project.build.directory}/surefire-reports-it</reportsDirectory>
+             </configuration>
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/CustomerEntityRepositoryIT.java b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/CustomerEntityRepositoryIT.java
+--- a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/CustomerEntityRepositoryIT.java	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/CustomerEntityRepositoryIT.java	2026-12-16 04:22:46
+@@ -1,5 +1,7 @@
+ package com.tiffinbox;
+ 
++import org.junit.jupiter.api.Tag;
++
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import jakarta.persistence.EntityManager;
+@@ -51,6 +53,7 @@
+  */@DataJpaTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
+ @ContextConfiguration(classes = DataSlice.class)
+ @ImportTestcontainers(SharedPostgres.class)
++@Tag("container")
+ class CustomerEntityRepositoryIT {
+ 
+ 
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/jdbc/CustomerAggregatesIT.java b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/jdbc/CustomerAggregatesIT.java
+--- a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/jdbc/CustomerAggregatesIT.java	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/jdbc/CustomerAggregatesIT.java	2026-12-16 04:22:46
+@@ -1,5 +1,7 @@
+ package com.tiffinbox.jdbc;
+ 
++import org.junit.jupiter.api.Tag;
++
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import org.junit.jupiter.api.BeforeEach;
+@@ -55,6 +57,7 @@
+ @ImportTestcontainers(SharedPostgres.class)
+ @Sql(statements = "insert into customer (name, meals_per_day, price_per_meal, meal_type) values ('Kavya', 2, 110, 'VEG')")
+ @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
++@Tag("container")
+ class CustomerAggregatesIT {
+ 
+ 
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/ElasticsearchIT.java b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/ElasticsearchIT.java
+--- a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/ElasticsearchIT.java	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/ElasticsearchIT.java	2026-12-16 04:22:46
+@@ -1,5 +1,7 @@
+ package com.tiffinbox.web;
+ 
++import org.junit.jupiter.api.Tag;
++
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import co.elastic.clients.elasticsearch.ElasticsearchClient;
+@@ -56,6 +58,7 @@
+ @ContextConfiguration(classes = ElasticsearchSlice.class)
+ @ActiveProfiles("dev")
+ @Testcontainers
++@Tag("container")
+ class ElasticsearchIT {
+ 
+     @Container
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/MongoDatastoreIT.java b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/MongoDatastoreIT.java
+--- a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/MongoDatastoreIT.java	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/MongoDatastoreIT.java	2026-12-16 04:22:46
+@@ -1,5 +1,7 @@
+ package com.tiffinbox.web;
+ 
++import org.junit.jupiter.api.Tag;
++
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import com.github.dockerjava.api.model.ExposedPort;
+@@ -67,6 +69,7 @@
+ @Import(Menus.class)
+ @ActiveProfiles("dev")
+ @Testcontainers
++@Tag("container")
+ class MongoDatastoreIT {
+ 
+     @Container
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/RedisDatastoreIT.java b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/RedisDatastoreIT.java
+--- a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/RedisDatastoreIT.java	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/RedisDatastoreIT.java	2026-12-16 04:22:46
+@@ -1,5 +1,7 @@
+ package com.tiffinbox.web;
+ 
++import org.junit.jupiter.api.Tag;
++
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import com.github.dockerjava.api.model.ExposedPort;
+@@ -66,6 +68,7 @@
+ @Import({Leaderboard.class, RedisDatastore.class, KitchenEvents.class})
+ @ActiveProfiles("dev")
+ @Testcontainers
++@Tag("container")
+ class RedisDatastoreIT {
+ 
+     @Container
+diff -ruN --exclude=target a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/SessionsEverywhereIT.java b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/SessionsEverywhereIT.java
+--- a/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/SessionsEverywhereIT.java	2026-12-16 04:22:45
++++ b/c11-tiffinbox/tiffinbox-web/src/test/java/com/tiffinbox/web/SessionsEverywhereIT.java	2026-12-16 04:22:46
+@@ -1,5 +1,7 @@
+ package com.tiffinbox.web;
+ 
++import org.junit.jupiter.api.Tag;
++
+ import static org.assertj.core.api.Assertions.assertThat;
+ 
+ import com.github.dockerjava.api.model.ExposedPort;
+@@ -32,6 +34,7 @@
+ @SpringBootTest(classes = TiffinBoxApp.class, webEnvironment = WebEnvironment.RANDOM_PORT, properties = "tiffinbox.shutdown-token=not-the-real-token")
+ @ActiveProfiles("redis-session")
+ @Testcontainers
++@Tag("container")
+ class SessionsEverywhereIT {
+ 
+     @Container

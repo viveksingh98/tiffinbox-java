@@ -6,7 +6,7 @@
 - `mvn package`: total tests 205 failures 0 errors 0 — Testcontainers lines in the Maven log: package 0 · verify 11 (package starts no container library; pointing DOCKER_HOST at a closed port does NOT take Docker away on this machine — recorded PC below).
 - `mvn verify`: the same, plus Surefire's second execution `container-tests` — tiffinbox-web surefire-reports-it: classes 6 tests 15 failures 0 errors 0.
 - `mvn -Pnightly verify`, the healthy suite at the shipped limit (recorded H1): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0. The profile is never active unless named: active profiles without -P: [] · with -Pnightly: [nightly] · help runs BUILD SUCCESS 2 of 2; effective POM, active model: a fork limit without -P: none · with -Pnightly: set · .mvn/maven.config in the tree: absent · settings.xml in the run's user home: absent.
-- class lists (tiffinbox-web): default-test 55 classes md5 57b0447c · container-tests 6 classes md5 60b39fb2 · equal to before/'s (recorded B0): yes; class lists per execution (tiffinbox-web, default-test · container-tests): before/ 57b0447c · 60b39fb2 · after/ 57b0447c · 60b39fb2 · tag alone 57b0447c · 60b39fb2 · all equal: yes.
+- class lists (tiffinbox-web): default-test 55 classes md5 57b0447c · container-tests 6 classes md5 60b39fb2 · equal to before/'s (recorded B0): yes; class lists per execution (tiffinbox-web, default-test · container-tests), read from record/classes/: before/ = after/ = the second execution by tag = both by tag: yes (55 · 6 classes) · reports for a class not named like a test, every arm: 0 · T2 renamed class in container-tests: yes · T3 untagged class in no list: yes · T5 untagged class in package: yes · T6 renamed class in container-tests: yes.
 
 ## The limit, and where its number comes from
 - the bound: batches fork.tsv (10 runs, container-tests and default-test) + timing.tsv (10 runs, default-test) · k 3 · derived 551 · after/'s POM surefire.timeout 551 · equal: yes. k = 3 over the slowest run of each fork in two pre-registered batches (`harness/record/fork.tsv`, `timing.tsv`, with their pre-registrations). The slowest container-tests run and one Elasticsearch start failure happened while the measuring lane ran three of its own builds at once (1-minute load 14-23): the limit is conservative for a guard. The number is a setting of the POM; it is never said in the lesson (Course 11's rule C11-19: no duration is voiced without a quiet-machine measurement).
@@ -18,7 +18,7 @@
 - C0 no profile named, a test waiting on a latch: runs 1 · stopped by the fork limit 0 of 1 · JUnit timeout lines 0 of 1 · still running at the watchdog 1 of 1 · the plant's own frame in the dump 1 of 1.
 - pre-registration plant-prereg.txt: file md5 `5fe82ddc18ae59ba3f0396b71cb1db40` equal to the file: yes · filed 20:34:13 · first run 20:34:33 · filed before run 1: yes.
 - hang kinds planted (harness/src/harness24 + plant-prereg.txt, arms C0 J1 S1 S2): a context load waiting on a latch; a test waiting on a latch · not planted: a busy loop 0 · a blocking read 0 · a hang outside the test fork 0 (every arm runs its plant as a Surefire test: 4 of 4) · plant sources of no known kind 0.
-- gloss check: unplanted fork walls and builds that reached the POM's own limit: 0 of 35 (the fork walls of fork.tsv and timing.tsv, queue T's five unplanted builds, the healthy nightly verify among them) · rows with a fork-timeout line, any label: 6 · of them a planted arm's: 6.
+- gloss check: unplanted fork walls and builds that reached the POM's own limit: 0 of 48 (the fork walls of fork.tsv and timing.tsv, the eight unplanted builds of the tag queues, the healthy nightly verify among them, the 10 V builds) · rows with a fork-timeout line, any label: 6 · of them a planted arm's: 6.
 - JM JUnit's default timeout (a labelled copy, no fork limit), a test method waiting on a latch: rc=1 · BUILD FAILURE · fork timeout lines 0 · JUnit timeout lines 2 · watchdog no · reactor 1 · web surefire-reports 1/1 failures 0 errors 1.
 - Live in this receipt, ONE held plant with the limit LOWERED for the demonstration: 1 'There was a timeout in the fork' line(s) · BUILD FAILURE 1 · watchdog stop: 0.
 
@@ -34,14 +34,19 @@
 - V8-rename-names-verify: rc=0 · BUILD SUCCESS · surefire-reports 56/200 failures 0 · surefire-reports-it 5/12 failures 0 · reactor 220
 - V9-rename-tags-verify: rc=0 · BUILD SUCCESS · surefire-reports 55/197 failures 0 · surefire-reports-it 5/12 failures 0 · reactor 217
 
-## Tags without the name pattern (recorded, pre-registered: harness/record/tag-prereg.txt; the edits in harness/edit/)
+## Tags, measured (recorded, pre-registered: harness/record/tag-prereg.txt, tag2-prereg.txt; the edits in harness/edit/; one run per arm)
 - pre-registration tag-prereg.txt: file md5 868c3d61c45fbcaf4e7290fe06eb4cd2 equal to the file: yes · filed 03:01:50 · first run 03:01:57 · filed before run 1: yes · arms run 7 of 7.
+- pre-registration tag2-prereg.txt: file md5 41935347f3f07f69111e495fc7345e24 equal to the file: yes · filed 04:22:40 · first run 04:22:46 · filed before run 1: yes · arms run 3 of 3.
 - B0 before/, verify: rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
-- T1 tag alone selects the container tests: rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
-- T2 tag alone, one container class renamed (its tag kept): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
-- T3 tag alone, one container class without its tag (its name kept): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 217 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 5/12 failures 0 errors 0.
+- T1 the second execution by the tag alone, package by its name patterns: rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
+- T2 the second execution by the tag alone, package by its name patterns, one container class renamed (its tag kept): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
+- T3 the second execution by the tag alone, package by its name patterns, one container class without its tag (its name kept): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 217 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 5/12 failures 0 errors 0.
 - PC DOCKER_HOST pointed at a closed port, the Redis container class alone (meant as a positive control: Testcontainers found the local socket instead): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 6 · web surefire-reports 1/3 failures 0 errors 0 · web surefire-reports-it 1/3 failures 0 errors 0.
-- V7 / V9 kept the name pattern AND added the tag (`harness/edit/tag-and-name.diff`): the renamed class was skipped by both executions. With the tag ALONE (`tag-only.diff`, `tag-only-renamed.diff`) the renamed class still ran; a class without its tag (`tag-only-untagged.diff`) ran nowhere. Each way has one thing a person can forget: the name, or the tag. The anchor keeps names because it already selects by them.
+- T4 both executions by the tag alone (one include for every class): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
+- T5 both executions by the tag alone, one container class without its tag (its name kept): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 56/200 failures 0 errors 0 · web surefire-reports-it 5/12 failures 0 errors 0.
+- T6 both executions by the tag alone, one container class renamed (its tag kept): rc=0 · BUILD SUCCESS · fork timeout lines 0 · JUnit timeout lines 0 · watchdog no · reactor 220 · web surefire-reports 55/197 failures 0 errors 0 · web surefire-reports-it 6/15 failures 0 errors 0.
+- class lists per execution (tiffinbox-web, default-test · container-tests), read from record/classes/: before/ = after/ = the second execution by tag = both by tag: yes (55 · 6 classes) · reports for a class not named like a test, every arm: 0 · T2 renamed class in container-tests: yes · T3 untagged class in no list: yes · T5 untagged class in package: yes · T6 renamed class in container-tests: yes.
+- Read together (V8, V9, T1-T6, one run each): where ONE rule split both executions — names alone (V8), or the tag alone in both (T4-T6) — the forgotten class moved to package and was not lost. Where two rules were mixed — a tag on top of the name (V9), or package by its name patterns and the second execution by the tag (T3) — a class fell between them, ran nowhere, and the build still said BUILD SUCCESS. The anchor selects by one rule, names, and keeps it.
 
 ## Exercise (`exercise/QUESTION.txt`, `exercise/check.sh`)
 - QUESTION file: reading: NOT CLEAN (no fork limit under -Pnightly)
@@ -69,7 +74,7 @@
 ## For the script (`harness/say24.tsv`; counts only, each with its scope; the limit's number never)
 - MAY: On this lesson's tree, package ran two hundred and five tests and needed no Docker. — .r-live.out package total + Testcontainers lines in package's log 0
 - MAY: On this lesson's tree, verify ran fifteen more, in the container tests execution. — .r-live.out verify surefire-reports-it
-- MAY: A deadline guard: a limit set well above every run we measured; in our runs, only a planted hang reached it. — .r-records.out gloss check (the POM's own limit; every fork-timeout row, any label; the healthy nightly verify H1)
+- MAY: A deadline guard: a limit set well above every run we measured; in our runs, only a planted hang reached it. — .r-records.out gloss check (the POM's own limit; every fork-timeout row, any label; the V builds and the tag queues counted)
 - MAY: Under the nightly profile, Surefire stopped that planted test in three runs out of three. — .r-records.out S1
 - MAY: A planted context load, waiting the same way: three runs out of three. — .r-records.out S2
 - MAY: JUnit's default timeout caught the planted context load in zero runs out of three here. — .r-records.out J1 (JUnit timeout lines 0 of 3)
@@ -79,8 +84,10 @@
 - MAY: Under verify, a red integration test failed the build with both runners. — .r-records.out V3, V5
 - MAY: Run only to integration-test, Failsafe's build said success and exited zero; Surefire's execution exited one. — .r-records.out V4, V6
 - MAY: With a tag added on top of the name, a renamed class holding three tests ran nowhere here, and the build still said success. — .r-records.out V9 (tag-and-name.diff)
-- MAY: Selecting by the tag alone, the renamed class still ran with the container tests. — .r-records.out T2 (tag-only-renamed.diff)
-- MAY: Selecting by the tag alone, a container class without its tag ran nowhere here, and the build still said success. — .r-records.out T3 (tag-only-untagged.diff)
+- MAY: By the name alone, that renamed class was not lost: it ran in package here, where it needs Docker. — .r-records.out V8 (56/200 + 5/12 = 220)
+- MAY: With both executions split by the tag alone, a container class without its tag was not lost either: it ran in package here. — .r-records.out T5 + class lists (tag-both-untagged.diff)
+- MAY: With both split by the tag alone, a renamed class that kept its tag still ran with the container tests. — .r-records.out T6 + class lists (tag-both-renamed.diff)
+- MAY: Where package kept its name patterns and only the second execution took the tag, a class without its tag ran nowhere here, and the build still said success. — .r-records.out T3 + class lists (tag-only-untagged.diff)
 - MAY: The answer: give the web module a profile named nightly that sets Surefire's fork limit, and nothing else. — .r-exercise.out SOLUTION-A, SOLUTION-B
 - MAY NOT: Surefire's limit is five hundred and fifty-one. — a bound's number (S11.56; C11-19)
 - MAY NOT: The test suite has two hundred and twenty tests. — a count without its scope (ruling 1)
@@ -91,4 +98,6 @@
 - MAY NOT: Surefire stops any hang. — S11.59: a guard called complete
 - MAY NOT: Under the nightly profile, Surefire stopped a test waiting on a latch in three runs out of three. — a count of hangs without 'planted' (ruling 21)
 - MAY NOT: A deadline guard can only fail a test that never ends. — an over-claim of the guard (ruling 21)
-- MAY NOT: Tags lose renamed tests, so names are safer. — BLUE-24 (RED #306): the tag alone kept the renamed class (T2); each way has its own thing to forget
+- MAY NOT: Tags lose renamed tests, so names are safer. — BLUE-24 (RED #306): the tag alone kept the renamed class (T2, T6)
+- MAY NOT: Each way has one thing a person can forget: the name, or the tag. — BLUE-24b (RED2 #323): under one rule nothing was lost (V8, T5, T6); a class fell between two mixed rules (V9, T3)
+- MAY NOT: Selecting by the tag alone, a container class without its tag ran nowhere. — BLUE-24b (RED2 #323): with both executions by the tag it ran in package (T5)
