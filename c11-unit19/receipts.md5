@@ -3,12 +3,12 @@ tree.pin f99574757c99f282204d6df669b656de
 .r-liveA.out 2040ff2f22cc6a81ac4b5d34e2ed4ea3
 .r-liveB.out 96ad0a8ddc013fa6cb49ac54ddd88a3e
 .r-liveC.out ce76270e3c02f30fe029829fbc1e8727
-.r-exercise.out 8dcf9a7d7d7847c7485b755d2411495b
-.r-chk.out 78a9bf155ef26d6f741ee5c21ff0f993
+.r-exercise.out 0bf329d851fcfa5e7aeb136e14a0826d
+.r-chk.out a2932647bbf0e2c54e2714ee61229124
 .r-scan.out 26211dae97b04f24edcbf984cc73c258
-README.md 4a426d050e0551820eaae4fad517534e
+README.md 50339d4ea67fb06466f37e413394d2ee
 exercise/QUESTION.txt b2f3e79d5215dff9844b772409c7cbaf
-exercise/SOLUTION.txt df0b76eab55b74bb8a49cfc91d36c640
+exercise/SOLUTION.txt 1b40b89a68a7a2b01c72cba4ffec9d3b
 exercise/application.yaml 6dcab06bd99ce65cc82019cd5fe59cb1
 harness/edit/u19-edit-set.diff 04c09fda2b9cad18bc7170fe0fd3d054
 harness/record/batches19.txt 5a8e917a55a8570710d5be824ea8c7f0

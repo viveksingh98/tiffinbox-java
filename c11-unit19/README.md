@@ -52,6 +52,7 @@ Stub Runner (`stubborn-contract-starter-stub-runner`, `StubsMode.LOCAL`) finds t
 - On this Spring Boot, the stub runner's consumer test did not start: two Jetty versions met on one class path. [.r-liveC.out]
 - Spring's blog post of the sixth of July hands Spring Cloud Contract's maintenance and ownership to Stubborn.sh, and takes it out of future Spring Cloud release trains. [_research/stubborn-source-2026-12-21/BLOG-READ-2026-12-21.md]
 - These jars still carry Spring Cloud Contract's names: the old Contract class ships inside the new jar. [_research/ev19-2026-12-21/rec/e190.txt, e190b.txt]
+- A contract cut down to the one field name, with three fields deleted, left the contract test green — and the exercise refuses it: it no longer says what the consumer reads. [.r-exercise.out]
 
 ### MAY NOT say
 - Stubborn Contract's group id or version is on Spring's blog. (The post names none: BLOG-READ.)
@@ -60,11 +61,13 @@ Stub Runner (`stubborn-contract-starter-stub-runner`, `StubsMode.LOCAL`) finds t
 - The stubs jar is the same every build. (It is not.)
 - OpenApiSpecTest catches a renamed field. (It stayed green.)
 - The contract test went red in thirty-two tests. (Thirty-two is the suite's count on `before/`, without the contract test.)
+- A type match on the four fields is refused. (NOT MEASURED: the near miss that ran cuts the contract down to the one field name, three fields deleted.)
+- Loosening the contract to a type match turns the test green. (NOT MEASURED, the same reason.)
 
 ### Exercise (`exercise/`)
 `exercise/QUESTION.txt`: A config line broke the contract test while OpenApiSpecTest stayed green. Make the contract test green again without editing the contract. The shipped file `exercise/application.yaml` is `after/`'s with ONE line added under `jackson:` (`property-naming-strategy: SNAKE_CASE`).
 
-`exercise/SOLUTION.txt`: delete that line. `bash exercise/check.sh YAML [CONTRACT]` READS first (is the contract the shipped one, byte for byte?), then runs the generated contract test and `OpenApiSpecTest` on a copy of `after/` with the answer, and prints their result lines. SOLVED only with the shipped contract, the contract test green and `OpenApiSpecTest` green. Measured in every receipt (`.r-exercise.out`): the QUESTION file is red and NOT SOLVED; the SOLUTION file is SOLVED; the near miss "loosen the contract to a type match" (`exercise/answers/NEAR-typematch.*`: the body keeps `name`, matched by type) runs GREEN and is NOT SOLVED, refused by name — the contract no longer says what the consumer reads.
+`exercise/SOLUTION.txt`: delete that line. `bash exercise/check.sh YAML [CONTRACT]` READS first (is the contract the shipped one, byte for byte?), then runs the generated contract test and `OpenApiSpecTest` on a copy of `after/` with the answer, and prints their result lines. SOLVED only with the shipped contract, the contract test green and `OpenApiSpecTest` green. Measured in every receipt (`.r-exercise.out`): the QUESTION file is red and NOT SOLVED; the SOLUTION file is SOLVED; the near miss "a contract cut down to the one field name (three fields deleted)" (`exercise/answers/NEAR-cutdown.*`: the body keeps `name: Ravi` and deletes `mealsPerDay`, `pricePerMeal` and `mealType`; its one matcher checks `$.name` by type) runs GREEN and is NOT SOLVED, refused by name — the contract no longer says what the consumer reads. (EV19-FIX, RED #581: this near miss was first named "a type match" and its files `NEAR-typematch.*`; it deletes three fields, so it is renamed. A type match on the four fields was never run.)
 
 ### What this receipt does NOT run
 The anchor (`../c11-tiffinbox` is never read); unit 20's contract test (ruled after EV20a); a fetch of any kind; the consumer with Jetty's 12.0.30 BOM (the day's record only); the advisories of Stubborn Contract's closure (NOT CHECKED).

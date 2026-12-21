@@ -2,8 +2,8 @@
   C1 S11.39: no file under after/*/src/test/java/com/tiffinbox/ holds @Configuration / @TestConfiguration beyond before/'s own list; the consumer's
      configuration lives in package slice (harness/consumer/). PLANT: a copy of after/ with harness/vary19.py's scanplant -> 1 added -> refused.
   C2 the live lines the README's numbers rest on are in this run's .r-live*.out (each a fixed string). PLANT: one of them flipped -> refused.
-  C3 the exercise: QUESTION NOT SOLVED (contract test red), SOLUTION SOLVED, NEAR-typematch NOT SOLVED and REFUSED by name although its run is
-     green. PLANT: the QUESTION verdict line swapped for SOLVED -> refused.
+  C3 the exercise: QUESTION NOT SOLVED (contract test red), SOLUTION SOLVED, NEAR-cutdown (the contract cut down to the one field name, three
+     fields deleted) NOT SOLVED and REFUSED by name although its run is green. PLANT: the QUESTION verdict line swapped for SOLVED -> refused.
   C4 the README never calls the consumer arm supported (RULING 88 (3)): no line of README.md says Stub Runner or the consumer is "supported".
      PLANT: README + one such line -> refused.
 Prints one line per check and plant, then CHK19 ALL GREEN or CHK19 RED."""
@@ -57,10 +57,10 @@ say(bool(need(pp, NEED[".r-liveA.out"])), "C2 PLANT (.r-liveA.out with the lib l
 ex = open(os.path.join(U, ".r-exercise.out"), encoding="utf-8").read()
 def exok(t):
     return ("QUESTION file: verdict: NOT SOLVED" in t and "QUESTION file:   ContractVerifierTest: RED (1 of 1)" in t
-            and "SOLUTION file: verdict: SOLVED" in t and "NEAR-typematch file: verdict: NOT SOLVED" in t
-            and "NEAR-typematch file: reading: REFUSED by name: the contract was loosened to a type match" in t
-            and "NEAR-typematch file:   ContractVerifierTest: GREEN (0 of 1)" in t)
-say(exok(ex), "C3 exercise: QUESTION NOT SOLVED (red) · SOLUTION SOLVED · NEAR-typematch green yet NOT SOLVED, refused by name")
+            and "SOLUTION file: verdict: SOLVED" in t and "NEAR-cutdown file: verdict: NOT SOLVED" in t
+            and "NEAR-cutdown file: reading: REFUSED by name: the contract was cut down to the one field name (three fields deleted: mealsPerDay pricePerMeal mealType)" in t
+            and "NEAR-cutdown file:   ContractVerifierTest: GREEN (0 of 1)" in t)
+say(exok(ex), "C3 exercise: QUESTION NOT SOLVED (red) · SOLUTION SOLVED · NEAR-cutdown (one field kept, three deleted) green yet NOT SOLVED, refused by name")
 say(not exok(ex.replace("QUESTION file: verdict: NOT SOLVED", "QUESTION file: verdict: SOLVED")), "C3 PLANT (the QUESTION verdict swapped for SOLVED): refused")
 SUP = re.compile(r"(stub runner|consumer)[^.\n]*\bsupported\b|\bsupported\b[^.\n]*(stub runner|consumer)", re.I)
 rd = open(os.path.join(U, "README.md"), encoding="utf-8").read()

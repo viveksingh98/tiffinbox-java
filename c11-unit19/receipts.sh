@@ -69,7 +69,7 @@ wait
 cat .r-liveC.out
 echo "== exercise (three answers, in parallel)"
 for a in QUESTION SOLUTION; do ( CHK_LABEL=$a bash exercise/check.sh "$U/exercise/answers/$a.application.yaml" > "$P/ex-$a.out" 2>&1 ) & sleep 2; done
-( CHK_LABEL=NEAR-typematch bash exercise/check.sh "$U/exercise/answers/NEAR-typematch.application.yaml" "$U/exercise/answers/NEAR-typematch.contract.yml" > "$P/ex-NEAR.out" 2>&1 ) &
+( CHK_LABEL=NEAR-cutdown bash exercise/check.sh "$U/exercise/answers/NEAR-cutdown.application.yaml" "$U/exercise/answers/NEAR-cutdown.contract.yml" > "$P/ex-NEAR.out" 2>&1 ) &
 wait
 cat "$P/ex-QUESTION.out" "$P/ex-SOLUTION.out" "$P/ex-NEAR.out" > .r-exercise.out
 echo "the shipped exercise/application.yaml = the QUESTION answer, byte for byte: $(cmp -s exercise/application.yaml exercise/answers/QUESTION.application.yaml && echo yes || echo no) · the SOLUTION answer = after/'s application.yaml: $(cmp -s exercise/answers/SOLUTION.application.yaml after/tiffinbox-web/src/main/resources/application.yaml && echo yes || echo no)" >> .r-exercise.out

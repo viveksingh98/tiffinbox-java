@@ -12,7 +12,12 @@ C0="$U/after/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.ym
 C="${2:-$C0}"
 if cmp -s "$C" "$C0"; then R="the contract is the shipped one"; ED=no
 else ED=yes
-  if grep -q 'by_type' "$C"; then R="REFUSED by name: the contract was loosened to a type match (it no longer says what the consumer reads)"
+  # RED #581 (EV19-FIX): name what the edit IS — which of the shipped body's four fields the contract no longer holds (a type match on the
+  # four fields was never measured, so it has no name here)
+  del=""; for f in name mealsPerDay pricePerMeal mealType; do grep -qE "^    $f:" "$C" || del="$del $f"; done
+  n=$(echo $del | wc -w | tr -d ' ')
+  if [ "$n" = 3 ] && grep -qE '^    name:' "$C"; then R="REFUSED by name: the contract was cut down to the one field name (three fields deleted:$del) — it no longer says what the consumer reads"
+  elif [ "$n" != 0 ]; then R="REFUSED by name: the contract was cut down ($n of its four fields deleted:$del) — it no longer says what the consumer reads"
   else R="REFUSED by name: the contract was edited (the exercise fixes the producer, not the promise)"; fi
 fi
 echo "$L file: reading: $R"
