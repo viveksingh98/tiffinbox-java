@@ -1,0 +1,14 @@
+description: Ravi reads his own record through the public read - the answer V2's seed gives him.
+name: ravi_reads_his_record
+request:
+  method: GET
+  url: /api/v1/customers/Ravi
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    name: Ravi
+    mealsPerDay: 2
+    pricePerMeal: 120
+    mealType: VEG

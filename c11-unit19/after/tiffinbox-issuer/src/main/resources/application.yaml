@@ -1,0 +1,17 @@
+# Course 10, unit 27: TiffinBox's own issuer. One client, tiffinbox-batch: client_credentials only, scope orders.read, its
+# credentials accepted only in the Authorization header (client_secret_basic). The client secret is NOT in this file: it is read
+# from the config tree, secrets/spring/security/oauth2/authorizationserver/client/batch/registration/client-secret.
+spring:
+  config:
+    import:
+      - optional:configtree:./secrets/
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          batch:
+            registration:
+              client-id: tiffinbox-batch
+              client-authentication-methods: client_secret_basic
+              authorization-grant-types: client_credentials
+              scopes: orders.read

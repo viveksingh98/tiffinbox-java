@@ -1,0 +1,119 @@
+diff -ruN --exclude=target before/pom.xml after/pom.xml
+--- before/pom.xml
++++ after/pom.xml
+@@ -72,6 +72,8 @@
+          it, two clean builds of the same sources in one time zone give the same bytes, and the same four layers
+          (another zone changes 8 entries' NTFS time field: ../c5-unit14, capture moved). -->
+     <project.build.outputTimestamp>2026-09-15T00:00:00Z</project.build.outputTimestamp>
++    <!-- Course 11, unit 19: Stubborn Contract 0.2.5 (sh.stubborn), measured on this tree's Boot 4.1.4 (../c11-unit19). Spring Cloud Contract's ownership moved to Stubborn.sh (spring.io blog, 2026-07-06: testing-spring-apps/_research/stubborn-source-2026-12-21/BLOG-READ-2026-12-21.md); these jars carry its names (_research/ev19-2026-12-21/rec/e190.txt). -->
++    <stubborn-contract.version>0.2.5</stubborn-contract.version>
+   </properties>
+ 
+   <modules>
+diff -ruN --exclude=target before/tiffinbox-web/pom.xml after/tiffinbox-web/pom.xml
+--- before/tiffinbox-web/pom.xml
++++ after/tiffinbox-web/pom.xml
+@@ -351,6 +351,25 @@
+       <artifactId>testcontainers-junit-jupiter</artifactId>
+       <scope>test</scope>
+     </dependency>
++    <!-- Course 11, unit 19: the contract verifier (test scope) - the generated tests' run-time: RestAssured's MockMvc module, the JSON assertions.
++         The two exclusions keep a test-scope line out of the executable jar: without them its cglib's asm 7.1 is nearer than the jar's own
++         asm 9.11.1 and replaces it in BOOT-INF/lib, and jakarta.inject-api moves under this line in the runtime tree (../c11-unit19). -->
++    <dependency>
++      <groupId>sh.stubborn</groupId>
++      <artifactId>stubborn-contract-starter-verifier</artifactId>
++      <version>${stubborn-contract.version}</version>
++      <scope>test</scope>
++      <exclusions>
++        <exclusion>
++          <groupId>org.ow2.asm</groupId>
++          <artifactId>asm</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>jakarta.inject</groupId>
++          <artifactId>jakarta.inject-api</artifactId>
++        </exclusion>
++      </exclusions>
++    </dependency>
+   </dependencies>
+ 
+   <build>
+@@ -468,6 +487,26 @@
+             <classpath/>
+             <argument>com.tiffinbox.web.TiffinBoxServer</argument>
+           </arguments>
++        </configuration>
++      </plugin>
++      <!-- Course 11, unit 19: the contract tests. generateTests writes a JUnit test per contract in src/test/resources/contracts (before
++           the test compile), on ContractBase; convert and generateStubs turn the same contracts into WireMock stubs and a -stubs jar. -->
++      <plugin>
++        <groupId>sh.stubborn</groupId>
++        <artifactId>stubborn-contract-maven-plugin</artifactId>
++        <version>${stubborn-contract.version}</version>
++        <executions>
++          <execution>
++            <id>contracts</id>
++            <goals>
++              <goal>generateTests</goal>
++              <goal>convert</goal>
++              <goal>generateStubs</goal>
++            </goals>
++          </execution>
++        </executions>
++        <configuration>
++          <baseClassForTests>com.tiffinbox.web.ContractBase</baseClassForTests>
+         </configuration>
+       </plugin>
+     </plugins>
+diff -ruN --exclude=target before/tiffinbox-web/src/test/java/com/tiffinbox/web/ContractBase.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/ContractBase.java
+--- before/tiffinbox-web/src/test/java/com/tiffinbox/web/ContractBase.java
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/ContractBase.java
+@@ -0,0 +1,29 @@
++package com.tiffinbox.web;
++
++import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
++import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
++
++import io.restassured.module.mockmvc.RestAssuredMockMvc;
++import org.junit.jupiter.api.BeforeEach;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.test.web.servlet.setup.MockMvcBuilders;
++import org.springframework.web.context.WebApplicationContext;
++
++/**
++ * Course 11, unit 19: the base class of the tests the contract tool generates (baseClassForTests). The whole application (H2 in
++ * memory), MockMvc with TiffinBox's own security chain applied, and every request signed in as Ravi over HTTP Basic - the customer
++ * the contract's path names (TiffinBoxSecurity's billOwner rule), his password TestUsers' generated one.
++ */
++@TiffinBoxSpringTest
++public abstract class ContractBase {
++
++    @Autowired
++    WebApplicationContext ctx;
++
++    @BeforeEach
++    void throughTheChainSignedInAsRavi() {
++        RestAssuredMockMvc.mockMvc(MockMvcBuilders.webAppContextSetup(ctx).apply(springSecurity())
++                .defaultRequest(get("/").with(httpBasic("Ravi", TestUsers.RAVI))).build());
++    }
++}
+diff -ruN --exclude=target before/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml after/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml
+--- before/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml
++++ after/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml
+@@ -0,0 +1,14 @@
++description: Ravi reads his own record through the public read - the answer V2's seed gives him.
++name: ravi_reads_his_record
++request:
++  method: GET
++  url: /api/v1/customers/Ravi
++response:
++  status: 200
++  headers:
++    Content-Type: application/json
++  body:
++    name: Ravi
++    mealsPerDay: 2
++    pricePerMeal: 120
++    mealType: VEG

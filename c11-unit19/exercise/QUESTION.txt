@@ -1,0 +1,1 @@
+A config line broke the contract test while OpenApiSpecTest stayed green. Make the contract test green again without editing the contract.

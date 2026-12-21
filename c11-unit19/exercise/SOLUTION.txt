@@ -1,0 +1,1 @@
+Delete `property-naming-strategy: SNAKE_CASE` from application.yaml: Jackson writes mealType again, the field the contract names. Loosening the contract to a type match is refused.

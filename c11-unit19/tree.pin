@@ -1,2 +1,4 @@
 # unit 19 pins its own before/ (= c11-unit24/after + the move, RULING 67 (a)); content hash by c11-unit24/harness/pin.sh's chash
 c11-unit19/before a59a9c1fd446eb8707fa18064844ac0f
+# unit 19's after/ = before/ + this lesson's edit set (harness/edit/u19-edit-set.diff), a HARNESS tree (RULING 88 (2)); added by EV19c
+c11-unit19/after 50497aa7acb483f333ebd8d4ab9cce3e

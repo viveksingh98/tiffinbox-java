@@ -1,0 +1,46 @@
+# batches19.txt — the batches of lanes EV19a / EV19b (2026-12-21), each run offline (-o) on a fresh copy of m2-seed-c11-s4 in its own scratch
+# home, "Downloading from" 0 in every run. Full run blocks: testing-spring-apps/_research/ev19-2026-12-21/rec/runs/ (lane notes:
+# wip/EV19a-NOTE.md, wip/EV19bc-NOTE.md). Counts are per run unless a line says otherwise; nothing is summed across batches.
+
+## the move's tree, before/ (step 0, re-measured on the new seed)
+base-before   clean package: tests 205 (client 6, issuer 2, web 197) · application contexts 16 · BOOT-INF/lib 192, equal to step0/bootinf-lib.txt
+verify-before clean verify: tests 220 (+ container-tests 15) · application contexts 16 6
+
+## the hazard: a test-scope line changes the shipped jar
+raw    (the verifier starter, no exclusion) ×1: BOOT-INF/lib 192, NOT equal to step 0's: asm-9.11.1.jar replaced by asm-7.1.jar (bootinf-raw.txt)
+       the path (deptree-web-full-raw.txt): sh.stubborn starter-verifier (test) -> cglib:cglib 3.3.0 (test) -> org.ow2.asm:asm 7.1, widened to compile
+excl1  (one exclusion: asm) ×3: BOOT-INF/lib equal to step 0's (bootinf-excl1.txt) · the web runtime tree NOT equal: jakarta.inject-api 2.0.1
+       moves under the verifier starter (deptree-web-runtime-excl1.txt against deptree-web-runtime-before.txt)
+mgd    (a managed asm 9.11.1) ×1: BOOT-INF/lib equal · the web runtime tree NOT equal (the same move)
+excl2  (two exclusions: asm, jakarta.inject-api) = after/: BOOT-INF/lib equal (bootinf-excl2.txt) · the web runtime tree EQUAL (deptree-web-runtime-excl2.txt)
+       package ×3: tests 206 (web 198: + ContractVerifierTest, 1 test) · contexts 16 · jar md5 (excl2 package ×3, verify, every install): 9408becb691d60bf21613a0cc3fba3d9
+       verify ×1: tests 221 (container-tests 15 unchanged) · contexts 16 6
+       (after/ is excl2 with two comment lines rewritten in EV19c — the web POM's comment is inside the jar's META-INF/maven/, so after/'s
+       jar md5 is another one: the receipt's .r-liveA.out prints it.)
+
+## the spine: one property, -Dspring.jackson.property-naming-strategy=SNAKE_CASE in every fork
+before/ + break ×1: web 32 of 197 red, in 12 classes; OpenApiSpecTest green; client 6 of 6 green (TiffinBoxClientTest green)
+after/  + break ×6 (×2 one exclusion, ×3 excl2 12-line contract, ×1 excl2 14-line contract): web 33 of 198 red in 13 classes = the 12 + ContractVerifierTest:
+       "Parsed JSON [{"name":"Ravi","meals_per_day":2,"price_per_meal":120,"meal_type":"VEG"}] doesn't match the JSON path [$[?(@.['mealsPerDay'] == 2)]]"
+       OpenApiSpecTest green, client green, in every run
+the same property as a line in application.yaml (the exercise's QUESTION file) ×1 trial: ContractVerifierTest red (the same line), OpenApiSpecTest green
+
+## plants
+rename (mealType written as mealKind, a mix-in) ×3: ContractVerifierTest red "… doesn't match the JSON path [$[?(@.['mealType'] == 'VEG')]]" · OpenApiSpecTest green
+nobase (ContractBase without the signed-in request) ×3: ContractVerifierTest red "expected: 200 but was: 401" · the only red class
+cfield (the contract says mealKind) ×3 (producer side): ContractVerifierTest red "… doesn't match the JSON path [$[?(@.['mealKind'] == 'VEG')]]"
+the edited tree against m2-seed-c11-repin-414 alone ×1: rc 1, "[ERROR] Plugin sh.stubborn:stubborn-contract-maven-… 0.2.5 or one of its dependencies could not be resolved"
+
+## the consumer (Stub Runner, StubsMode.LOCAL, the -stubs jar from the run's own repository copy, offline)
+as declared ×2: the client's context does not start — "java.lang.NoSuchMethodError: 'org.eclipse.jetty.util.component.Environment
+       org.eclipse.jetty.util.component.Environment.ensure(java.lang.String)'" (jetty-ee10-servlet 12.0.30 beside Boot 4.1.4's Jetty 12.1.16)
+the client's jetty.version set to 12.0.30 ×2: the build stops before any test, "Non-resolvable import POM … org.eclipse.jetty.ee11:jetty-ee11-bom:pom:12.0.30 (absent)"
+a test-scope import of org.eclipse.jetty:jetty-bom 12.0.30 in the client ×3: ContractStubTest green (Ravi, 2, 120, VEG through the generated
+       interface); the contract's field changed ×1: the consumer red "expected: <VEG> but was: <null>"
+       — BUT the client's compile and runtime trees are NOT equal to before/'s with the arm (jackson-annotations 2.21 moves under Stub Runner's
+       starter: deptree-client-runtime-consumer-jbom.txt) -> RULING 88 (3): the consumer arm is DROPPED; only its failure as declared is shown.
+       (information, not adopted: with an added jackson-annotations exclusion on the starter both client trees are equal again,
+       deptree-client-runtime-consumer-jbom-jaexcl.txt; whether the consumer then stays green: NOT MEASURED)
+
+## the -stubs jar
+md5 different in every build that wrote one (no two equal among the runs listed in the lane's rec/runs/): its entries carry the build's wall-clock time and each mapping a fresh random id — never a record.
