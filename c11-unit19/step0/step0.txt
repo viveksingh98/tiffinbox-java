@@ -1,0 +1,100 @@
+# c11-unit19/step0/step0.txt — Course 11 unit 19, step 0 "the move" (S11.8; RULING 67 (a), (b)), re-run 2026-12-21 on before/ as committed
+
+tree: before/ = c11-unit24/after (git tree 23c264d9) + the parent 4.1.3 -> 4.1.4 + the tomcat.version line and its 3-line comment removed + one dated comment line (pom.xml:18)
+content hash of before/ (c11-unit24/harness/pin.sh's chash, target/ excluded): a59a9c1fd446eb8707fa18064844ac0f — asserted on the source before every run and on every run's copy after it
+seed: m2-seed-c11-repin-414 (files 12899, bytes 1035586380, content-md5 2e543757483a3e75bf14ff0f33b7fada), a fresh cp -c -R per run; offline (-o) on every run; user.home = a scratch home holding only .m2/settings.xml (one mirror)
+JDK 25 (/opt/homebrew/opt/openjdk@25), every JVM -Duser.language=en -Duser.country=US; -DargLine repeats the POMs' value
+
+== mvn -o -B clean package (run 1 of 3)
+  rc 0 · BUILD SUCCESS 1 · reactor SUCCESS lines 5 · Downloading from 0 · ERROR lines naming an artifact 0
+  tiffinbox-client default-test: classes 3 tests 6 failures 0 errors 0 skipped 0 list-md5 76d6dc26 | expected (unit 24 records) (3, 6) list n/a -> EQUAL
+  tiffinbox-issuer default-test: classes 1 tests 2 failures 0 errors 0 skipped 0 list-md5 ea11fd5c | expected (unit 24 records) (1, 2) list n/a -> EQUAL
+  tiffinbox-web default-test: classes 55 tests 197 failures 0 errors 0 skipped 0 list-md5 57b0447c | expected (unit 24 records) (55, 197) list B0 equal -> EQUAL
+  total tests 205 failures 0 errors 0 skipped 0 · execution ids not as recorded: 0
+  context census (ContextCacheReport, last line per fork): 16
+  jar md5 tiffinbox-web/target/tiffinbox-web-1.0.0.jar aa0ca1779db614b013566bb8b779bf61
+  jar md5 tiffinbox-issuer/target/tiffinbox-issuer-1.0.0.jar 1e8ba7d8e029618c83fbd1f376e03fbf
+  BOOT-INF/lib jars 192
+  gained outside com/tiffinbox 0 (com/tiffinbox 0)
+
+== mvn -o -B clean package (run 2 of 3)
+  rc 0 · BUILD SUCCESS 1 · reactor SUCCESS lines 5 · Downloading from 0 · ERROR lines naming an artifact 0
+  tiffinbox-client default-test: classes 3 tests 6 failures 0 errors 0 skipped 0 list-md5 76d6dc26 | expected (unit 24 records) (3, 6) list n/a -> EQUAL
+  tiffinbox-issuer default-test: classes 1 tests 2 failures 0 errors 0 skipped 0 list-md5 ea11fd5c | expected (unit 24 records) (1, 2) list n/a -> EQUAL
+  tiffinbox-web default-test: classes 55 tests 197 failures 0 errors 0 skipped 0 list-md5 57b0447c | expected (unit 24 records) (55, 197) list B0 equal -> EQUAL
+  total tests 205 failures 0 errors 0 skipped 0 · execution ids not as recorded: 0
+  context census (ContextCacheReport, last line per fork): 16
+  jar md5 tiffinbox-web/target/tiffinbox-web-1.0.0.jar aa0ca1779db614b013566bb8b779bf61
+  jar md5 tiffinbox-issuer/target/tiffinbox-issuer-1.0.0.jar 1e8ba7d8e029618c83fbd1f376e03fbf
+  BOOT-INF/lib jars 192
+  gained outside com/tiffinbox 0 (com/tiffinbox 0)
+
+== mvn -o -B clean package (run 3 of 3)
+  rc 0 · BUILD SUCCESS 1 · reactor SUCCESS lines 5 · Downloading from 0 · ERROR lines naming an artifact 0
+  tiffinbox-client default-test: classes 3 tests 6 failures 0 errors 0 skipped 0 list-md5 76d6dc26 | expected (unit 24 records) (3, 6) list n/a -> EQUAL
+  tiffinbox-issuer default-test: classes 1 tests 2 failures 0 errors 0 skipped 0 list-md5 ea11fd5c | expected (unit 24 records) (1, 2) list n/a -> EQUAL
+  tiffinbox-web default-test: classes 55 tests 197 failures 0 errors 0 skipped 0 list-md5 57b0447c | expected (unit 24 records) (55, 197) list B0 equal -> EQUAL
+  total tests 205 failures 0 errors 0 skipped 0 · execution ids not as recorded: 0
+  context census (ContextCacheReport, last line per fork): 16
+  jar md5 tiffinbox-web/target/tiffinbox-web-1.0.0.jar aa0ca1779db614b013566bb8b779bf61
+  jar md5 tiffinbox-issuer/target/tiffinbox-issuer-1.0.0.jar 1e8ba7d8e029618c83fbd1f376e03fbf
+  BOOT-INF/lib jars 192
+  gained outside com/tiffinbox 0 (com/tiffinbox 0)
+
+== mvn -o -B clean verify (container-tests: images present by digest, ports published on 127.0.0.1, no pull)
+  rc 0 · BUILD SUCCESS 1 · reactor SUCCESS lines 5 · Downloading from 0 · ERROR lines naming an artifact 0
+  tiffinbox-client default-test: classes 3 tests 6 failures 0 errors 0 skipped 0 list-md5 76d6dc26 | expected (unit 24 records) (3, 6) list n/a -> EQUAL
+  tiffinbox-issuer default-test: classes 1 tests 2 failures 0 errors 0 skipped 0 list-md5 ea11fd5c | expected (unit 24 records) (1, 2) list n/a -> EQUAL
+  tiffinbox-web default-test: classes 55 tests 197 failures 0 errors 0 skipped 0 list-md5 57b0447c | expected (unit 24 records) (55, 197) list B0 equal -> EQUAL
+  tiffinbox-web container-tests: classes 6 tests 15 failures 0 errors 0 skipped 0 list-md5 60b39fb2 | expected (unit 24 records) (6, 15) list B0 equal -> EQUAL
+  total tests 220 failures 0 errors 0 skipped 0 · execution ids not as recorded: 0
+  context census (ContextCacheReport, last line per fork): 16 6
+  jar md5 tiffinbox-web/target/tiffinbox-web-1.0.0.jar aa0ca1779db614b013566bb8b779bf61
+  jar md5 tiffinbox-issuer/target/tiffinbox-issuer-1.0.0.jar 1e8ba7d8e029618c83fbd1f376e03fbf
+  BOOT-INF/lib jars 192
+  gained outside com/tiffinbox 0 (com/tiffinbox 0)
+
+== mvn -o -B -Pnightly test-compile dependency:list -DoutputFile=deplist.txt (all modules) — the resolved versions
+  rc 0 · BUILD SUCCESS 1 · reactor SUCCESS lines 5 · Downloading from 0 · ERROR lines naming an artifact 0
+  total tests 0 failures 0 errors 0 skipped 0 · execution ids not as recorded: 0
+  tiffinbox-client: org.springframework.boot:spring-boot 4.1.4
+  tiffinbox-client: org.springframework:spring-core 7.0.12
+  tiffinbox-client: io.micrometer:micrometer-registry-datadog lines 0
+  tiffinbox-core: org.springframework.boot:spring-boot 4.1.4
+  tiffinbox-core: org.springframework:spring-core 7.0.12
+  tiffinbox-core: io.micrometer:micrometer-registry-datadog lines 0
+  tiffinbox-issuer: org.springframework.boot:spring-boot 4.1.4
+  tiffinbox-issuer: org.springframework:spring-core 7.0.12
+  tiffinbox-issuer: org.springframework.security:spring-security-core 7.1.4
+  tiffinbox-issuer: org.apache.tomcat.embed:tomcat-embed-core 11.0.30
+  tiffinbox-issuer: io.micrometer:micrometer-registry-datadog lines 0
+  tiffinbox-web: org.springframework.boot:spring-boot 4.1.4
+  tiffinbox-web: org.springframework:spring-core 7.0.12
+  tiffinbox-web: org.springframework.security:spring-security-core 7.1.4
+  tiffinbox-web: org.springframework.ldap:spring-ldap-core 4.1.4
+  tiffinbox-web: org.apache.tomcat.embed:tomcat-embed-core 11.0.30
+  tiffinbox-web: io.micrometer:micrometer-core 1.17.4
+  tiffinbox-web: io.micrometer:micrometer-registry-datadog lines 0
+
+== the offline plant: the same clean package against a fresh copy of m2-seed-c11-s1 (must fail)
+  rc 1 · BUILD SUCCESS 0 · reactor SUCCESS lines 0 · Downloading from 0 · ERROR lines naming an artifact 2
+  Non-resolvable parent POM for com.tiffinbox:tiffinbox-parent:1.0.0: The following artifacts could not be resolved: org.springframework.boot:spring-boot-starter-parent:pom:4.1.4 (absent): Cannot access …
+
+== outbound (lsof every 0.5 s on the runs' processes)
+  TCP to a non-loopback address: 0 in every run (package x3, verify, dependency:list, the plant)
+  UDP sockets, recorded (RULING 66 (e)): the verify only, all in the one container-tests test JVM: 6 samples holding 24 'UDP *:port' lines, 10 distinct ports, no remote end; package x3, dependency:list and the plant: 0
+
+== the reads (S10.23; readers advisory_reader.py df4eeb3cebd7d5462fc5ac6725ae03fb, tomcat_reader.py 171120686afc9673d3d7b6f483ff6a63; page data of 2026-12-18T11:26:36Z, md5 fffa0e62c30ffbd5f3f95c0e8d80ad13; tomcat-security-11.html 1a6161d1e41bcd308b6e3c13d71cfe79; M2 = the seed above)
+  [PIN] pins read off spring-boot-dependencies-4.1.4.pom + spring-data-bom 2026.0.4: Spring Boot 4.1.4, Spring Data Commons 4.1.4, Spring Data Elasticsearch 6.1.4, Spring Data JDBC 4.1.4, Spring Data JPA 4.1.4, Spring Data MongoDB 5.1.4, Spring Data REST 5.1.4, Spring Data Redis 4.1.4, Spring Framework 7.0.12, Spring HATEOAS 3.1.4, Spring LDAP 4.1.4, Spring Security 7.1.4, Spring Session 4.1.2
+  [PIN] advisories of the class path's Spring projects compared: 252; ranges without `introduced` met: 151; AFFECTING THE PIN: 0 {}
+  exit 0
+  [CONTROL-4.1.3] pins read off spring-boot-dependencies-4.1.3.pom + spring-data-bom 2026.0.3: Spring Boot 4.1.3, Spring Data Commons 4.1.3, Spring Data Elasticsearch 6.1.3, Spring Data JDBC 4.1.3, Spring Data JPA 4.1.3, Spring Data MongoDB 5.1.3, Spring Data REST 5.1.3, Spring Data Redis 4.1.3, Spring Framework 7.0.11, Spring HATEOAS 3.1.4, Spring LDAP 4.1.3, Spring Security 7.1.3, Spring Session 4.1.2
+  [CONTROL-4.1.3] advisories of the class path's Spring projects compared: 23 (published since 2026-12-17); ranges without `introduced` met: 11; AFFECTING THE PIN: 22 {'Spring Boot': 4, 'Spring Framework': 5, 'Spring LDAP': 5, 'Spring Security': 8}
+  exit 1
+    AFFECTED PLANT-no-introduced    PLANT    Spring Security            pin 7.1.4  range (from the first version)..7.1.4  (2026-11-30)
+  [PIN+PLANT] advisories of the class path's Spring projects compared: 253; ranges without `introduced` met: 152; AFFECTING THE PIN: 1 {'Spring Security': 1}
+  exit 1
+  Tomcat 11.0.30: 0 range(s) cover it
+  Tomcat 11.0.29: 18 range(s) cover it: CVE-2026-140028 (affec …
+
+No duration and no time of day is recorded here (S11.3).
