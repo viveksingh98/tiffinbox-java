@@ -1,0 +1,38 @@
+# Exercise, Course 11 unit 25. This workflow is GREEN when a test has been removed.
+# Add a step to the job. Leave the Maven line as it is.
+# The filed list: c11-unit25/harness/suite.counts, one row per test class. The counter: c11-unit25/harness/count25.py.
+
+name: suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+
+  suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: every runner
+        working-directory: c11-unit25/before
+        run: mvn -B -ntp -Pnightly clean verify
+
+      - name: every class ran
+        run: |
+          python3 c11-unit25/harness/count25.py c11-unit25/before --write "$RUNNER_TEMP/ran.counts"
+          cut -d' ' -f1-3 c11-unit25/harness/suite.counts > "$RUNNER_TEMP/filed.names"
+          cut -d' ' -f1-3 "$RUNNER_TEMP/ran.counts" > "$RUNNER_TEMP/ran.names"
+          diff "$RUNNER_TEMP/filed.names" "$RUNNER_TEMP/ran.names"

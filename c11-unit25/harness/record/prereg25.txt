@@ -1,0 +1,19 @@
+EXPECT25 — lane EV25a, Course 11 unit 25, filed BEFORE run 1 (time + md5 in EXPECT25.md5). Tree: c11-unit21/after (a70ee381). Seed: a fresh copy of m2-seed-c11-s4 per run.
+SEED  mvn -o clean package: rc 0, 5 reactor SUCCESS lines, Downloading from 0, gained outside com/tiffinbox 0; the seed unchanged at the end.
+PKG   clean package x3: 206 = client 3/6 + issuer 1/2 + web 56/198 (list 6dfa15c7); contexts 16; container-tests: no report.
+PKGND the same with every Docker socket denied to the process, x3: the same counts, rc 0 (package needs no Docker).
+VER   clean verify x3: 221 = 206 + container-tests 6/15 (list 60b39fb2); contexts 16 6; web jar 4ca7de0b.
+CTR   container creates per clean verify, from Docker's own events: 5 (postgres 1, redis 2, mongo 1, elasticsearch 1); 0 left after; 0 pulls.
+U19   c11-unit19/after, its own run, clean package x3: 206 (web 56/198, the generated contract test in it). Not part of the tree's 206.
+U20   unit 20's harness tree by its own mktree20.py, clean package x3: 207 (client 4/7, web 56/198).
+WF    suite.yml: its run lines, in order, unedited, bash -e, in a sealed clone x3: every line rc 0, the counts EQUAL to the filed list.
+NIGHT N = 10 full `clean verify -Pnightly`, one after another, fixed now. Counted: red runs, fork-limit lines, JUnit-timeout lines, tests per run. All ten run; none
+      dropped, none added on what they show, no re-run of a red test (-Dsurefire.rerunFailingTestsCount=0). A run that would START after 08:05 CET is not started and
+      is listed NOT RUN; N is then what ran, said so. Other light work of this lane may run beside it (static checks, no container, no second verify).
+      Zero reds in N = 10 bounds the red probability below 1 - 0.05^(1/10) = 0.2589 (one-sided 95 %). Zero says nothing about a guard that is needed: unit 24's
+      planted hangs do. The wall times are NOT a timing batch (factory load, no quiet rule): C11-19 is not paid by them.
+P-NAME  RedisDatastoreIT renamed RedisDatastoreTest: package, Docker denied, x3 -> rc 1, that class red; package with Docker x1 -> rc 0, 210 tests, a container started.
+P-LINE  a run line that fails: the runner exits 1, no later line of that job runs, no job that needs it runs, x3; near miss: `false | true` is green (no pipefail).
+P-DROP  one test removed, clean package x3: BUILD SUCCESS, 205, the comparison exits 1 naming the class.
+P-SWAP  one removed + one added, x1: BUILD SUCCESS, 206, the comparison still exits 1 naming two classes.
+P-LOST  OpenApiSpecTest renamed OpenApiSpecCheck, x1: BUILD SUCCESS, 205, the comparison names the missing class.

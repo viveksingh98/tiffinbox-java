@@ -1,0 +1,13 @@
+; no-docker.sb - Course 11 unit 25: loopback-only.sb, and every Docker socket of this Mac denied to the process as well. An environment variable does not take
+; Docker away here (unit 24's record); this does, for one process tree, without touching Docker. HOMEDIR is given on the command line (-D).
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))
+(deny network-outbound (literal "/private/var/run/mDNSResponder"))
+(deny network-outbound (literal "/var/run/mDNSResponder"))
+(deny network-outbound (literal (string-append (param "HOMEDIR") "/.orbstack/run/docker.sock")))
+(deny network-outbound (literal (string-append (param "HOMEDIR") "/.docker/run/docker.sock")))
+(deny network-outbound (literal "/private/var/run/docker.sock"))
+(deny network-outbound (literal "/var/run/docker.sock"))

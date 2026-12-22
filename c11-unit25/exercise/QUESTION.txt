@@ -1,0 +1,1 @@
+One test was removed and this workflow stays green. Add a step that turns it red, even when another test was added elsewhere.
