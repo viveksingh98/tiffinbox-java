@@ -1,0 +1,10 @@
+; loopback-only.sb — Course 11 unit 21: every Maven run of this unit goes inside this file (sandbox-exec -f; unit 20's file, its rules unchanged).
+; Outbound connections are denied except to this Mac itself and unix sockets (Docker's); the system resolver's socket is denied too, so no
+; name lookup leaves the Mac.
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))
+(allow network-outbound (remote unix-socket))
+(deny network-outbound (literal "/private/var/run/mDNSResponder"))
+(deny network-outbound (literal "/var/run/mDNSResponder"))

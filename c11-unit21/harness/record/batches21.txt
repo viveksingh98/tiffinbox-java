@@ -1,0 +1,17 @@
+# batches21.txt — Course 11 unit 21, the day's record (EV21a and EV21b, 2026-12-22). NOT FOR VOICE: a number is voiced only from a .r-*.out capture.
+# Every run offline (mvn -o), on a fresh copy of the seed m2-seed-c11-s4 unless named, inside the loopback-only sandbox; 58 runs in EV21a: Downloading
+# from 0, and 0 files gained outside com/tiffinbox.
+
+[package, before/, x1] 205 tests, contexts 16, web jar equal to step 0's; verify x1: 220, contexts 16 6.
+[package, the rule in, x3] 206 tests, contexts 16, the web jar equal x3; verify x1: 221, contexts 16 6. No other class's test count moved.
+[package, the POM lines alone, no test class, x1] 205 tests, the same web jar as with the class.
+[package, the same rule in a plain Jupiter test, x1] 206 tests, the same jar. Reported in the middle of the web module's classes; with ArchUnit's
+  own engine ArchitectureTest is reported last, in every full run.
+[package, the planted save, x3] build red, ArchitectureTest the only red class; through CustomerRepository.add, x3: green.
+[package, JdbcTemplate + EntityManager + a changed entity in one tree, x3] green; each alone, x3: green.
+[ArchitectureTest alone, x3 each] method reference RED · wider-typed variable RED · deleteAllInBatch RED.
+[the scan-reach rule, x3] green beyond the three Bind classes; the plant, x3: RED.
+[the old list over HTTP, x3] around by save and by JDBC: table 4 -> 5, list 4 -> 4; a changed entity: the list keeps the old number; through add: 4 -> 5.
+[the older seed m2-seed-c11-repin-414, x1] the build stops: com.tngtech.archunit:archunit-junit6:jar:1.5.1 is not in it.
+[sockets] sampled every 0.5 s: no socket with a remote end off this Mac. UDP sockets with no remote end: 1 sample in one package run (Netty's resolver,
+  before ArchUnit ran), 8 in each container verify, on before/ as well.

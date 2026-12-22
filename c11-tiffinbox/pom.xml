@@ -72,6 +72,8 @@
          it, two clean builds of the same sources in one time zone give the same bytes, and the same four layers
          (another zone changes 8 entries' NTFS time field: ../c5-unit14, capture moved). -->
     <project.build.outputTimestamp>2026-09-15T00:00:00Z</project.build.outputTimestamp>
+    <!-- Course 11, unit 21: ArchUnit, outside Boot's BOM - 1.5.1 measured on this tree's Boot 4.1.4, JUnit 6.0.3 and JDK 25 class files (c11-unit21/receipts.sh, .r-liveA.out). -->
+    <archunit.version>1.5.1</archunit.version>
   </properties>
 
   <modules>

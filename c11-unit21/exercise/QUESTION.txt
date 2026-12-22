@@ -1,0 +1,1 @@
+This rule is red on Pauses, which only reads. Make it refuse every write through CustomerEntityRepository and let Pauses read.

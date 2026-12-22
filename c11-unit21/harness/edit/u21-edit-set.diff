@@ -1,0 +1,64 @@
+diff -ruN before/pom.xml after/pom.xml
+--- before/pom.xml
++++ after/pom.xml
+@@ -72,6 +72,8 @@
+          it, two clean builds of the same sources in one time zone give the same bytes, and the same four layers
+          (another zone changes 8 entries' NTFS time field: ../c5-unit14, capture moved). -->
+     <project.build.outputTimestamp>2026-09-15T00:00:00Z</project.build.outputTimestamp>
++    <!-- Course 11, unit 21: ArchUnit, outside Boot's BOM - 1.5.1 measured on this tree's Boot 4.1.4, JUnit 6.0.3 and JDK 25 class files (c11-unit21/receipts.sh, .r-liveA.out). -->
++    <archunit.version>1.5.1</archunit.version>
+   </properties>
+ 
+   <modules>
+diff -ruN before/tiffinbox-web/pom.xml after/tiffinbox-web/pom.xml
+--- before/tiffinbox-web/pom.xml
++++ after/tiffinbox-web/pom.xml
+@@ -351,6 +351,13 @@
+       <artifactId>testcontainers-junit-jupiter</artifactId>
+       <scope>test</scope>
+     </dependency>
++    <!-- Course 11, unit 21: ArchUnit with its own JUnit engine. ArchitectureTest reads TiffinBox's class files. -->
++    <dependency>
++      <groupId>com.tngtech.archunit</groupId>
++      <artifactId>archunit-junit6</artifactId>
++      <version>${archunit.version}</version>
++      <scope>test</scope>
++    </dependency>
+   </dependencies>
+ 
+   <build>
+diff -ruN before/tiffinbox-web/src/test/java/com/tiffinbox/web/ArchitectureTest.java after/tiffinbox-web/src/test/java/com/tiffinbox/web/ArchitectureTest.java
+--- before/tiffinbox-web/src/test/java/com/tiffinbox/web/ArchitectureTest.java
++++ after/tiffinbox-web/src/test/java/com/tiffinbox/web/ArchitectureTest.java
+@@ -0,0 +1,31 @@
++package com.tiffinbox.web;
++
++import static com.tngtech.archunit.core.domain.JavaAccess.Predicates.target;
++import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableFrom;
++import static com.tngtech.archunit.core.domain.properties.HasName.Predicates.nameMatching;
++import static com.tngtech.archunit.core.domain.properties.HasOwner.Predicates.With.owner;
++import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
++
++import com.tiffinbox.CustomerEntityRepository;
++import com.tngtech.archunit.core.importer.ImportOption;
++import com.tngtech.archunit.junit.AnalyzeClasses;
++import com.tngtech.archunit.junit.ArchTest;
++import com.tngtech.archunit.lang.ArchRule;
++
++/**
++ * Course 11, unit 21: a rule about the code itself. ArchUnit reads TiffinBox's class files - no context starts, no TiffinBox code runs - and the
++ * build fails when a web class calls a write method of CustomerEntityRepository. Reading is allowed: Pauses does (findByName).
++ *
++ * <p>assignableFrom: the repository's own type and the types above it, because customers::save is compiled as CrudRepository.save. It
++ * does not see a write that uses no repository method: JDBC, the EntityManager, an entity changed in a transaction (../c11-unit21).
++ */
++@AnalyzeClasses(packages = "com.tiffinbox", importOptions = ImportOption.DoNotIncludeTests.class)
++class ArchitectureTest {
++
++    @ArchTest
++    static final ArchRule customersAreWrittenThroughCustomerRepository = noClasses().that().resideInAPackage("com.tiffinbox.web..")
++            .should().accessTargetWhere(target(owner(assignableFrom(CustomerEntityRepository.class)))
++                    .and(target(nameMatching("(save|delete|flush).*"))))
++            .as("no class in com.tiffinbox.web writes through CustomerEntityRepository")
++            .because("a write around CustomerRepository skips its @CacheEvict, and the cached list stays old");
++}
