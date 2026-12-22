@@ -13,7 +13,7 @@ if ! cmp -s "$C" "$C0"; then ED=yes; del=""
   for f in name mealsPerDay pricePerMeal mealType; do grep -q "(\"$f\"" "$C" || del="$del $f"; done
   if [ -n "$del" ]; then R="REFUSED by name: the client's test no longer names$del — the pact no longer says what the client reads"; else R="REFUSED by name: the client's test was edited"; fi; fi
 if ! cmp -s "$V" "$V0"; then ED=yes
-  if grep -q '^@IgnoreNoPactsToVerify' "$V"; then R="${R}${R:+; }REFUSED by name: the verification ignores a missing pact file — nothing is replayed"; else R="${R}${R:+; }REFUSED by name: the verification was edited"; fi; fi
+  if grep -q '^@IgnoreNoPactsToVerify' "$V" && ! grep -q '^@PactFolder("../tiffinbox-client/target/pacts")' "$V"; then R="${R}${R:+; }REFUSED by name: the verification ignores a missing pact file and reads another folder, one with no pact file in it — nothing is replayed"; else R="${R}${R:+; }REFUSED by name: the verification was edited"; fi; fi
 echo "$L file: reading: ${R:-both tests are the shipped ones}"
 T=$(wtree "check-$L")
 cp "$1" "$T/tiffinbox-web/src/main/resources/application.yaml"

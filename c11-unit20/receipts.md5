@@ -3,13 +3,13 @@ tree.pin 0551e027be626e24aa97e87363b774ed
 .r-liveA.out 515cad359f100041832830093338cfe7
 .r-liveB.out c1a289b51bd1685d6c9e2d2edf56e46f
 .r-liveC.out a0d39ab7d78615c991e5e6d0de710241
-.r-exercise.out a3da0ca5ca476b3db6796fc0a1a8248a
-.r-beside.out c7213e283bcfa6b5978964954b39dcb1
+.r-exercise.out 57d8a550b53589b4e0322a77e9bca8b4
+.r-beside.out a62304f4ecf9cd25b409e53ce50f28f1
 .r-chk.out bc1ec7ba67a5157ebde93021a82cc0b9
 .r-scan.out a728c839f627e2120450068b0028e679
-README.md 1f45cdeb2533c53ad309bdd66cf0f86e
+README.md dc9881c57d81219681cf6ee4e96a934f
 exercise/QUESTION.txt 9ce611df5f5687bf125214dffce82a02
-exercise/SOLUTION.txt 5a6f2e8cbb5713d73d1aff5ab365b572
+exercise/SOLUTION.txt 1a39374424738d619583680185eeea3a
 exercise/application.yaml 6dcab06bd99ce65cc82019cd5fe59cb1
 harness/edit/u20-edit-set.diff 1a905823ef7a37a6f97c56e5305ec9c0
 exercise/answers/NEAR-cutdown.CustomerPactTest.java 0fc2172ca60ea5edff7a2668763e7e2a
@@ -18,7 +18,7 @@ exercise/answers/QUESTION.application.yaml 6dcab06bd99ce65cc82019cd5fe59cb1
 exercise/answers/SOLUTION.application.yaml 36cd5594872543782489e570ba56f6df
 harness/record/batches20.txt 1147398404d390a444ca98bc4e1335f1
 harness/record/tiffinbox-client-tiffinbox.json 44b87b8cadcbda246f72537f35ef86c4
-harness/record/unit19.r-liveA.out 2040ff2f22cc6a81ac4b5d34e2ed4ea3
-harness/record/unit19.r-liveB.out 96ad0a8ddc013fa6cb49ac54ddd88a3e
+harness/record/unit19-liveA.rec 2040ff2f22cc6a81ac4b5d34e2ed4ea3
+harness/record/unit19-liveB.rec 96ad0a8ddc013fa6cb49ac54ddd88a3e
 harness/src/client/CustomerPactTest.java 665cbd894ca2b5228dddb76c1bc68b6e
 harness/src/web/CustomerPactVerificationTest.java 19be2953d204ed99743bd7e27cda9727

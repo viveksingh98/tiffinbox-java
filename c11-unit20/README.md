@@ -59,6 +59,7 @@ Unit 19 measured the API's side only: its stub was not read by a client there.
 - Unit 19's stub was tested against a client. (It was not.)
 - Pact is better, faster or easier than Stubborn Contract. (Nothing of the kind was measured.)
 - The course's application now ships this check. (It does not: this is a harness.)
+- `@IgnoreNoPactsToVerify` alone turns the red replay green. (NOT MEASURED: the near miss that ran also reads another folder, one with no pact file in it.)
 - Any number that is only in `harness/record/batches20.txt`, the day's record.
 
 ## Exercise (`exercise/`)
@@ -66,7 +67,7 @@ Unit 19 measured the API's side only: its stub was not read by a client there.
 
 `SOLUTION.txt`: delete that line. `bash exercise/check.sh YAML [CLIENT_TEST] [API_TEST]` reads first (are both tests the shipped ones, byte for byte?), then runs both. SOLVED only with both tests unedited and green and the pact file equal to the filed one. Measured in every receipt (`.r-exercise.out`): QUESTION red, NOT SOLVED; SOLUTION SOLVED; two near misses run GREEN and are refused by name:
 - `NEAR-cutdown`: the client's test names only `name` — the pact no longer says what the client reads;
-- `NEAR-nopacts`: the verification is told to ignore a missing pact file (`@IgnoreNoPactsToVerify`, an empty folder) — 0 interactions replayed.
+- `NEAR-nopacts`: the verification is told to ignore a missing pact file (`@IgnoreNoPactsToVerify`) AND to read another folder, `pacts` in the web module, which does not exist and so holds no pact file — 0 interactions replayed. The annotation alone, with the client's folder still read, was never run.
 
 ## What this receipt does NOT run
 A broker of any kind; Pact with guava on the class path; MockMvc as the replay's target; more than one interaction; the client's own plants and the merge without `clean` (the day's record only); unit 19's tools; the advisories of Pact's closure (NOT CHECKED).

@@ -53,7 +53,7 @@ say(miss(rd(".r-liveA.out").replace("bootinf-lib.txt): EQUAL", "bootinf-lib.txt)
 def exok(t):
     v = [f"{n} file: verdict: {w}" in t for n, w in (("QUESTION", "NOT SOLVED"), ("SOLUTION", "SOLVED"), ("NEAR-cutdown", "NOT SOLVED"), ("NEAR-nopacts", "NOT SOLVED"))]
     return (all(v) and "QUESTION file:   CustomerPactVerificationTest: RED (1 of 1)" in t and all(f"{n} file:   CustomerPactVerificationTest: GREEN (0 of 1)" in t for n in ("SOLUTION", "NEAR-cutdown", "NEAR-nopacts"))
-            and "NEAR-cutdown file: reading: REFUSED by name" in t and "NEAR-nopacts file: reading: REFUSED by name" in t and re.search(r"NEAR-nopacts file: run: .*interactions replayed 0$", t, re.M) is not None)
+            and "NEAR-cutdown file: reading: REFUSED by name" in t and "NEAR-nopacts file: reading: REFUSED by name: the verification ignores a missing pact file and reads another folder, one with no pact file in it" in t and re.search(r"NEAR-nopacts file: run: .*interactions replayed 0$", t, re.M) is not None)
 ex = rd(".r-exercise.out")
 say(exok(ex), "C3 exercise: QUESTION red, NOT SOLVED · SOLUTION SOLVED · both near misses green yet NOT SOLVED, refused by name")
 say(not exok(ex.replace("QUESTION file: verdict: NOT SOLVED", "QUESTION file: verdict: SOLVED")), "C3 PLANT (the QUESTION verdict swapped for SOLVED): refused")
