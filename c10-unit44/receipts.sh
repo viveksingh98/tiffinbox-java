@@ -12,6 +12,8 @@
 # timing and load go to .r-<name>.run.
 # Course 11 set-up (2026-12-10): the edit capture reads unit 44's OWN commit (git diff b402642 d67b024; the generator against d67b024's
 # files) and then lists, apart, what changed after it (d67b024 -> the working tree: the Course 10 repo fixes of that set-up).
+# Course 11 unit 26 (2026-12-22): the root README gained its Course 11 section, so every read of it here is pinned to d67b024, and the edit capture's
+# list of what changed after d67b024 ends at 2b9eb54, this unit's last commit (its printed label is unchanged: the published bytes).
 set -u
 U=$(cd "$(dirname "$0")" && pwd); cd "$U"; R=$(cd .. && pwd); H="$U/harness"; LT="/Users/viveksingh/Downloads/Youtube Content/LearnProgrammingWithVivek"
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" LC_ALL=C
@@ -29,11 +31,11 @@ EF="README.md c9-unit26/receipts.sh c9-unit26/harness/chk26.py c9-unit26/receipt
   S="$P/edit base"; git clone -q --shared --no-checkout "$R" "$S" && git -C "$S" checkout -q b402642 -- $EF
   python3 -I "$H/edit44.py" "$S" "$P/dv.txt" | sed -E 's/ · chk26\.py md5 [0-9a-f]{32}$//; s/^/  re-applied to b402642: /'
   for f in $EF; do echo "  $f: the generator's output = the working file: $(git -C "$R" show "d67b024:$f" | cmp -s "$S/$f" - && echo yes || echo no)"; done
-  echo "  the root README's new section (as filled):"; awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f { print "    | " $0 }' "$R/README.md"
-  echo "  the root README, git diff --numstat b402642: $(git -C "$R" diff --numstat b402642 d67b024 -- README.md | awk '{print "+" $1 " -" $2}') · its lines removed: $(git -C "$R" diff b402642 d67b024 -- README.md | grep -cE '^-[^-]') (the three top lines) · 'starts from' in the new section: $(awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f' "$R/README.md" | grep -c 'starts from')"
+  echo "  the root README's new section (as filled):"; awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f { print "    | " $0 }' <(git -C "$R" show d67b024:README.md)
+  echo "  the root README, git diff --numstat b402642: $(git -C "$R" diff --numstat b402642 d67b024 -- README.md | awk '{print "+" $1 " -" $2}') · its lines removed: $(git -C "$R" diff b402642 d67b024 -- README.md | grep -cE '^-[^-]') (the three top lines) · 'starts from' in the new section: $(awk '/^## Course 10 — /{ f = 1 } f && /^Videos publish/ { exit } f' <(git -C "$R" show d67b024:README.md) | grep -c 'starts from')"
   echo "AFTER unit 44's commit (the Course 11 set-up's Course 10 repo fixes): files changed d67b024 -> the working tree outside c10-unit44/ (git diff --numstat d67b024)"
-  git -C "$R" diff --numstat d67b024 -- . ':!c10-unit44' | sed 's/^/  /'
-  echo "  c10-tiffinbox/ changed after d67b024: $(git -C "$R" diff --name-only d67b024 -- c10-tiffinbox | wc -l | tr -d ' ') · the root README changed after d67b024: $(git -C "$R" diff --name-only d67b024 -- README.md | wc -l | tr -d ' ')"
+  git -C "$R" diff --numstat d67b024 2b9eb54 -- . ':!c10-unit44' | sed 's/^/  /'
+  echo "  c10-tiffinbox/ changed after d67b024: $(git -C "$R" diff --name-only d67b024 -- c10-tiffinbox | wc -l | tr -d ' ') · the root README changed after d67b024: $(git -C "$R" diff --name-only d67b024 2b9eb54 -- README.md | wc -l | tr -d ' ')"
 } > "$P/edit.txt" 2>&1; pub "$P/edit.txt" edit; log edit end
 # ---- counts, promise, readers
 bash "$H/derive44.sh" "$R" > "$P/counts.txt" 2>> "$U/.r-counts.run"; pub "$P/counts.txt" counts; log counts end
@@ -54,9 +56,9 @@ bash "$H/pin44.sh" "$R" > "$P/pin.txt" 2>&1; pub "$P/pin.txt" pin; log pin end
 # ---- scan
 { echo "SCAN (harness/scan.sh: the scratch path, JWT and auth-header shapes, any 32+ hex or 24+ char base64-shaped run outside a NAMED allow-line)"
   fl=$(cd "$U" && { ls .r-edit.out .r-counts.out .r-promise.out .r-readers.out .r-pin.out .r-open.out .r-exercise.out README.md receipts.sh; find harness exercise -type f | sort; } | tr '\n' ' ')
-  mkdir -p "$P/added"; for f in c9-unit26/receipts.sh c9-unit26/harness/chk26.py c9-unit26/receipts.md5 c9-unit26/README.md; do git -C "$R" diff -U0 b402642 -- "$f" | grep -E '^\+[^+]' > "$P/added/$(echo $f | tr / _).added"; done
+  mkdir -p "$P/added" "$P/root"; git -C "$R" show d67b024:README.md > "$P/root/README.md"; for f in c9-unit26/receipts.sh c9-unit26/harness/chk26.py c9-unit26/receipts.md5 c9-unit26/README.md; do git -C "$R" diff -U0 b402642 -- "$f" | grep -E '^\+[^+]' > "$P/added/$(echo $f | tr / _).added"; done
   echo "(the root README and the anchor README whole; of Course 9 unit 26's four files, the lines this commit ADDS — their other lines are the published lesson's)"
-  ALLOWS=1 bash "$H/scan.sh" $fl ../README.md ../c10-tiffinbox/README.md "$P"/added/*.added 2>&1 | sed -E "s#$P#<P>#g"
+  ALLOWS=1 bash "$H/scan.sh" $fl "$P/root/README.md" ../c10-tiffinbox/README.md "$P"/added/*.added 2>&1 | sed -E "s#$P#<P>#g"
   echo "-- the scan's plants (each must HIT, exit 1; the empty control CLEAN, exit 0)"; bash "$H/scanplant.sh" 2>&1; } > "$P/scan.txt" 2>&1; pub "$P/scan.txt" scan
 # ---- chk
 python3 -I -B "$H/chk44.py" "$U" > "$P/chk.txt" 2>&1; echo "chk44 exit $?" >> "$P/chk.txt"; pub "$P/chk.txt" chk

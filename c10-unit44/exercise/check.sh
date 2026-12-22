@@ -10,7 +10,7 @@ git -C "$REPO" show 31a9744:README.md | sl > "$S/want.md"
 LINE=$(head -1 "$F")
 for t in E O; do
   git clone -q --shared --no-checkout "$REPO" "$S/$t" || { echo "FAIL the scratch clone"; rm -rf "$S"; exit 2; }
-  if [ $t = E ]; then cp "$REPO/README.md" "$S/$t/README.md"; else git -C "$REPO" show 31a9744:README.md > "$S/$t/README.md"; fi
+  if [ $t = E ]; then git -C "$REPO" show d67b024:README.md > "$S/$t/README.md"; else git -C "$REPO" show 31a9744:README.md > "$S/$t/README.md"; fi
   mkdir -p "$S/$t/c9-unit26/.r-lock"
   ( cd "$S/$t/c9-unit26" && eval "$LINE" ) 2> /dev/null
   touch "$S/$t/c9-unit26/.r-lock/c9sec.md"

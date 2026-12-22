@@ -1,7 +1,7 @@
-# TiffinBox — code for *Java Fundamentals*, *Core Java II*, *Build & Test Like a Pro*, *Spring Framework Core*, *Spring Boot*, *Spring Web MVC*, *Data with JPA & Hibernate*, *Spring Data beyond JPA*, *REST APIs Done Right* and *Spring Security — complete* (Learn Programming with Vivek)
+# TiffinBox — code for *Java Fundamentals*, *Core Java II*, *Build & Test Like a Pro*, *Spring Framework Core*, *Spring Boot*, *Spring Web MVC*, *Data with JPA & Hibernate*, *Spring Data beyond JPA*, *REST APIs Done Right*, *Spring Security — complete* and *Testing Spring Apps* (Learn Programming with Vivek)
 
-Every unit of all ten courses builds **TiffinBox**, a small tiffin-delivery service app, one concept at a time.
-Course 1 lives in `unitNN/` + `capstone/`; Course 2 in `c2-unitNN/` + `c2-capstone/`; Course 3 in `c3-unitNN/` + `c3-tiffinbox/`; Course 4 in `c4-unitNN/` + `c4-tiffinbox/`; Course 5 in `c5-unitNN/` + `c5-tiffinbox/`; Course 6 in `c6-unitNN/` + `c6-tiffinbox/`; Course 7 in `c7-unitNN/` + `c7-tiffinbox/`; Course 8 in `c8-unitNN/` + `c8-tiffinbox/`; Course 9 in `c9-unitNN/` + `c9-tiffinbox/`; Course 10 in `c10-unitNN/` + `c10-tiffinbox/`.
+Every unit of all eleven courses builds **TiffinBox**, a small tiffin-delivery service app, one concept at a time.
+Course 1 lives in `unitNN/` + `capstone/`; Course 2 in `c2-unitNN/` + `c2-capstone/`; Course 3 in `c3-unitNN/` + `c3-tiffinbox/`; Course 4 in `c4-unitNN/` + `c4-tiffinbox/`; Course 5 in `c5-unitNN/` + `c5-tiffinbox/`; Course 6 in `c6-unitNN/` + `c6-tiffinbox/`; Course 7 in `c7-unitNN/` + `c7-tiffinbox/`; Course 8 in `c8-unitNN/` + `c8-tiffinbox/`; Course 9 in `c9-unitNN/` + `c9-tiffinbox/`; Course 10 in `c10-unitNN/` + `c10-tiffinbox/`; Course 11 in `c11-unitNN/` + `c11-tiffinbox/`.
 Channel: https://www.youtube.com/@LearnProgrammingWithVivek
 
 ## How to run
@@ -494,6 +494,13 @@ registry names them: `The Architecture`, `Authentication`, `Sessions`, `OAuth2 a
 and `Proving It`, whose capstone signs Asha in through a local identity provider and calls the API with a token from TiffinBox's own
 authorization server. At the end the web module's tests are `192 + 15` (the second count runs in containers), the client's `6` and the
 issuer's `2`.
+
+## Course 11 — Testing Spring Apps
+**TiffinBox under test**, in `c11-unitNN/` (26 units, 5 sections), with the long-lived project in `c11-tiffinbox/`. Its sections, as the
+registry names them: `The Spring Test Context`, `Testcontainers`, `Testing Each Layer`, `Beyond Unit Tests` and `Close`, whose capstone
+files a count for every test class and compares it with what ran. On that capstone's tree `mvn verify` runs `221` tests in `66` classes:
+`206` in `package`, which needs no Docker, and `15` more in containers. The project holds no contract test: `c11-unit19/` and `c11-unit20/`
+keep theirs on copies beside it.
 
 Videos publish a few per day on the channel. Roadmap (19 courses): Java Fundamentals → Core Java II → Build & Test Like a Pro → Spring Framework Core → Spring Boot → Spring Web MVC → Data with JPA & Hibernate → … → Spring AI.
 

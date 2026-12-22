@@ -115,6 +115,11 @@ allow-lines used, per file, from .r-scan.out:5; the plants each HIT and the empt
   (.r-pin.out:49; .r-pin.out:35); `c9-unit26/README.md` gained one dated line, so the pin's numstat reads +9 / +4 −4
   (.r-pin.out:2). (3) a dated line in `../c10-unit43/README.md`. The edit capture reads unit 44's own commit
   `d67b024` and lists those later files apart (.r-edit.out:26 and the lines after it). No video line moves.
+- *Course 11, unit 26 (2026-12-22), one later commit:* the root README gained its Course 11 section, so this unit's live reads of it are pinned to
+  `d67b024`, the commit that left it as this unit measured it: `receipts.sh` (the new section, the scan), `harness/pin44.sh` and
+  `exercise/check.sh` (the tree E). The edit capture's list of later files ends at `2b9eb54`, this unit's last commit: it had been listing
+  Course 11's files. `receipts.md5` is not edited. With the pins, seven captures are its published bytes again or still; `readers` and `pin` are
+  not, and were not before that commit: they count scripts of the whole repository (`../c11-unit26/`, `readers`).
 
 ## UNMEASURED
 

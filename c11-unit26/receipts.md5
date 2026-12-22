@@ -1,0 +1,17 @@
+.r-counts.out ecf96a66a86a44dde089493adaf6060b
+.r-promise.out 67924f5366e3c363e77e4f154aaae2f8
+.r-edit.out afe12d339916fc9b3ad87248a4ab56a4
+.r-readers.out efff42cfc3155364c641de83ed8d0f67
+.r-chk.out ec0c5cf9eb06d51aba4ebdb0558e2017
+.r-scan.out 705726f8b1107c02cd48f41eb75b5adb
+README.md ef69bab3b1db8c51aab034093e5339c4
+harness/chk26.py d98b8edbff113d4ef7d0fcb9d0b11c8f
+harness/cls26.py ef539d7308e9ca5559a430b44f9bcc8d
+harness/day26.py 076b3d49d1f7367492262cdb339a08d1
+harness/derive26.py 9af159a0259f1e3fdbd386996c8a241b
+harness/edit26.py 942f0b6aa05f1e714e64c6c30d613442
+harness/promise26.py b0aaf9972546bec6a9ebea203b12ae8d
+harness/readers26.sh 20a67ca6f8c3eb7127502ed595f91b2f
+harness/record/day-2026-12-22.txt 3fd3a5997ecc713a4ec09788b6dc41a6
+harness/scan.sh 3f2fa5b315d006221b902faa37a4811c
+harness/secrets26.py 3545f526662ee0df25ac3c10470bb830
