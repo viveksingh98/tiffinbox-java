@@ -5,11 +5,11 @@
 # executed, unedited, on the reports it wrote. SOLVED only when all three hold; otherwise it names the trees your step does not see. Needs Docker and the seed.
 set -u
 X="$(cd "$(dirname "$0")" && pwd)"; U="$(cd "$X/.." && pwd)"; L="${CHK_LABEL:-ANSWER}"; F="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
-OWNP=no; if [ -z "${P:-}" ]; then P="$(mktemp -d /tmp/c11u25x.XXXXXX)"; OWNP=yes; fi; export P
+if [ -z "${P:-}" ]; then P="$(mktemp -d /tmp/c11u25x.XXXXXX)"; trap 'rm -rf "${P:?}"' EXIT; fi; export P   # its own scratch folder goes at every exit, also when lib25.sh finds no seed
 . "$U/harness/lib25.sh"
 mvnline() { python3 -I "$U/harness/workflow25.py" "$1" --list | grep -E '^    \| mvn '; }
 want=$(mvnline "$X/answers/QUESTION.suite.yml"); got=$(mvnline "$F")
-if [ "$want" != "$got" ]; then echo "$L file: verdict: NOT SOLVED - the Maven line is not the shipped one, or the file could not be read"; [ "$OWNP" = yes ] && rm -rf "${P:?}"; exit 1; fi
+if [ "$want" != "$got" ]; then echo "$L file: verdict: NOT SOLVED - the Maven line is not the shipped one, or the file could not be read"; exit 1; fi
 if [ "${CHK_BUILT:-0}" != 1 ]; then repo x; for v in full removed swapped; do [ $v = full ] && Q=$(wfroot full) || Q=$(wfroot $v $v); ( wfrun $v x "$X/answers/QUESTION.suite.yml" > /dev/null ); done; rm -rf "$P/m2-x"; fi
 miss=""; blame=no
 for v in full removed swapped; do
@@ -21,5 +21,4 @@ for v in full removed swapped; do
   if [ $v = full ]; then [ $o = GREEN ] || blame=yes; else [ $o = RED ] || miss="$miss${miss:+; }$s"; fi; done
 if [ $blame = no ] && [ -z "$miss" ]; then W=SOLVED; T="green on the tree as it is, red on both others"; else W="NOT SOLVED"; T=""; [ $blame = yes ] && T="it is not green on the tree as it is"; [ -n "$miss" ] && T="$T${T:+; }it does not see: $miss"; fi
 echo "$L file: verdict: $W - $T"
-[ "$OWNP" = yes ] && rm -rf "${P:?}"
 [ "$W" = SOLVED ]

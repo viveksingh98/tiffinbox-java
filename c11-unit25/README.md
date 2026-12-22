@@ -65,7 +65,7 @@ In `harness/record/prereg25.txt` one expectation was wrong and stays as filed: P
 ## Exercise (`exercise/`)
 `QUESTION.txt`: One test was removed and this workflow stays green. Add a step that turns it red, even when another test was added elsewhere. The shipped `suite.yml` is the `suite` job without its count step.
 
-`bash exercise/check.sh suite.yml` judges your workflow on three trees: as it is (green), with one test removed, and with one removed and one added (red on both). Maven's line must stay as shipped; it runs once per tree, and says BUILD SUCCESS on all three. Measured in every receipt (`.r-exercise.out`): QUESTION NOT SOLVED; SOLUTION SOLVED; two shortcuts NOT SOLVED, each by name:
+From this folder, `bash exercise/check.sh exercise/suite.yml` judges your workflow on three trees: as it is (green), with one test removed, and with one removed and one added (red on both). Maven's line must stay as shipped; it runs once per tree, and says BUILD SUCCESS on all three. Measured in every receipt (`.r-exercise.out`): QUESTION NOT SOLVED; SOLUTION SOLVED; two shortcuts NOT SOLVED, each by name:
 - `NEAR-classlist`, the class list alone: it does not see the removed test, with or without the added one.
 - `NEAR-total`, the total alone: it sees the removed test, and does not see it when another was added.
 
