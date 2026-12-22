@@ -8,7 +8,7 @@ import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-/** Course 11, unit 21, the exercise: red on Pauses, which only reads. */
+/** Course 11, unit 21, the exercise: red on Pauses, which only reads through the entity repository. */
 @AnalyzeClasses(packages = "com.tiffinbox", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 

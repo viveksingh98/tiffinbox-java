@@ -83,7 +83,7 @@ class RuleFormsTest {
         say("depends on it, Pauses left out by name", noClasses().that().resideInAPackage("com.tiffinbox.web..").and().doNotHaveSimpleName("Pauses")
                 .should().dependOnClassesThat(to), main);
         say("shipped, tests imported too", access(from, "(save|delete|flush).*"), all);
-        say("shipped, the package misspelt (com.tiffinbox.wep..)", noClasses().that().resideInAPackage("com.tiffinbox.wep..").should()
+        say("a harness form without the name filter, the web package misspelt (com.tiffinbox.wep..)", noClasses().that().resideInAPackage("com.tiffinbox.wep..").should()
                 .accessTargetWhere(JavaAccess.Predicates.target(owner(from))), main);
         var configurations = new TreeSet<String>();
         for (JavaClass c : tests) if (c.isMetaAnnotatedWith(Configuration.class)) configurations.add(c.getName().substring("com.tiffinbox.web.".length()));

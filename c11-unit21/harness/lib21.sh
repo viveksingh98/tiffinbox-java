@@ -16,8 +16,9 @@ m21k() { local t="$1" l="$2" k="$3"; shift 3; ( cd "$t" && /usr/bin/sandbox-exec
 m21() { local t="$1" l="$2"; shift 2; repo "$l"; m21k "$t" "$l" "$l" "$@"; rm -rf "$P/m2-$l"; }
 # btree NAME — a plain copy of before/ at "$P/work NAME/c11-tiffinbox" (a path with a space), printed
 btree() { local w="$P/work $1"; rm -rf "$w"; mkdir -p "$w"; cp -R "$U/before/" "$w/c11-tiffinbox"; echo "$w/c11-tiffinbox"; }
-# wtree NAME [VARIANT...] — a copy of after/, with harness/mktree21.py's variants when named, printed; what the script said: $P/vary-NAME.txt
-wtree() { local n="$1" w t; shift; w="$P/work $n"; rm -rf "$w"; mkdir -p "$w"; t="$w/c11-tiffinbox"; cp -R "$U/after/" "$t"; : > "$P/vary-$n.txt"; [ $# -gt 0 ] && python3 -I "$U/harness/mktree21.py" "$t" "$@" > "$P/vary-$n.txt" 2>&1; echo "$t"; }
+# wtree NAME [VARIANT...] — a copy of after/, with harness/mktree21.py's variants when named, printed; what the script said and its exit code: $P/vary-NAME.txt
+# (a variant that fails prints a path that does not exist, so no build can run on an unplanted copy)
+wtree() { local n="$1" w t rc; shift; w="$P/work $n"; rm -rf "$w"; mkdir -p "$w"; t="$w/c11-tiffinbox"; cp -R "$U/after/" "$t"; : > "$P/vary-$n.txt"; if [ $# -gt 0 ]; then python3 -I "$U/harness/mktree21.py" "$t" "$@" > "$P/vary-$n.txt" 2>&1; rc=$?; echo "mktree21 rc=$rc" >> "$P/vary-$n.txt"; [ $rc = 0 ] || t="$P/no-tree-$n"; fi; echo "$t"; }
 sf() { python3 -I "$U/harness/sf21.py" "$@"; }
 # one TREE REPOLABEL LOGLABEL TESTS [GOAL...] — the web module (and core) with only the named test classes; the build stops at a red test
 one() { local t="$1" l="$2" k="$3" c="$4"; shift 4; [ $# -gt 0 ] || set -- clean test; m21k "$t" "$l" "$k" -pl tiffinbox-web -am "$@" "-Dtest=$c" -Dsurefire.failIfNoSpecifiedTests=false; }

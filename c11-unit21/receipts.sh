@@ -37,40 +37,45 @@ d=sorted(n for n in set(a)|set(b) if a.get(n)!=b.get(n)); print("  jar entries: 
   au="$SEED/com/tngtech/archunit"
   python3 -I harness/reads21.py "$TA" "$P/reads" "$au/archunit-junit6-engine/1.5.1/archunit-junit6-engine-1.5.1.jar" "$au/archunit/1.5.1/archunit-1.5.1.jar"
   echo "pull lines in the log: $(grep -ciE 'Pulling image|pull complete' "$P/logs/verify.log")"; } > .r-liveA.out 2>&1
-cat .r-liveA.out; rm -rf "$P/work verify" "$P/work b" "$P/reads"
+cat .r-liveA.out; python3 -I harness/plantsite21.py "$TA" JdbcAdd > "$P/control.txt"; rm -rf "$P/work verify" "$P/work b" "$P/reads"
 echo "== live B (three lanes)"
 TF=$(wtree full QuickAdd); TD=$(wtree dt); TE=$(btree dt0)
-pl() { local n="$1" r="$2" t; t=$(wtree "p-$n" "$n"); one "$t" "$r" "p-$n" ArchitectureTest > "$P/p-$n.rc"; { echo "$n: $(cat "$P/p-$n.rc" | sed 's/^p-[A-Za-z]* //')"; sf "$t" --watch | sed -n '/ArchitectureTest: /,$p' | sed 's/^      Rule .* was violated/      the rule was violated/'; } > "$P/p-$n.txt"; rm -rf "$P/work p-$n"; }
+pl() { local n="$1" r="$2" t; t=$(wtree "p-$n" "$n"); one "$t" "$r" "p-$n" ArchitectureTest > "$P/p-$n.rc"; { echo "$n: $(cat "$P/p-$n.rc" | sed 's/^p-[A-Za-z]* //') · $(tail -1 "$P/vary-p-$n.txt")"; python3 -I harness/plantsite21.py "$t" "$n"; sf "$t" --watch | sed -n '/ArchitectureTest: /,$p' | sed 's/^      Rule .* was violated/      the rule was violated/'; } > "$P/p-$n.txt"; rm -rf "$P/work p-$n"; }
 ( m21 "$TF" full clean package > "$P/full.rc" ) &
 ( repo pa; for n in ReferenceAdd WiderTypeAdd ClearOut FlushNow PausesSaves; do pl $n pa; done; rm -rf "$P/m2-pa" ) &
 ( repo pb; for n in QuickAddThrough JdbcAdd EntityManagerAdd DirtyChange DishReference; do pl $n pb; done
   for x in "dt0:$TE" "dt:$TD"; do for sc in runtime compile; do m21k "${x#*:}" pb "${x%%:*}-$sc" dependency:tree -DoutputFile=deptree-$sc.txt -Dscope=$sc > /dev/null; done; done; rm -rf "$P/m2-pb" ) &
 wait
-{ echo "THE PLANTED SAVE (QuickAdd: a web class calls customers.save), the whole application, mvn clean package: $(cat "$P/full.rc")"
+{ echo "THE PLANTED SAVE (QuickAdd: a web class calls customers.save), the whole application, mvn clean package: $(cat "$P/full.rc") · $(tail -1 "$P/vary-full.txt")"; python3 -I harness/plantsite21.py "$TF" QuickAdd
   sf "$TF" --watch; echo "  BUILD FAILURE lines $(grep -c 'BUILD FAILURE' "$P/logs/full.log") · the web module's jar built: $( [ -f "$TF/$JAR" ] && echo yes || echo no) · modules skipped after it: $(grep -cE '^\[INFO\] TiffinBox .* SKIPPED' "$P/logs/full.log")"
   echo "OTHER WRITES THROUGH THE REPOSITORY, one plant at a time (ArchitectureTest alone, mvn clean test):"; for n in ReferenceAdd WiderTypeAdd ClearOut FlushNow PausesSaves; do cat "$P/p-$n.txt"; done
   echo "THE ALLOWED WAY, through CustomerRepository.add:"; cat "$P/p-QuickAddThrough.txt"
-  echo "WRITES THE RULE DOES NOT SEE:"; for n in JdbcAdd EntityManagerAdd DirtyChange; do cat "$P/p-$n.txt"; done
+  echo "WRITES THE RULE DOES NOT SEE (control, the unplanted tree of the verify above:$(sed 's/^  the plant:/ /; s/  */ /g' "$P/control.txt")):"; for n in JdbcAdd EntityManagerAdd DirtyChange; do cat "$P/p-$n.txt"; done
   echo "NOT A CUSTOMER, BLAMED ANYWAY (a web class saves dishes with dishes::save):"; cat "$P/p-DishReference.txt"
   echo "THE DEPENDENCY TREES, before/ against after/:"
   for m in core web client issuer; do echo "  tiffinbox-$m: runtime $(cmp -s "$TE/tiffinbox-$m/deptree-runtime.txt" "$TD/tiffinbox-$m/deptree-runtime.txt" && echo EQUAL || echo "NOT EQUAL") · compile $(cmp -s "$TE/tiffinbox-$m/deptree-compile.txt" "$TD/tiffinbox-$m/deptree-compile.txt" && echo EQUAL || echo "NOT EQUAL") · lines $(grep -c . "$TD/tiffinbox-$m/deptree-runtime.txt")"; done; } > .r-liveB.out 2>&1
 cat .r-liveB.out; rm -rf "$P/work full" "$P/work dt" "$P/work dt0"
 echo "== live C (three lanes)"
-TM=$(wtree forms forms); TW=$(wtree formsw forms writes DishReference); TS=$(wtree stale stale); TN=$(wtree scan scan); TQ=$(wtree scanplant scan scanplant)
+TM=$(wtree forms forms); TW=$(wtree formsw forms writes DishReference); TS=$(wtree stale stale); TO=$(wtree arch); TN=$(wtree scan scan); TQ=$(wtree scanplant scan scanplant)
 ( repo ca; one "$TM" ca forms RuleFormsTest > "$P/forms.rc"; one "$TW" ca formsw RuleFormsTest > "$P/formsw.rc"; rm -rf "$P/m2-ca" ) &
-( repo cb; one "$TS" cb stale StaleListTest > "$P/stale.rc"; rm -rf "$P/m2-cb" ) &
+( X="$ARGLINE"; repo cb; ARGLINE="$X -Xlog:class+init=info:file=$P/init-stale.log"; one "$TS" cb stale StaleListTest > "$P/stale.rc"
+  ARGLINE="$X -Xlog:class+init=info:file=$P/init-arch.log"; one "$TO" cb arch ArchitectureTest > "$P/arch.rc"; rm -rf "$P/m2-cb" ) &
 ( repo cc; one "$TN" cc scan ScanReachTest > "$P/scan.rc"; one "$TQ" cc scanplant ScanReachTest > "$P/scanplant.rc"; rm -rf "$P/m2-cc" ) &
 wait
-{ echo "HOW ELSE THE RULE COULD BE WRITTEN, on the code as it is: $(cat "$P/forms.rc") · application contexts started: $(census forms)"
+{ echo "HOW ELSE THE RULE COULD BE WRITTEN, on the code as it is: $(cat "$P/forms.rc")"
   grep -hoE 'ARCH21 .*' "$P/logs/forms.log" | sed 's/^ARCH21 /  /'
   echo "THE SAME FORMS on a copy with the six planted writes and the dish: $(cat "$P/formsw.rc")"
   grep -hoE 'ARCH21 form .*' "$P/logs/formsw.log" | sed 's/^ARCH21 /  /'
+  ini() { grep -c "Initializing 'org/springframework/context/support/AbstractApplicationContext'" "$P/init-$1.log"; }
+  echo "DOES A SPRING CONTEXT START (the test JVM's own log of initialised classes, -Xlog:class+init; the class every Spring application context extends, AbstractApplicationContext):"
+  echo "  ArchitectureTest alone: $(cat "$P/arch.rc") · $(sf "$TO" | grep -oE 'tests [0-9]+ failures [0-9]+') · initialised $(ini arch) times · classes initialised in that JVM: $( [ "$(grep -c "Initializing '" "$P/init-arch.log")" -gt 500 ] && echo 'more than 500' || echo 'too few, the log is not usable')"
+  echo "  control, StaleListTest, which starts one: $(cat "$P/stale.rc") · initialised $(ini stale) times"
   echo "THE OLD LIST, over a real socket and TiffinBox's own security chain (the cache is Caffeine's 'customers', one per context; no rule is run here): $(cat "$P/stale.rc")"
   sf "$TS" | grep '^tiffinbox-web'; grep -hoE 'STALE21 .*' "$P/logs/stale.log" | LC_ALL=C sort | sed 's/^STALE21 /  /'
   echo "THE SCAN-REACH RULE, a second ArchUnit class of the harness (it must import the TEST classes, the opposite option):"
   echo "on the code as it is: $(cat "$P/scan.rc")"; sf "$TN" --watch | grep -A4 '^  ScanReachTest'
-  echo "$(cat "$P/vary-scanplant.txt" | tail -1): $(cat "$P/scanplant.rc")"; sf "$TQ" --watch | grep -A4 '^  ScanReachTest'; } > .r-liveC.out 2>&1
-cat .r-liveC.out; for w in forms formsw stale scan scanplant; do rm -rf "$P/work $w"; done
+  echo "$(grep '^scanplant:' "$P/vary-scanplant.txt") · $(tail -1 "$P/vary-scanplant.txt"): $(cat "$P/scanplant.rc")"; sf "$TQ" --watch | grep -A4 '^  ScanReachTest'; } > .r-liveC.out 2>&1
+cat .r-liveC.out; for w in forms formsw stale arch scan scanplant; do rm -rf "$P/work $w"; done
 echo "== the recorded batch (re-read, not run)"
 python3 -I harness/chk21.py --batch "$U" > .r-batch.out 2>&1; cat .r-batch.out
 echo "== exercise (six answers, three lanes)"
