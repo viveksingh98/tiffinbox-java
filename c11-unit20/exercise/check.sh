@@ -4,8 +4,10 @@
 # tests the shipped ones, byte for byte? which near miss is an edited one?), then RUNS both on a copy of the harness tree, offline, and prints
 # the result lines. SOLVED only when both tests are the shipped ones AND both ran and are green AND the pact file the client wrote is the filed
 # one (harness/record). An edited test is NOT SOLVED whatever its colour (the run is still printed).
-# An answer it cannot read or copy is REFUSED (exit 2, a message, no verdict): the copy would keep the lesson's own application.yaml, and that one is green.
-# Without the offline Maven seed it is refused the same way: no test can run. Needs: a Mac, JDK 25, mvn, the seed m2-seed-c11-s4 (SEED=...).
+# NO VERDICT (exit 2, one message) when nothing was judged: an answer it cannot read or copy (the copy would keep the lesson's own application.yaml, and that
+# one is green), no offline Maven seed, or a Maven run that never reached both tests. A result counts only if THIS run wrote it: the copy starts without
+# any target/ folder. If the run with your files does not reach both tests, the lesson's own files are run the same way: they pass = NOT
+# SOLVED (your files keep a test from running); they do not = this machine cannot run the check. Needs: a Mac, JDK 25, mvn, the seed m2-seed-c11-s4 (SEED=...).
 set -u
 X="$(cd "$(dirname "$0")" && pwd)"; U="$(cd "$X/.." && pwd)"; L="${CHK_LABEL:-ANSWER}"
 refuse() { echo "check.sh: $1. Nothing was judged." >&2; exit 2; }
@@ -22,17 +24,27 @@ if ! cmp -s "$C" "$C0"; then ED=yes; del=""
 if ! cmp -s "$V" "$V0"; then ED=yes
   if grep -q '^@IgnoreNoPactsToVerify' "$V" && ! grep -q '^@PactFolder("../tiffinbox-client/target/pacts")' "$V"; then R="${R}${R:+; }REFUSED by name: the verification ignores a missing pact file and reads another folder, one with no pact file in it — nothing is replayed"; else R="${R}${R:+; }REFUSED by name: the verification was edited"; fi; fi
 echo "$L file: reading: ${R:-both tests are the shipped ones}"
-T=$(wtree "check-$L")
+# tree NAME — a copy without any target/ folder; go TREE NAME — the one Maven run, "NAME rc=N"; ran TREE NAME "NAME rc=N" — rc 0, BUILD SUCCESS, both tests reported
+tree() { local t; t=$(wtree "$1"); find "$t" -type d -name target -prune -exec rm -rf {} + ; echo "$t"; }
+go() { m20 "$1" "$2" -pl tiffinbox-client,tiffinbox-web -am test '-Dtest=CustomerPact*' -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true; }
+ran() { [ "$3" = "$2 rc=0" ] && grep -q "BUILD SUCCESS" "$P/logs/$2.log" && [ "$(sf "$1" --watch | grep -cE "^  (CustomerPactTest|CustomerPactVerificationTest): (GREEN|RED) ")" = 2 ]; }
+T=$(tree "check-$L"); [ -d "$T" ] && [ -z "$(find "$T" -type d -name target)" ] || refuse "could not make a clean copy of the lesson's tree"
 put() { cp "$1" "$T/$2" && cmp -s "$1" "$T/$2" || refuse "could not copy the answer file '$1' into the tree"; }
 put "$F" tiffinbox-web/src/main/resources/application.yaml
 put "$C" tiffinbox-client/src/test/java/harness20/CustomerPactTest.java; put "$V" tiffinbox-web/src/test/java/harness20/CustomerPactVerificationTest.java
-r=$(m20 "$T" "check-$L" -pl tiffinbox-client,tiffinbox-web -am test '-Dtest=CustomerPact*' -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true)
+r=$(go "$T" "check-$L"); STOP=no
+if ! ran "$T" "check-$L" "$r"; then
+  STOP=yes; why=$(grep -m1 "^\[ERROR\]" "$P/logs/check-$L.log" || head -1 "$P/logs/check-$L.log" | grep -v "^\[INFO\]"); K=$(tree "control-$L"); k=$(go "$K" "control-$L")
+  ran "$K" "control-$L" "$k" && [ "$(sf "$K" --watch | grep -cE "^  (CustomerPactTest|CustomerPactVerificationTest): GREEN ")" = 2 ] ||
+    refuse "Maven did not run both tests, not even with the lesson's own files (JAVA_HOME=$JAVA_HOME, SEED=$SEED${why:+; Maven: $(echo "$why" | cut -c1-240)})"
+fi
 echo "$L file: run: $(echo "$r" | sed 's/^check-[A-Za-z0-9-]* //') · Downloading from $(grep -c 'Downloading from' "$P/logs/check-$L.log") · interactions replayed $(grep -c '^Verifying a pact between' "$P/logs/check-$L.log")"
 sf "$T" --watch | sed "s/^/$L file: /"
+[ "$STOP" = no ] || echo "$L file: with your files the two tests do not both run; with the lesson's own files they run and pass${why:+. Maven: $(echo "$why" | cut -c1-240)}"
 cg=$(sf "$T" --watch | grep -c '^  CustomerPactTest: GREEN (0 of 1)$'); vg=$(sf "$T" --watch | grep -c '^  CustomerPactVerificationTest: GREEN (0 of 1)$')
 same=$(cmp -s "$T/$PACT" "$U/harness/record/tiffinbox-client-tiffinbox.json" && echo yes || echo no)
-if [ "$ED" = no ] && [ "$cg" = 1 ] && [ "$vg" = 1 ] && [ "$same" = yes ]; then W=SOLVED; else W="NOT SOLVED"; fi
+if [ "$STOP" = no ] && [ "$ED" = no ] && [ "$cg" = 1 ] && [ "$vg" = 1 ] && [ "$same" = yes ]; then W=SOLVED; else W="NOT SOLVED"; fi
 yn() { [ "$1" = 1 ] && echo yes || echo no; }
 echo "$L file: verdict: $W (both tests the shipped ones: $( [ $ED = no ] && echo yes || echo no) · client test green: $(yn $cg) · verification green: $(yn $vg) · the pact file is the filed one: $same)"
-rm -rf "$P/work check-$L"
+rm -rf "$P/work check-$L" "$P/work control-$L"
 [ "$W" = SOLVED ]
