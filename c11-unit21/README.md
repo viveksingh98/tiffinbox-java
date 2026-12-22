@@ -57,7 +57,7 @@ No class in `com.tiffinbox.web` or below may access a method that is named `(sav
 ## Exercise (`exercise/`)
 `QUESTION.txt`: This rule is red on Pauses, which only reads through the entity repository. Make it refuse the writes instead, and let Pauses read. The shipped `ArchitectureTest.java` is the dependency form.
 
-`bash exercise/check.sh ArchitectureTest.java` runs your rule twice: on the code as it is (it must be green) and on a copy with six planted writes in six web classes, `Pauses` among them (it must be red and name all six). Measured in every receipt (`.r-exercise.out`): QUESTION NOT SOLVED; SOLUTION SOLVED; four near misses NOT SOLVED, each refused by name:
+From this folder, `bash exercise/check.sh exercise/ArchitectureTest.java` runs your rule twice: on the code as it is (it must be green) and on a copy with six planted writes in six web classes, `Pauses` among them (it must be red and name all six). It needs a Mac, JDK 25, Maven and this course's offline Maven seed, which is not in the repository; without the seed, or without a file it can read, it refuses and gives no verdict. Measured in every receipt (`.r-exercise.out`): QUESTION NOT SOLVED; SOLUTION SOLVED; four near misses NOT SOLVED, each refused by name:
 - `NEAR-withoutPauses`: the dependency form with `Pauses` left out by name. Green on the code; a save inside `Pauses` is not seen.
 - `NEAR-saveOnly`: the names `save.*` only. `deleteAllInBatch` and `flush` are not seen.
 - `NEAR-withTests`: `DoNotIncludeTests` left out. Red on the code as it is, on three test classes: `CustomerAddedEventsTest`, `CustomerFieldsTest` and `CustomerQueryCountTest`.
