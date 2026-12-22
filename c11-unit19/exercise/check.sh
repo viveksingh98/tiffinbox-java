@@ -4,10 +4,17 @@
 # edited contract match?), then RUNS: a copy of ../after/ with your files, offline, `-pl tiffinbox-web -am test` for the generated contract
 # test and OpenApiSpecTest only, and prints the result lines of the Surefire XML. SOLVED only when the contract is the shipped one AND the
 # contract test ran and is green AND OpenApiSpecTest is green. An edited contract is NOT SOLVED whatever its colour (the run is still printed).
+# An answer it cannot read or copy is REFUSED (exit 2, a message, no verdict): the copy would keep the lesson's own application.yaml, and that one is green.
+# Without the offline Maven seed it is refused the same way: no test can run. Needs: a Mac, JDK 25, mvn, the seed m2-seed-c11-s4 (SEED=...).
 set -u
 X="$(cd "$(dirname "$0")" && pwd)"; U="$(cd "$X/.." && pwd)"; L="${CHK_LABEL:-ANSWER}"
-OWNP=no; if [ -z "${P:-}" ]; then P="$(mktemp -d /tmp/c11u19x.XXXXXX)"; OWNP=yes; fi; export P
+refuse() { echo "check.sh: $1. Nothing was judged." >&2; exit 2; }
+HOW="from the unit folder: bash exercise/check.sh exercise/application.yaml"
+F="${1:-}"; [ -n "$F" ] || refuse "no answer file named ($HOW)"
+for f in "$F" ${2:+"$2"}; do [ -f "$f" ] && [ -r "$f" ] || refuse "cannot read the answer file '$f' ($HOW)"; done
+if [ -z "${P:-}" ]; then P="$(mktemp -d /tmp/c11u19x.XXXXXX)"; trap 'rm -rf "${P:?}"' EXIT; fi; export P
 . "$U/harness/lib19.sh"
+[ -d "$SEED" ] || refuse "the course's offline Maven seed is missing; it is not in the repository; set SEED=<the folder m2-seed-c11-s4>"
 C0="$U/after/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml"
 C="${2:-$C0}"
 if cmp -s "$C" "$C0"; then R="the contract is the shipped one"; ED=no
@@ -22,7 +29,8 @@ else ED=yes
 fi
 echo "$L file: reading: $R"
 T=$(wtree "check-$L")
-cp "$1" "$T/tiffinbox-web/src/main/resources/application.yaml"; cp "$C" "$T/tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml"
+put() { cp "$1" "$T/$2" && cmp -s "$1" "$T/$2" || refuse "could not copy the answer file '$1' into the tree"; }
+put "$F" tiffinbox-web/src/main/resources/application.yaml; put "$C" tiffinbox-web/src/test/resources/contracts/ravi_reads_his_record.yml
 r=$(m19 "$T" "check-$L" -pl tiffinbox-web -am test -Dtest=ContractVerifierTest,OpenApiSpecTest -Dsurefire.failIfNoSpecifiedTests=false -Dmaven.test.failure.ignore=true)
 echo "$L file: run: $(echo "$r" | sed 's/^check-[A-Za-z0-9-]* //') · BUILD SUCCESS $(grep -c 'BUILD SUCCESS' "$P/logs/check-$L.log") · Downloading from $(grep -c 'Downloading from' "$P/logs/check-$L.log")"
 sf "$T" --watch | sed "s/^/$L file: /"
@@ -30,5 +38,4 @@ cg=$(sf "$T" --watch | grep -c '^  ContractVerifierTest: GREEN (0 of 1)$'); og=$
 if [ "$ED" = no ] && [ "$cg" = 1 ] && [ "$og" = 1 ]; then V=SOLVED; else V="NOT SOLVED"; fi
 echo "$L file: verdict: $V (contract the shipped one: $( [ $ED = no ] && echo yes || echo no) · contract test green: $( [ $cg = 1 ] && echo yes || echo no) · OpenApiSpecTest green: $( [ $og = 1 ] && echo yes || echo no))"
 rm -rf "$P/m2-check-$L" "$P/work check-$L"
-[ "$OWNP" = yes ] && rm -rf "${P:?}"
 [ "$V" = SOLVED ]
