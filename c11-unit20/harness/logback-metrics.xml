@@ -1,0 +1,5 @@
+<configuration>
+  <appender name="C" class="ch.qos.logback.core.ConsoleAppender"><encoder><pattern>%level %logger -- %msg%n%ex{1}</pattern></encoder></appender>
+  <logger name="au.com.dius.pact.core.support.Metrics" level="DEBUG"/>
+  <root level="INFO"><appender-ref ref="C"/></root>
+</configuration>

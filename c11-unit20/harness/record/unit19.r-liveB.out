@@ -1,0 +1,14 @@
+the hazard (after/ without the verifier starter's two exclusions; package, tests skipped): the verifier starter's two exclusions removed (web POM)
+  BOOT-INF/lib jars 192 · against step 0's list: NOT EQUAL: step 0 only: asm-9.11.1.jar this build only: asm-7.1.jar 
+the dependency trees (S11.9's witness, test-compile dependency:tree):
+  web runtime tree, after/ against before/: EQUAL (209 lines)
+  client compile tree, the consumer as declared against before/: NOT EQUAL: before only: com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile 
+  client runtime tree, the consumer as declared against before/: NOT EQUAL: before only: com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile 
+the spine (one property, -Dspring.jackson.property-naming-strategy=SNAKE_CASE, in every fork; failures counted, not stopping the build): snake rc=0
+tiffinbox-client default-test: classes 3 tests 6 failures 0 errors 0 skipped 0 list-md5 76d6dc26
+  TiffinBoxClientTest: GREEN (0 of 1)
+tiffinbox-issuer default-test: classes 1 tests 2 failures 0 errors 0 skipped 0 list-md5 ea11fd5c
+tiffinbox-web default-test: classes 56 tests 198 failures 31 errors 2 skipped 0 list-md5 ad576d5c · red classes 13: ApiVersionTest 1/2, AuthorizationBugsTest 1/6, ConditionalGetTest 3/4, ContractVerifierTest 1/1, CustomerAuditByTest 2/3, CustomerFieldsTest 1/5, CustomerPatchesTest 11/13, CustomerReadsTest 2/5, FeedTest 1/1, InputHardeningTest 3/3, OrderResourcesTest 2/5, TiffinBoxRestDocsTest 1/1, TiffinBoxWebTest 4/15
+  ContractVerifierTest: RED (1 of 1)
+      java.lang.IllegalStateException: Parsed JSON [{"name":"Ravi","meals_per_day":2,"price_per_meal":120,"meal_type":"VEG"}] doesn't match the JSON path [$[?(@.['mealsPerDay'] == 2)]]
+  OpenApiSpecTest: GREEN (0 of 1)

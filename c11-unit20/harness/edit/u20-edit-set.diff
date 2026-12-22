@@ -1,0 +1,203 @@
+diff -ruN before/pom.xml harness-tree/pom.xml
+--- before/pom.xml
++++ harness-tree/pom.xml
+@@ -72,12 +72,15 @@
+          it, two clean builds of the same sources in one time zone give the same bytes, and the same four layers
+          (another zone changes 8 entries' NTFS time field: ../c5-unit14, capture moved). -->
+     <project.build.outputTimestamp>2026-09-15T00:00:00Z</project.build.outputTimestamp>
++    <!-- Course 11, unit 20: Pact JVM, outside Boot's BOM - 4.7.7 measured on this tree's Boot 4.1.4 (c11-unit20/receipts.sh). -->
++    <pact.version>4.7.7</pact.version>
+   </properties>
+ 
+   <modules>
+     <module>tiffinbox-core</module>
+-    <module>tiffinbox-web</module>
++    <!-- Course 11, unit 20: the client first - its test writes the pact file the web module's test replays. -->
+     <module>tiffinbox-client</module>
++    <module>tiffinbox-web</module>
+     <module>tiffinbox-issuer</module>
+   </modules>
+ 
+@@ -150,6 +153,16 @@
+           <groupId>org.codehaus.mojo</groupId>
+           <artifactId>exec-maven-plugin</artifactId>
+           <version>3.6.4</version>
++        </plugin>
++        <!-- Course 11, unit 20: Pact JVM reports its use to Google Analytics unless this property is true. -->
++        <plugin>
++          <groupId>org.apache.maven.plugins</groupId>
++          <artifactId>maven-surefire-plugin</artifactId>
++          <configuration>
++            <systemPropertyVariables>
++              <pact_do_not_track>true</pact_do_not_track>
++            </systemPropertyVariables>
++          </configuration>
+         </plugin>
+       </plugins>
+     </pluginManagement>
+diff -ruN before/tiffinbox-client/pom.xml harness-tree/tiffinbox-client/pom.xml
+--- before/tiffinbox-client/pom.xml
++++ harness-tree/tiffinbox-client/pom.xml
+@@ -46,6 +46,12 @@
+       <artifactId>spring-boot-restclient-test</artifactId>
+       <scope>test</scope>
+     </dependency>
++    <dependency>
++      <groupId>au.com.dius.pact.consumer</groupId>
++      <artifactId>junit5</artifactId>
++      <version>${pact.version}</version>
++      <scope>test</scope>
++    </dependency>
+   </dependencies>
+ 
+   <build>
+diff -ruN before/tiffinbox-client/src/test/java/harness20/CustomerPactTest.java harness-tree/tiffinbox-client/src/test/java/harness20/CustomerPactTest.java
+--- before/tiffinbox-client/src/test/java/harness20/CustomerPactTest.java
++++ harness-tree/tiffinbox-client/src/test/java/harness20/CustomerPactTest.java
+@@ -0,0 +1,55 @@
++package harness20;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++import au.com.dius.pact.consumer.MockServer;
++import au.com.dius.pact.consumer.dsl.PactDslJsonBody;
++import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
++import au.com.dius.pact.consumer.junit5.PactConsumerTest;
++import au.com.dius.pact.consumer.junit5.PactTestFor;
++import au.com.dius.pact.core.model.V4Pact;
++import au.com.dius.pact.core.model.annotations.Pact;
++import com.tiffinbox.client.api.ApiApi;
++import com.tiffinbox.client.model.Customer;
++import java.util.Map;
++import org.junit.jupiter.api.Test;
++import org.springframework.web.client.RestClient;
++import org.springframework.web.client.support.RestClientAdapter;
++import org.springframework.web.service.invoker.HttpServiceProxyFactory;
++
++/**
++ * Course 11, unit 20: the client writes the contract. Its generated interface (Course 9, unit 10) calls Pact's mock server, a real socket
++ * on a free port; when the test passes, Pact writes the interaction to target/pacts/tiffinbox-client-tiffinbox.json.
++ */
++@PactConsumerTest
++@PactTestFor(providerName = "tiffinbox")
++class CustomerPactTest {
++
++    @Pact(provider = "tiffinbox", consumer = "tiffinbox-client")
++    V4Pact ravi(PactDslWithProvider pact) {
++        return pact.given("Ravi exists")
++                .uponReceiving("a read of Ravi's record")
++                .path("/api/v1/customers/Ravi").method("GET")
++                .willRespondWith().status(200)
++                .headers(Map.of("Content-Type", "application/json"))
++                .body(new PactDslJsonBody()
++                        .stringValue("name", "Ravi")
++                        .integerType("mealsPerDay", 2)
++                        .integerType("pricePerMeal", 120)
++                        .stringType("mealType", "VEG"))
++                .toPact(V4Pact.class);
++    }
++
++    @Test
++    void readsRavi(MockServer pact) {
++        RestClient http = RestClient.create(pact.getUrl());
++        ApiApi tiffinbox = HttpServiceProxyFactory.builderFor(RestClientAdapter.create(http)).build().createClient(ApiApi.class);
++
++        Customer ravi = tiffinbox.one("Ravi").getBody();
++
++        assertEquals("Ravi", ravi.getName());
++        assertEquals(2, ravi.getMealsPerDay());
++        assertEquals(120, ravi.getPricePerMeal());
++        assertEquals("VEG", ravi.getMealType());
++    }
++}
+diff -ruN before/tiffinbox-web/pom.xml harness-tree/tiffinbox-web/pom.xml
+--- before/tiffinbox-web/pom.xml
++++ harness-tree/tiffinbox-web/pom.xml
+@@ -351,6 +351,28 @@
+       <artifactId>testcontainers-junit-jupiter</artifactId>
+       <scope>test</scope>
+     </dependency>
++    <!-- Course 11, unit 20: Pact's provider side. Three exclusions: commons-lang3 and reactor-core stay where the shipped jar's own path
++         puts them; guava is asked for by Pact's broker client (no broker here), and the course's offline seed does not hold that jar. -->
++    <dependency>
++      <groupId>au.com.dius.pact.provider</groupId>
++      <artifactId>spring7</artifactId>
++      <version>${pact.version}</version>
++      <scope>test</scope>
++      <exclusions>
++        <exclusion>
++          <groupId>org.apache.commons</groupId>
++          <artifactId>commons-lang3</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>io.projectreactor</groupId>
++          <artifactId>reactor-core</artifactId>
++        </exclusion>
++        <exclusion>
++          <groupId>com.google.guava</groupId>
++          <artifactId>guava</artifactId>
++        </exclusion>
++      </exclusions>
++    </dependency>
+   </dependencies>
+ 
+   <build>
+diff -ruN before/tiffinbox-web/src/test/java/harness20/CustomerPactVerificationTest.java harness-tree/tiffinbox-web/src/test/java/harness20/CustomerPactVerificationTest.java
+--- before/tiffinbox-web/src/test/java/harness20/CustomerPactVerificationTest.java
++++ harness-tree/tiffinbox-web/src/test/java/harness20/CustomerPactVerificationTest.java
+@@ -0,0 +1,55 @@
++package harness20;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import au.com.dius.pact.provider.junit5.HttpTestTarget;
++import au.com.dius.pact.provider.junit5.PactVerificationContext;
++import au.com.dius.pact.provider.junitsupport.Provider;
++import au.com.dius.pact.provider.junitsupport.State;
++import au.com.dius.pact.provider.junitsupport.loader.PactFolder;
++import au.com.dius.pact.provider.spring.spring7.PactVerificationSpring7Provider;
++import com.tiffinbox.web.TiffinBoxApp;
++import org.apache.hc.core5.http.HttpRequest;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.TestTemplate;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
++import org.springframework.boot.test.web.server.LocalServerPort;
++import org.springframework.http.HttpHeaders;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++/**
++ * Course 11, unit 20: the API replays the client's pact file against the whole application on a real Tomcat, through TiffinBox's own
++ * security chain. The replayed request is signed in as Ravi over HTTP Basic - the customer the path names.
++ */
++@SpringBootTest(classes = TiffinBoxApp.class, webEnvironment = WebEnvironment.RANDOM_PORT,
++        properties = "tiffinbox.shutdown-token=not-the-real-token")
++@Provider("tiffinbox")
++@PactFolder("../tiffinbox-client/target/pacts")
++class CustomerPactVerificationTest {
++
++    @LocalServerPort int port;
++    @Autowired JdbcClient jdbc;
++    @Value("${tiffinbox.users.ravi}") String ravisPassword;
++
++    @BeforeEach
++    void aimAtTheRunningApplication(PactVerificationContext pact) {
++        pact.setTarget(new HttpTestTarget("127.0.0.1", port));
++    }
++
++    @TestTemplate
++    @ExtendWith(PactVerificationSpring7Provider.class)
++    void replays(PactVerificationContext pact, HttpRequest request) {
++        request.setHeader(HttpHeaders.AUTHORIZATION, "Basic " + HttpHeaders.encodeBasicAuth("Ravi", ravisPassword, null));
++        pact.verifyInteraction();
++    }
++
++    /** The state the client named. The seed (V2) already holds Ravi, so this checks him and adds nothing. */
++    @State("Ravi exists")
++    void raviExists() {
++        assertThat(jdbc.sql("SELECT COUNT(*) FROM customer WHERE name = 'Ravi'").query(Integer.class).single()).isEqualTo(1);
++    }
++}

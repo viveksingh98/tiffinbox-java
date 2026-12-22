@@ -1,0 +1,21 @@
+# batches20.txt — Course 11 unit 20, the day's record (EV20a and EV20b+c, 2026-12-22). NOT FOR VOICE: a number is voiced only from a .r-*.out capture.
+# Every run offline (mvn -o), on a fresh copy of the seed m2-seed-c11-s4, inside the loopback-only sandbox; Downloading from 0 and 0 files gained
+# outside com/tiffinbox in every run.
+
+[package, both halves, x3] 207 tests (client 4 classes / 7, issuer 1 / 2, web 56 / 198), contexts 16, web jar md5 equal x3, BOOT-INF/lib equal to step 0,
+  no line naming com.google.common, NoClassDefFoundError or ClassNotFoundException. before/ in the same sandbox: 205 tests, contexts 16.
+  The jar against before/'s: 431 entries each, 1 differs (its copy of the web POM under META-INF/maven).
+[package, the client's half alone, x3] 206 tests, contexts 16, the web jar byte-equal to before/'s; verify x1: 221 tests, contexts 16 6.
+[the guava trial, x3 + every later run] the provider line without guava on the class path: the verification green, no missing-class line.
+[break 1 SNAKE_CASE, x3] verification RED, the same numbered line each run; OpenApiSpecTest, CustomerPactTest, TiffinBoxClientTest GREEN.
+[break 2 rename on the wire (a mix-in), x3] the same colours; the verifier's line names mealType alone.
+[the breaks with the client's half alone, x3] every client test GREEN, the pact file byte-equal: the client's half does not see a change in the API.
+[plants on the API's side, x3 each] unseeded RED (404) · no state method RED · no sign-in RED (401) · an empty state method GREEN (the seed holds Ravi).
+[hand edits of the pact file, x3 each] field RED · name RED · value of a type-matched field GREEN ·
+  file deleted RED · folder deleted RED ("No Pact files were found to verify").
+[plants on the client's side, x3 each] its own assertion wrong RED · a customer the pact does not name RED (the mock server answers 500, "Unexpected
+  request") · a field the client does not read RED; no pact file is written by a red test.
+[no clean, x1] the interaction renamed and the client's test run again without clean: the pact file then holds BOTH interactions; with clean, one.
+[sockets] sampled every 0.5 s in the day's runs: no socket with a remote end off this Mac. UDP sockets with no remote end: 7 samples in the
+  container-tests JVM, and 1 sample in each of 2 runs while OpenApiSpecTest's context started (Netty's resolver, the application's Redis client),
+  before any Pact class ran.

@@ -1,0 +1,1 @@
+Delete `property-naming-strategy: SNAKE_CASE` from application.yaml: the API writes mealType again, the field the client named. Two shortcuts run green and are refused: a client test that names only `name`, and a verification that ignores a missing pact file.

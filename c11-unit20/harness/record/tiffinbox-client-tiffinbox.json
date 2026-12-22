@@ -1,0 +1,80 @@
+{
+  "consumer": {
+    "name": "tiffinbox-client"
+  },
+  "interactions": [
+    {
+      "description": "a read of Ravi's record",
+      "key": "cd472a8d",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "Ravi exists"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/customers/Ravi"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "mealType": "VEG",
+            "mealsPerDay": 2,
+            "name": "Ravi",
+            "pricePerMeal": 120
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.mealType": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.mealsPerDay": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.pricePerMeal": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "transport": "http",
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-jvm": {
+      "version": "4.7.7"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "tiffinbox"
+  }
+}
