@@ -132,10 +132,12 @@ L += [f"- {l}" for l in MAYNOT]
 L.append("\nThe longer sleep and the short limit are refused BY READING only: the code still waits for a guess instead of for the cooks; "
          "this lane never saw either one go red.\n")
 L.append("## Exercise\n`exercise/QUESTION.txt`: " + Q + "\n\n`exercise/SOLUTION.txt`: " + SOL + "\n\n"
-         "`bash exercise/check.sh FILE` READS the file (`harness/read23.py`: a TEXT check with a listed refusal set — the test method must close the rail before the line that counts; "
-         "a wait of any listed spelling (Thread.sleep, TimeUnit…sleep, LockSupport.park…, Object.wait, join, a while-poll loop, onSpinWait, an Awaitility await), a repeat or a rerun is refused by name) "
-         "and runs it three times under the hold, reading each run's gate line. The held runs ALONE cannot tell a wait longer than the hold from a barrier: measured — "
+         "`bash exercise/check.sh FILE` runs the file three times under the hold, reading each run's gate line, on a copy in which the rail also says, at every count, whether it had been closed: "
+         "that line of the run is the barrier, whatever its spelling, and never the text of the file. It also READS the file (`harness/read23.py`: a TEXT check with a listed refusal set: "
+         "a wait of any listed spelling (Thread.sleep, TimeUnit…sleep, LockSupport.park…, Object.wait, join, a while-poll loop, onSpinWait, an Awaitility await), a repeat or a rerun is refused by name). "
+         "The held runs ALONE cannot tell a wait longer than the hold from a barrier: measured — "
          "a file whose sleep is longer than the hold (harness/exercise-plants/, a TimeUnit sleep) is green in its three held runs, and the reading is what refuses it (.r-exercise.out, LONGWAIT). "
-         "NOT SOLVED rests on the reading and the held runs; SOLVED only on a clean reading AND three green held runs.\n")
+         "NOT SOLVED rests on the reading and the held runs; SOLVED only on a clean reading AND three green held runs AND a last run in which the rail counts one order too few and the test notices. "
+         "Exit 0 = SOLVED, 1 = NOT SOLVED, 2 = nothing was judged, one message. It needs JDK 25, Maven and the course's offline Maven seed (`SEED=<its folder>`), which is not in this repository.\n")
 open(os.path.join(U, "README.md"), "w").write("\n".join(L) + "\n")
 print(f"readme23: MAY {len(MAY)} · MAYNOT {len(MAYNOT)} · killed {'allowed' if killed_ok else 'NOT allowed'} · question {len(Q.split())} words · solution {len(SOL.split())} words")
