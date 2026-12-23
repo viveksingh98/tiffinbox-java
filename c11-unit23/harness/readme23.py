@@ -132,12 +132,22 @@ L += [f"- {l}" for l in MAYNOT]
 L.append("\nThe longer sleep and the short limit are refused BY READING only: the code still waits for a guess instead of for the cooks; "
          "this lane never saw either one go red.\n")
 L.append("## Exercise\n`exercise/QUESTION.txt`: " + Q + "\n\n`exercise/SOLUTION.txt`: " + SOL + "\n\n"
-         "`bash exercise/check.sh FILE` runs the file three times under the hold, reading each run's gate line, on a copy in which the rail also says, at every count, whether it had been closed: "
-         "that line of the run is the barrier, whatever its spelling, and never the text of the file. It also READS the file (`harness/read23.py`: a TEXT check with a listed refusal set: "
-         "a wait of any listed spelling (Thread.sleep, TimeUnit…sleep, LockSupport.park…, Object.wait, join, a while-poll loop, onSpinWait, an Awaitility await), a repeat or a rerun is refused by name). "
-         "The held runs ALONE cannot tell a wait longer than the hold from a barrier: measured — "
-         "a file whose sleep is longer than the hold (harness/exercise-plants/, a TimeUnit sleep) is green in its three held runs, and the reading is what refuses it (.r-exercise.out, LONGWAIT). "
-         "NOT SOLVED rests on the reading and the held runs; SOLVED only on a clean reading AND three green held runs AND a last run in which the rail counts one order too few and the test notices. "
-         "Exit 0 = SOLVED, 1 = NOT SOLVED, 2 = nothing was judged, one message. It needs JDK 25, Maven and the course's offline Maven seed (`SEED=<its folder>`), which is not in this repository.\n")
+         "`bash exercise/check.sh FILE` judges in two ways, kept apart.\n\n"
+         "THE WAITS ARE TEXT. The check READS the file (`harness/read23.py`, comments and the contents of strings taken out) and refuses a wait by the clock, by name, wherever the test can reach it in the file, "
+         "a helper method above or below `@Test` too: a sleep of any spelling; a call that is given a time (await, join, wait, get, poll, tryAcquire, exchange, awaitTermination and the like); LockSupport, onSpinWait, Awaitility, "
+         "a timer or a scheduled task, a wait for a process; a loop that polls the count, the clock or a thread, or that has nothing in it; a time limit whose failure is caught. A repeat and a rerun are refused the same way. "
+         "It refuses them also when the barrier is there: the line then says to remove the wait. Not a wait: join(), await() and get() with no time, and a limit that fails the test (assertTimeout…, @Timeout). "
+         "The held runs ALONE cannot tell a wait longer than the hold from a barrier: measured — a file whose sleep is longer than the hold (harness/exercise-plants/, a TimeUnit sleep) is green in its three held runs, "
+         "and the reading is what refuses it (.r-exercise.out, LONGWAIT).\n\n"
+         "THE BARRIER IS THE RUN, whatever its spelling, and never the text. The check runs the file three times under the hold, reading each run's gate line, on a copy in which the rail also says, at every count, whether its close() had returned. "
+         "These three runs add no wait to your code. If they are green and no wait is named, further held runs ask one question each. "
+         "Always: the counts after the close one too few, and the test must go red, or it no longer checks the count. Only if the test also counted BEFORE the close: those counts one too few; red means the result hangs on one of them, green means it was only looked at (a printed count is no fault). "
+         "Only if orders were placed on another thread: that thread stops for 30 s before its first order and before the last of all. Only if the rail was closed, or counted, on another thread: close() starts 30 s late. A test that goes on meanwhile did not wait for that thread; one that its own time limit stops did.\n\n"
+         "SOLVED needs all of it: four Maven runs, up to seven if the last three questions come up; that takes minutes, and nothing is printed before the end. NOT SOLVED is everything else that was judged: a wait, a repeat or a rerun; no barrier; a red run; an assertion that no longer checks the count; "
+         "more than one test in the file; a test that does not end in 120 s, is disabled or does not compile (the lesson's own answer is then run, to show that the machine is not the reason). "
+         "Exit 0 = SOLVED, 1 = NOT SOLVED, 2 = nothing was judged, one message.\n\n"
+         "WHAT IT CANNOT SEE. The waits are a list. A wait in a spelling outside the list is refused only for having no close before the count; if another thread closes the rail or places the orders, such a wait passes when it is longer than those 30 s. "
+         "A test whose own time limit is shorter than the 30 s goes red in such a run; that is no fault, and the check then goes by the other runs. A file that prints the check's own lines, or looks for its settings, can forge a SOLVED.\n\n"
+         "It needs JDK 25, Maven and the course's offline Maven seed (`SEED=<its folder>`), which is not in this repository.\n")
 open(os.path.join(U, "README.md"), "w").write("\n".join(L) + "\n")
 print(f"readme23: MAY {len(MAY)} · MAYNOT {len(MAYNOT)} · killed {'allowed' if killed_ok else 'NOT allowed'} · question {len(Q.split())} words · solution {len(SOL.split())} words")
